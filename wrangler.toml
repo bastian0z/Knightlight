@@ -1,0 +1,17 @@
+name = "knightlight"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+# The game itself (public/index.html) is served as a static asset
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# One Durable Object relays all games (SQLite-backed, so it works on the free plan)
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]

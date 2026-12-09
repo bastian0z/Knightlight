@@ -1,0 +1,10 @@
+{
+  "name": "knightlight",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Knightlight chess with its free multiplayer server",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "ws": "^8.18.0" },
+  "engines": { "node": ">=18" }
+}

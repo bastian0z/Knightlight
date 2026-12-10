@@ -229,6 +229,10 @@ export function createHub(A) {
       for (const w of live()) { const a = A.att(w); if (a.user && a.user.id === uid) { st = st || 'online'; if (a.room && a.role !== 'spec' && partnerOf(w, a)) return 'playing'; } }
       return st;
     },
+    roomOf(uid) {
+      for (const w of live()) { const a = A.att(w); if (a.user && a.user.id === uid && a.room && a.role !== 'spec' && partnerOf(w, a)) return a.room; }
+      return null;
+    },
     hostingRoom(ws) { const a = A.att(ws); return a && a.role === 'host' && a.room && !find(a.room, 'guest', ws) ? a.room : null; },
     rooms() {
       const out = [];

@@ -35,7 +35,7 @@ function loadPage() {
   console.log('Page ready: ' + (raw.length / 1048576).toFixed(1) + ' MB, gzip ' + (PAGE.gz.length / 1048576).toFixed(1) + ' MB, brotli ' + (PAGE.br.length / 1048576).toFixed(1) + ' MB');
   return PAGE;
 }
-const ROUTES = /^\/(|index\.html|play|friends|me|admin|u\/\d{1,9})$/;
+const ROUTES = /^\/(|index\.html|play|friends|me|admin|u\/\d{1,9}|g\/\d{1,12})$/;
 function secHeaders(req) {
   const h = {
     'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY',
@@ -136,10 +136,12 @@ const LIMITS = {
   profile: [60, 60e3, 'ws'], search: [40, 60e3, 'ws'], friends: [30, 60e3, 'ws'], friend: [60, 3600e3, 'user'],
   invite: [15, 300e3, 'user'], invresp: [30, 300e3, 'user'], admin: [300, 600e3, 'user'],
   dm: [30, 60e3, 'user'], dmhist: [60, 60e3, 'user'], block: [30, 3600e3, 'user'], blocks: [30, 60e3, 'user'],
-  report: [10, 3600e3, 'user'], notifs: [30, 60e3, 'user'], notifseen: [30, 60e3, 'user'], counts: [30, 60e3, 'user'], leaders: [40, 60e3, 'ws']
+  report: [10, 3600e3, 'user'], avatar: [30, 3600e3, 'user'], rename: [6, 3600e3, 'user'], twofa: [20, 600e3, 'user'], game: [60, 60e3, 'ws'], recent: [30, 60e3, 'user'], notifs: [30, 60e3, 'user'], notifseen: [30, 60e3, 'user'], counts: [30, 60e3, 'user'], leaders: [40, 60e3, 'ws']
 };
 const ACCT = new Set(Object.keys(LIMITS));
-const AUTHLESS = new Set(['signup', 'login', 'auth', 'recover', 'profile', 'leaders']);
+const AUTHLESS = new Set(['signup', 'login', 'auth', 'recover', 'profile', 'leaders', 'game']);
+// admin powers only count once two-factor sign-in is on
+const adminRole = (a) => (a.user && a.user.role >= 2 && a.user.twofa ? 2 : 0);
 
 async function onAccount(ws, m) {
   const a = ws.__a, reply = (o) => send(ws, { t: 'acct', op: m.t, rid: m.rid, ...o });
@@ -152,11 +154,12 @@ async function onAccount(ws, m) {
     switch (m.t) {
       case 'signup': case 'login': case 'auth': case 'recover': {
         if (m.t === 'login' && limited('login:' + ws.__ip + ':' + String(m.name).toLowerCase().slice(0, 16), 8, 600e3)) return reply({ ok: false, code: 'rate', err: 'Too many tries for this account. Wait 10 minutes.' });
-        const r = m.t === 'signup' ? await accounts.signup(m.name, m.pass, ws.__ua) : m.t === 'login' ? await accounts.login(m.name, m.pass, ws.__ua)
+        const r = m.t === 'signup' ? await accounts.signup(m.name, m.pass, ws.__ua) : m.t === 'login' ? await accounts.login(m.name, m.pass, ws.__ua, m.code)
           : m.t === 'recover' ? await accounts.recover(m.name, m.code, m.pass, ws.__ua) : await accounts.resume(m.token);
         a.token = r.token || m.token; attachUser(ws, r.user);
         let counts = null, ratings = null; try { counts = await accounts.counts(r.user.id); ratings = await accounts.ratings(r.user.id); } catch (e) { }
-        return reply({ ok: true, id: r.user.id, name: r.user.name, role: r.user.role, token: r.token, data: r.data, ver: r.ver, counts, ratings, mutedUntil: r.user.mutedUntil || 0 });
+        return reply({ ok: true, id: r.user.id, name: r.user.name, role: r.user.role, token: r.token, data: r.data, ver: r.ver, counts, ratings, mutedUntil: r.user.mutedUntil || 0,
+          twofa: r.user.twofa, av: r.user.av, prevName: r.user.prevName, nameChanged: r.user.nameChanged });
       }
       case 'logout': await accounts.logout(a.token); detachUser(ws); return reply({ ok: true });
       case 'sync': {
@@ -174,18 +177,18 @@ async function onAccount(ws, m) {
       case 'revoke': await accounts.revoke(a.user.id, String(m.sid || ''), a.token); return reply({ ok: true });
       case 'bio': return reply({ ok: true, bio: await accounts.setBio(a.user.id, m.bio) });
       case 'profile': {
-        const p = await accounts.profile(m.id, a.user ? a.user.id : 0, a.user ? a.user.role : 0);
+        const p = await accounts.profile(m.id, a.user ? a.user.id : 0, adminRole(a));
         p.st = hub.statusOf(p.id);
         return reply({ ok: true, profile: p });
       }
       case 'search': {
-        const list = await accounts.search(m.q, a.user.role);
+        const list = await accounts.search(m.q, adminRole(a));
         return reply({ ok: true, list: list.map((u) => ({ ...u, st: hub.statusOf(u.id) })) });
       }
       case 'friends': {
         const f = await accounts.friends(a.user.id);
         const unread = await accounts.dmUnread(a.user.id);
-        f.friends.forEach((u) => { u.st = hub.statusOf(u.id); u.unread = unread[u.id] || 0; });
+        f.friends.forEach((u) => { u.st = hub.statusOf(u.id); u.unread = unread[u.id] || 0; if (u.st === 'playing') u.room = hub.roomOf(u.id); });
         f.friends.sort((x, y) => ((y.st ? 1 : 0) - (x.st ? 1 : 0)) || x.name.localeCompare(y.name));
         return reply({ ok: true, ...f });
       }
@@ -201,9 +204,10 @@ async function onAccount(ws, m) {
         if (!room) return reply({ ok: false, err: 'Create a game first' });
         if (!(await accounts.areFriends(a.user.id, to)) || (await accounts.blockedEither(a.user.id, to))) return reply({ ok: false, err: 'You can only challenge friends' });
         if (!socketsOf(to).length) return reply({ ok: false, err: 'Your friend is offline' });
-        const tc = String(m.tc || '').replace(/[^0-9+a-z]/g, '').slice(0, 8), from = { id: a.user.id, name: a.user.name };
-        notifyUser(to, { kind: 'challenge', from, room, tc });
-        storeNotif(to, 'challenge', { from, tc });
+        const tc = String(m.tc || '').replace(/[^0-9+a-z]/g, '').slice(0, 8), from = { id: a.user.id, name: a.user.name, av: a.user.av || null };
+        const color = ['w', 'b', 'r'].includes(m.color) ? m.color : 'r'; // the colour the friend will play
+        notifyUser(to, { kind: 'challenge', from, room, tc, color });
+        storeNotif(to, 'challenge', { from, tc, color });
         return reply({ ok: true });
       }
       case 'invresp': { if (!m.yes) notifyUser(m.to | 0, { kind: 'declined', from: { id: a.user.id, name: a.user.name } }); return reply({ ok: true }); }
@@ -227,7 +231,7 @@ async function onAccount(ws, m) {
       case 'blocks': return reply({ ok: true, list: await accounts.blocks(a.user.id) });
       case 'report': {
         const r = await accounts.report(a.user.id, m.id | 0, String(m.reason || ''), m.note, m.context);
-        if (!r.dup) for (const w of wss.clients) if (w.__a && w.__a.user && w.__a.user.role >= 2) send(w, { t: 'notify', kind: 'newreport' });
+        if (!r.dup) for (const w of wss.clients) if (w.__a && adminRole(w.__a) >= 2) send(w, { t: 'notify', kind: 'newreport' });
         return reply({ ok: true, dup: !!r.dup });
       }
       case 'notifs': return reply({ ok: true, list: await accounts.notifs(a.user.id) });
@@ -240,6 +244,27 @@ async function onAccount(ws, m) {
         const speed = ['bullet', 'blitz', 'rapid'].includes(m.speed) ? m.speed : 'blitz';
         return reply({ ok: true, speed, list: await accounts.leaders(speed, a.user ? a.user.id : 0, !!m.friends && !!a.user) });
       }
+      case 'avatar': {
+        const av = await accounts.setAvatar(a.user.id, m.av);
+        socketsOf(a.user.id).forEach((w) => { if (w.__a.user) w.__a.user.av = av === 'i:0' ? null : av; });
+        return reply({ ok: true, av });
+      }
+      case 'rename': {
+        const r = await accounts.rename(a.user.id, String(m.name || ''));
+        socketsOf(a.user.id).forEach((w) => { if (w.__a.user) { w.__a.user.name = r.name; w.__a.name = r.name; } if (w !== ws) send(w, { t: 'notify', kind: 'renamed', name: r.name }); });
+        return reply({ ok: true, name: r.name, prevName: r.old || null });
+      }
+      case 'twofa': {
+        const r = await accounts.twofa(a.user.id, { op: String(m.op || ''), pass: m.pass, code: m.code });
+        if (r.on !== undefined) socketsOf(a.user.id).forEach((w) => { if (w.__a.user) w.__a.user.twofa = r.on; });
+        return reply({ ok: true, ...r });
+      }
+      case 'game': return reply({ ok: true, game: await accounts.game(m.id) });
+      case 'recent': {
+        const list = await accounts.recent(a.user.id);
+        list.forEach((u) => { if (u.friend) u.st = hub.statusOf(u.id); });
+        return reply({ ok: true, list });
+      }
       case 'admin': return reply(await adminOp(ws, a, m));
     }
   } catch (e) {
@@ -250,7 +275,9 @@ async function onAccount(ws, m) {
 }
 
 async function adminOp(ws, a, m) {
-  if (!(await accounts.isAdmin(a.user.id))) return { ok: false, code: 'forbidden', err: 'Admins only' };
+  const st = await accounts.adminState(a.user.id);
+  if (!st.admin) return { ok: false, code: 'forbidden', err: 'Admins only' };
+  if (!st.twofa) return { ok: false, code: 'need2fa', err: 'Turn on two-factor sign-in to use admin tools' };
   const op = String(m.op || '');
   switch (op) {
     case 'live': {

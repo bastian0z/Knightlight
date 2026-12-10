@@ -97,7 +97,30 @@ create table if not exists kl_games (
   w_old smallint, w_new smallint, b_old smallint, b_new smallint, at timestamptz not null default now()
 );
 create index if not exists kl_games_white on kl_games(white, id desc);
-create index if not exists kl_games_black on kl_games(black, id desc);`;
+create index if not exists kl_games_black on kl_games(black, id desc);
+alter table kl_users add column if not exists avatar text;
+alter table kl_users add column if not exists name_changed_at timestamptz;
+alter table kl_users add column if not exists prev_name text;
+alter table kl_users add column if not exists st_ach text;
+alter table kl_users add column if not exists totp bytea;
+alter table kl_users add column if not exists totp_pending bytea;
+alter table kl_users add column if not exists totp_step bigint not null default 0;`;
+
+/* ---------- two-factor sign-in (TOTP, works with any authenticator app) ---------- */
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32(buf) { let bits = 0, v = 0, out = ''; for (const b of buf) { v = (v << 8) | b; bits += 8; while (bits >= 5) { out += B32[(v >>> (bits - 5)) & 31]; bits -= 5; } } if (bits) out += B32[(v << (5 - bits)) & 31]; return out; }
+function totpAt(secret, step) {
+  const b = Buffer.alloc(8); b.writeBigUInt64BE(BigInt(step));
+  const h = crypto.createHmac('sha1', secret).update(b).digest(), o = h[19] & 15;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, '0');
+}
+function totpCheck(secret, code, lastStep) {
+  code = String(code || '').replace(/\D/g, ''); if (code.length !== 6 || !secret) return 0;
+  const now = Math.floor(Date.now() / 30000);
+  for (const d of [0, -1, 1]) { const s = now + d; if (s <= Number(lastStep || 0)) continue; if (crypto.timingSafeEqual(Buffer.from(totpAt(secret, s)), Buffer.from(code))) return s; }
+  return 0;
+}
+const AV_RE = /^(i|[wb][KQRBNP]):[0-9]$/;
 
 /* ---------- bad-word filter (chat, messages, bios, usernames) ---------- */
 // Roots are matched at the start of a word after undoing common letter swaps (sh1t, f.u.c.k, $hit …).
@@ -155,7 +178,7 @@ function checkNewPass(pass, name) {
   if (COMMON.has(lp) || /^(.)\1+$/.test(pass) || (name && lp.includes(name.toLowerCase()))) throw new AcctError('pass', 'That password is too easy to guess. Try a longer phrase.');
 }
 const recNorm = (c) => { let s = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (s.length === 22 && s.startsWith('KL')) s = s.slice(2); return s; };
-const fmtUser = (r, extra) => ({ id: r.id, name: r.name, role: r.role | 0, ...extra });
+const fmtUser = (r, extra) => ({ id: r.id, name: r.name, role: r.role | 0, av: r.avatar || null, ...extra });
 const ratingsOf = (u) => ({ bullet: { r: u.r_bullet, n: u.n_bullet }, blitz: { r: u.r_blitz, n: u.n_blitz }, rapid: { r: u.r_rapid, n: u.n_rapid } });
 const gameRow = (g) => ({ id: +g.id, at: +g.at, white: { id: g.white, name: g.wn || 'Deleted', old: g.w_old, new: g.w_new }, black: { id: g.black, name: g.bn || 'Deleted', old: g.b_old, new: g.b_new }, result: g.result === 1 ? '1-0' : g.result === 2 ? '0-1' : '1/2-1/2', speed: g.speed, tc: g.tc, reason: g.reason, plies: g.plies });
 // Postgres 'infinity' (a permanent ban) arrives as the number Infinity, which new Date() can't read
@@ -199,7 +222,7 @@ export function createAccounts(url) {
   async function unpack(row) {
     let data = null;
     if (row.data) { try { data = JSON.parse((await inflate(row.data)).toString()); } catch (e) { data = null; } }
-    return { user: fmtUser(row, { mutedUntil: isMuted(row) ? +new Date(row.muted_until) : 0 }), data, ver: row.data_ver };
+    return { user: fmtUser(row, { mutedUntil: isMuted(row) ? +new Date(row.muted_until) : 0, twofa: !!row.totp, prevName: row.prev_name || null, nameChanged: row.name_changed_at ? +row.name_changed_at : 0 }), data, ver: row.data_ver };
   }
   const tokenHash = (t) => sha(Buffer.from(String(t || '').slice(0, 64), 'base64url'));
   function assertNotBanned(r) {
@@ -220,7 +243,7 @@ export function createAccounts(url) {
         return { ...(await unpack(r.rows[0])), token: await newSession(r.rows[0].id, ua) };
       } catch (e) { if (e.code === '23505') throw new AcctError('taken', 'That username is taken'); throw e; }
     },
-    async login(name, pass, ua) {
+    async login(name, pass, ua, code) {
       if (typeof name !== 'string' || typeof pass !== 'string' || name.length > 16) { await checkPass(pass, null); throw new AcctError('bad', 'Wrong username or password'); }
       const r = await q('select * from kl_users where name_key = $1', [name.toLowerCase()]);
       const u = r.rows[0];
@@ -232,6 +255,15 @@ export function createAccounts(url) {
         throw new AcctError('bad', 'Wrong username or password');
       }
       assertNotBanned(u);
+      if (u.totp) {
+        if (!code) throw new AcctError('2fa', 'Enter the 6-digit code from your authenticator app');
+        const step = totpCheck(u.totp, code, u.totp_step);
+        if (!step) {
+          await q('update kl_users set fail_count = least(fail_count + 1, 30), locked_until = case when fail_count + 1 >= 10 then now() + make_interval(mins => least(60, power(2, fail_count + 1 - 10)::int)) else locked_until end where id = $1', [u.id]);
+          throw new AcctError('2fa', 'That code didn\'t work. Check your authenticator app and try again.');
+        }
+        await q('update kl_users set totp_step = $2 where id = $1', [u.id, step]);
+      }
       await q('update kl_users set fail_count = 0, locked_until = null, last_seen = now() where id = $1', [u.id]);
       return { ...(await unpack(u)), token: await newSession(u.id, ua) };
     },
@@ -251,9 +283,10 @@ export function createAccounts(url) {
       if (buf.length > MAX_SAVE) throw new AcctError('big', 'Save is too large');
       const h = sha(buf).subarray(0, 12);
       const n = (v, max) => Math.max(0, Math.min(max, Math.round(+v) || 0));
-      const st = sum && typeof sum === 'object' ? [n(sum.g, 1e6), n(sum.w, 1e6), n(sum.d, 1e6), n(sum.l, 1e6), sum.elo ? n(sum.elo, 3500) : null] : null;
+      const ach = sum && Array.isArray(sum.ach) ? sum.ach.filter((x) => typeof x === 'string' && /^[a-z0-9_]{2,20}$/.test(x)).slice(0, 60).join(',') : null;
+      const st = sum && typeof sum === 'object' ? [n(sum.g, 1e6), n(sum.w, 1e6), n(sum.d, 1e6), n(sum.l, 1e6), sum.elo ? n(sum.elo, 3500) : null, ach] : null;
       const r = await q('update kl_users set data = $1, data_hash = $2, data_ver = data_ver + 1, updated_at = now()' +
-        (st ? ', st_g = $5, st_w = $6, st_d = $7, st_l = $8, st_elo = $9' : '') +
+        (st ? ', st_g = $5, st_w = $6, st_d = $7, st_l = $8, st_elo = $9, st_ach = coalesce($10, st_ach)' : '') +
         ' where id = $3 and data_ver = $4 and data_hash is distinct from $2 returning data_ver', st ? [buf, h, userId, ver | 0, ...st] : [buf, h, userId, ver | 0]);
       if (r.rows.length) return { ver: r.rows[0].data_ver, bytes: buf.length };
       const row = await loadUser(userId);
@@ -286,7 +319,7 @@ export function createAccounts(url) {
       if (!u || !u.recovery || !crypto.timingSafeEqual(u.recovery, c)) throw new AcctError('bad', 'That recovery code doesn\'t match');
       assertNotBanned(u);
       checkNewPass(newPass, u.name);
-      await q('update kl_users set pass = $1, recovery = null, fail_count = 0, locked_until = null where id = $2', [await hashPass(newPass), u.id]);
+      await q('update kl_users set pass = $1, recovery = null, fail_count = 0, locked_until = null, totp = null, totp_pending = null where id = $2', [await hashPass(newPass), u.id]);
       await q('delete from kl_sessions where user_id = $1', [u.id]);
       return { ...(await unpack(u)), token: await newSession(u.id, ua) };
     },
@@ -322,7 +355,8 @@ export function createAccounts(url) {
         const b = await q('select a from kl_blocks where (a = $1 and b = $2) or (a = $2 and b = $1)', [viewerId, u.id]);
         b.rows.forEach((x) => { if (x.a === viewerId) blocked = true; else blockedMe = true; });
       }
-      const out = { id: u.id, name: u.name, role: u.role | 0, joined: +u.created_at, bio: u.bio || '', stats: { g: u.st_g, w: u.st_w, d: u.st_d, l: u.st_l, elo: u.st_elo }, ratings: ratingsOf(u), friends: fc.rows[0].n, rel: blockedMe ? 'none' : rel, blocked, blockedMe };
+      const out = { id: u.id, name: u.name, role: u.role | 0, joined: +u.created_at, bio: u.bio || '', stats: { g: u.st_g, w: u.st_w, d: u.st_d, l: u.st_l, elo: u.st_elo }, ratings: ratingsOf(u), friends: fc.rows[0].n, rel: blockedMe ? 'none' : rel, blocked, blockedMe, av: u.avatar || null, ach: u.st_ach ? u.st_ach.split(',').filter(Boolean) : [] };
+      if (viewerId === u.id) { out.twofa = !!u.totp; out.nameChanged = u.name_changed_at ? +u.name_changed_at : 0; }
       const gr = await q(`select g.*, w.name wn, bl.name bn from kl_games g left join kl_users w on w.id = g.white left join kl_users bl on bl.id = g.black where g.white = $1 or g.black = $1 order by g.id desc limit 10`, [u.id]);
       out.games = gr.rows.map(gameRow);
       if (viewerRole >= 2) {
@@ -335,19 +369,19 @@ export function createAccounts(url) {
       qs = String(qs || '').trim().slice(0, 20);
       const idm = /^#?(\d{1,9})$/.exec(qs), all = viewerRole >= 2;
       if (idm) {
-        const r = await q('select id, name, role, banned_until from kl_users where id = $1', [+idm[1]]);
+        const r = await q('select id, name, role, avatar, banned_until from kl_users where id = $1', [+idm[1]]);
         return r.rows.filter((u) => all || !isBanned(u)).map((u) => fmtUser(u));
       }
       const k = qs.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16);
       if (!k) return [];
-      const r = await q(`select id, name, role from kl_users where name_key like $1 escape '\\' ${all ? '' : 'and (banned_until is null or banned_until < now())'} order by (name_key = $2) desc, length(name_key), name_key limit 20`, [k.replace(/_/g, '\\_') + '%', k]);
+      const r = await q(`select id, name, role, avatar from kl_users where name_key like $1 escape '\\' ${all ? '' : 'and (banned_until is null or banned_until < now())'} order by (name_key = $2) desc, length(name_key), name_key limit 20`, [k.replace(/_/g, '\\_') + '%', k]);
       return r.rows.map((u) => fmtUser(u));
     },
     async friends(me) {
-      const r = await q('select f.a, f.status, f.created_at, u.id, u.name, u.role from kl_friends f join kl_users u on u.id = case when f.a = $1 then f.b else f.a end where (f.a = $1 or f.b = $1) order by u.name_key', [me]);
+      const r = await q('select f.a, f.status, f.created_at, u.id, u.name, u.role, u.avatar from kl_friends f join kl_users u on u.id = case when f.a = $1 then f.b else f.a end where (f.a = $1 or f.b = $1) order by u.name_key', [me]);
       const out = { friends: [], incoming: [], outgoing: [] };
       r.rows.forEach((x) => {
-        const u = { id: x.id, name: x.name, role: x.role | 0, since: +x.created_at };
+        const u = { id: x.id, name: x.name, role: x.role | 0, av: x.avatar || null, since: +x.created_at };
         if (x.status === 1) out.friends.push(u); else if (x.a === me) out.outgoing.push(u); else out.incoming.push(u);
       });
       return out;
@@ -398,7 +432,7 @@ export function createAccounts(url) {
       return { blocked: !!on };
     },
     async blocks(me) {
-      const r = await q('select u.id, u.name, u.role from kl_blocks k join kl_users u on u.id = k.b where k.a = $1 order by u.name_key', [me]);
+      const r = await q('select u.id, u.name, u.role, u.avatar from kl_blocks k join kl_users u on u.id = k.b where k.a = $1 order by u.name_key', [me]);
       return r.rows.map((u) => fmtUser(u));
     },
 
@@ -485,16 +519,86 @@ export function createAccounts(url) {
       const args = [];
       let where = `n_${speed} > 0 and (banned_until is null or banned_until < now())`;
       if (friendsOnly && me) { args.push(me); where += ' and (id = $1 or id in (select case when a = $1 then b else a end from kl_friends where status = 1 and (a = $1 or b = $1)))'; }
-      const r = await q(`select id, name, role, r_${speed} r, n_${speed} n from kl_users where ${where} order by r_${speed} desc, n_${speed} desc, id limit 50`, args);
-      return r.rows.map((u, i) => ({ rank: i + 1, id: u.id, name: u.name, role: u.role | 0, r: u.r, n: u.n }));
+      const r = await q(`select id, name, role, avatar, r_${speed} r, n_${speed} n from kl_users where ${where} order by r_${speed} desc, n_${speed} desc, id limit 50`, args);
+      return r.rows.map((u, i) => ({ rank: i + 1, id: u.id, name: u.name, role: u.role | 0, av: u.avatar || null, r: u.r, n: u.n }));
     },
     async ratings(id) { const u = await loadUser(id); return ratingsOf(u); },
 
+    /* ---------- avatar, username change ---------- */
+    async setAvatar(userId, av) {
+      av = String(av || ''); if (!AV_RE.test(av)) throw new AcctError('bad', 'Pick an avatar');
+      await q('update kl_users set avatar = $1 where id = $2', [av === 'i:0' ? null : av, userId]); return av;
+    },
+    async rename(userId, name) {
+      const u = await loadUser(userId);
+      checkName(name);
+      if (name === u.name) return { name };
+      const sameName = name.toLowerCase() === u.name_key; // only changing capital letters is always allowed
+      if (!sameName && u.name_changed_at && Date.now() - +new Date(u.name_changed_at) < 30 * 864e5) {
+        const days = Math.ceil((30 * 864e5 - (Date.now() - +new Date(u.name_changed_at))) / 864e5);
+        throw new AcctError('wait', 'You can change your username again in ' + days + ' day' + (days === 1 ? '' : 's'));
+      }
+      if (!sameName && (RESERVED.has(name.toLowerCase()) || nameIsBad(name))) throw new AcctError('taken', 'That username isn\'t available');
+      try {
+        await q('update kl_users set name = $1, name_key = $2, prev_name = $3, name_changed_at = ' + (sameName ? 'name_changed_at' : 'now()') + ' where id = $4', [name, name.toLowerCase(), u.name, userId]);
+      } catch (e) { if (e.code === '23505') throw new AcctError('taken', 'That username is taken'); throw e; }
+      return { name, old: u.name };
+    },
+
+    /* ---------- two-factor ---------- */
+    async twofa(userId, m) {
+      const u = await loadUser(userId);
+      switch (m.op) {
+        case 'status': return { on: !!u.totp };
+        case 'begin': {
+          await verify(userId, m.pass);
+          const secret = crypto.randomBytes(20);
+          await q('update kl_users set totp_pending = $1 where id = $2', [secret, userId]);
+          const s32 = b32(secret);
+          return { secret: s32, uri: 'otpauth://totp/Knightlight:' + encodeURIComponent(u.name) + '?secret=' + s32 + '&issuer=Knightlight&digits=6&period=30' };
+        }
+        case 'enable': {
+          if (!u.totp_pending) throw new AcctError('bad', 'Start again');
+          const step = totpCheck(u.totp_pending, m.code, 0);
+          if (!step) throw new AcctError('code', 'That code didn\'t work. Make sure your phone\'s clock is right and try the newest code.');
+          await q('update kl_users set totp = totp_pending, totp_pending = null, totp_step = $2 where id = $1', [userId, step]);
+          return { on: true };
+        }
+        case 'disable': {
+          if ((u.role | 0) >= 2) throw new AcctError('admin', 'Admins need two-factor sign-in. Remove your admin role first.');
+          await verify(userId, m.pass);
+          if (u.totp && !totpCheck(u.totp, m.code, u.totp_step)) throw new AcctError('code', 'That code didn\'t work');
+          await q('update kl_users set totp = null, totp_pending = null where id = $1', [userId]);
+          return { on: false };
+        }
+      }
+      throw new AcctError('bad', 'Unknown action');
+    },
+    async adminState(userId) { const u = await loadUser(userId); return { admin: (u.role | 0) >= 2, twofa: !!u.totp }; },
+
+    /* ---------- replays, recent opponents ---------- */
+    async game(id) {
+      const r = await q('select g.*, w.name wn, w.avatar wa, bl.name bn, bl.avatar ba from kl_games g left join kl_users w on w.id = g.white left join kl_users bl on bl.id = g.black where g.id = $1', [+id | 0]);
+      if (!r.rows.length) throw new AcctError('nogame', 'That game doesn\'t exist anymore');
+      const g = r.rows[0];
+      return { ...gameRow(g), moves: g.moves || '', white: { id: g.white, name: g.wn || 'Deleted', av: g.wa, old: g.w_old, new: g.w_new }, black: { id: g.black, name: g.bn || 'Deleted', av: g.ba, old: g.b_old, new: g.b_new } };
+    },
+    async recent(me) {
+      const r = await q(`select distinct on (opp) opp, g.id, g.at, g.tc, g.speed, g.result, g.white = $1 as was_white, u.name, u.avatar, u.role,
+          exists(select 1 from kl_friends f where f.status = 1 and ((f.a = $1 and f.b = opp) or (f.a = opp and f.b = $1))) as friend,
+          exists(select 1 from kl_blocks k where (k.a = $1 and k.b = opp) or (k.a = opp and k.b = $1)) as blocked
+        from (select g.*, case when g.white = $1 then g.black else g.white end as opp from kl_games g where (g.white = $1 or g.black = $1) order by g.id desc limit 200) g
+        join kl_users u on u.id = g.opp where (u.banned_until is null or u.banned_until < now()) order by opp, g.id desc`, [me]);
+      return r.rows.filter((x) => !x.blocked).sort((a, b) => +b.at - +a.at).slice(0, 10).map((x) => ({
+        id: x.opp, name: x.name, av: x.avatar || null, role: x.role | 0, friend: x.friend, last: { id: +x.id, at: +x.at, tc: x.tc, speed: x.speed,
+          res: x.result === 3 ? 'd' : (x.result === 1) === x.was_white ? 'w' : 'l' } }));
+    },
     async muteState(userId) { const u = await loadUser(userId); return isMuted(u) ? +new Date(u.muted_until) : 0; },
     async isAdmin(userId) { const u = await loadUser(userId); return (u.role | 0) >= 2; },
     async admin(adminId, m) {
       const a = await loadUser(adminId);
       if ((a.role | 0) < 2) throw new AcctError('forbidden', 'Admins only');
+      if (!a.totp) throw new AcctError('need2fa', 'Turn on two-factor sign-in to use admin tools');
       const id = m.id | 0;
       const target = async () => {
         const u = await loadUser(id);

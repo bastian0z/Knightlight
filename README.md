@@ -31,6 +31,8 @@ In Render's **Logs**, you should see `Accounts: on (database connected)`.
 - To choose different admins, add an environment variable called `ADMINS` on Render with comma-separated usernames, for example `bas,alice`.
 - Admins can also promote other players from the Admin tab.
 - Admin names can't be registered by anyone else, even if the account is deleted.
+- **Admins must turn on two-factor sign-in** (Profile → Two-factor sign-in) before the Admin tab unlocks. It works with any authenticator app (Google Authenticator, Microsoft Authenticator, 1Password …). Admins can't turn it off while they are admins.
+- If an admin loses their phone, their recovery code still signs them in and turns two-factor off so they can set it up again.
 
 The Admin tab includes:
 
@@ -40,6 +42,10 @@ The Admin tab includes:
 - **Player tools:** search, mute chat for 1 h or 24 h, private admin notes, suspend for 24 h or 7 days, ban, unsuspend, disconnect, sign out everywhere, unlock, rename, clear bio, reset password, make admin, and delete.
 - **Live games:** close any game in progress.
 - **Audit log:** a record of every admin action.
+
+## Replays
+
+- Every finished online game is saved with its moves. Its replay link looks like `/g/123` and opens for anyone, even when they're not signed in.
 
 ## Ratings
 
@@ -53,6 +59,7 @@ The Admin tab includes:
 - **Passwords:** hashed with scrypt, and they need 8+ characters that aren't on a common-password list.
 - **Wrong passwords:** after too many wrong tries, the server slows down per IP and per account, with a short lock that grows to at most 1 hour.
 - **Sessions:** session tokens are stored hashed. Each account can have up to 8 devices, and sessions expire after 60 days unused. A saved session is only ever sent back to the server it came from.
+- **Two-factor sign-in:** optional for players, required for admins. Codes are standard 6-digit TOTP; each code works once.
 - **Recovery and devices:** one-time recovery codes take the place of email. Players can see their devices and sign out any of them.
 - **Games:** each seat in an online game has a secret token, so nobody else can take a disconnected player's place.
 - **Chat:** messages between friends, in-game chat, bios and usernames go through a bad-word filter. Blocked players can't message, challenge or add you.

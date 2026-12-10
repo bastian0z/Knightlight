@@ -1166,8 +1166,8 @@ body.on-home .nowplaying{display:none}
 .sheet{width:min(560px,100%);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;background:var(--panel);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35);padding:14px 16px calc(14px + env(safe-area-inset-bottom));animation:sheetUp .28s var(--ease);overflow:hidden}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:.4}}
 @media (min-width:700px){.sheet-wrap{align-items:center}.sheet{border-radius:20px;max-height:min(720px,calc(100vh - 80px))}}
-.sheet-wrap.chat .sheet{height:min(720px,calc(100dvh - 30px));padding:0}
-@media (max-width:699px){.sheet-wrap.chat .sheet{height:calc(100dvh - 12px)}}
+.sheet-wrap.sh-chat .sheet{height:min(720px,calc(100dvh - 30px));padding:0}
+@media (max-width:699px){.sheet-wrap.sh-chat .sheet{height:calc(100dvh - 12px)}}
 .sh-head{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:.5px solid var(--sep)}
 .sh-head.plain{border:0;padding:4px 2px 10px;justify-content:space-between}
 .sh-head h3{margin:0;font-size:20px;font-weight:700}
@@ -1212,7 +1212,7 @@ body.on-home .nowplaying{display:none}
 .bg-prompt span{display:flex;flex-direction:column}.bg-prompt b{font-size:14px;font-weight:600}.bg-prompt small{color:var(--muted);font-size:12.5px}
 .bg-prompt .ic{color:var(--accent);width:22px;height:22px;flex:none}
 /* action sheet */
-.sheet-wrap.actions .sheet{background:transparent;box-shadow:none;padding:8px 10px calc(10px + env(safe-area-inset-bottom));gap:8px;max-width:420px}
+.sheet-wrap.sh-actions .sheet{background:transparent;box-shadow:none;padding:8px 10px calc(10px + env(safe-area-inset-bottom));gap:8px;max-width:420px}
 .as-title{background:rgb(var(--panel-rgb)/.96);border-radius:14px 14px 0 0;text-align:center;font-size:13px;color:var(--muted);padding:12px;margin-bottom:-8px;border-bottom:.5px solid var(--sep)}
 .as-group{display:flex;flex-direction:column;background:rgb(var(--panel-rgb)/.96);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:14px;overflow:hidden}
 .as-title+.as-group{border-radius:0 0 14px 14px}
@@ -1275,6 +1275,60 @@ body.on-home .nowplaying{display:none}
 .prof-acts [data-act="prof-more"]{width:36px;padding:0;justify-content:center}
 .notices{z-index:95}
 body.sheet-open .notices{top:calc(14px + env(safe-area-inset-top))}
+
+/* ================= Batch 3 ================= */
+.uav.pick{background:var(--ub);color:#fff}
+.uav.piece i{width:78%;height:78%;background-size:contain;background-repeat:no-repeat;background-position:center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.uav.md{width:46px;height:46px;font-size:19px}
+/* challenge sheet */
+.ch-label{font-size:13px;font-weight:600;color:var(--muted);margin:6px 2px 8px}
+.tc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.tc-grid button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:12px 6px;border-radius:14px;background:var(--fill2)}
+.tc-grid button b{font-size:16px;font-weight:600}.tc-grid button small{font-size:12px;color:var(--muted)}
+.tc-grid button.on{background:rgb(var(--accent-rgb)/.16);box-shadow:inset 0 0 0 2px var(--accent-fill)}
+.seg.wide{display:flex;width:100%}.seg.wide button{flex:1;padding:8px}
+.ch-note{font-size:13px;margin:10px 2px 14px}
+.acts.center{justify-content:center;display:flex;gap:8px}
+/* QR */
+.qr-big{background:#fff;border-radius:18px;padding:14px;width:min(260px,80%);margin:4px auto 10px}
+.qr-big.small{width:min(200px,70%)}
+.qr-big svg{display:block;width:100%;height:auto}
+.qr-note{text-align:center;font-size:13.5px;margin:0 10px 6px}
+.qr-url{text-align:center;font-weight:600;font-size:14px;margin-bottom:14px;word-break:break-all}
+/* avatar picker */
+.av-preview{display:flex;justify-content:center;margin:2px 0 14px}
+.av-cols{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px}
+.av-cols button{width:32px;height:32px;border-radius:50%;background:var(--c)}
+.av-cols button.on{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--c)}
+.av-glyphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin-bottom:16px}
+.av-glyphs button{display:grid;place-items:center;padding:4px;border-radius:14px}
+.av-glyphs button.on{background:var(--fill)}
+.sheet{overflow-y:auto}
+.sheet-wrap.sh-chat .sheet{overflow:hidden}
+/* account rows + 2FA */
+.acc-rows{margin-top:12px}
+.tf-steps{margin:4px 0 8px;padding-left:20px;font-size:14px}
+.tf-key{font-size:13px;text-align:center;margin:0 0 12px}.tf-key b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;color:var(--text)}
+.tf-code{font-size:22px;letter-spacing:.2em;text-align:center;margin-bottom:10px;font-variant-numeric:tabular-nums}
+#tfPass{margin-bottom:10px}
+.tf-admin,.tf-on{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.tf-admin .ic{color:var(--accent);flex:none;width:18px;height:18px}.tf-on .ic{color:var(--good);flex:none;width:18px;height:18px}
+.tf-off summary{cursor:pointer;color:var(--sys-red);font-weight:600;margin:6px 0 10px}
+.tf-off .tin{margin-bottom:8px;width:100%}
+#acc2fa{margin-top:0}
+/* achievements */
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ach{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px;border-radius:14px;background:var(--fill2);opacity:.45}
+.ach.got{opacity:1}
+.ach-ic{grid-row:1/3;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--fill);color:var(--dim)}
+.ach.got .ach-ic{background:rgb(var(--accent-rgb)/.18);color:var(--accent)}
+.ach-ic .ic{width:18px;height:18px}
+.ach b{font-size:13.5px;font-weight:600;line-height:1.2}.ach small{font-size:11.5px;color:var(--muted);line-height:1.25}
+.notice.ach .nt-ic{color:var(--accent)}
+/* misc */
+.res-dot{font-weight:600}.res-dot.res-w{color:var(--good)}.res-dot.res-l{color:var(--bad)}
+.rated-link{display:flex;align-items:center;gap:5px;margin:6px auto 0;font-size:13.5px}.rated-link .ic{width:14px;height:14px}
+.game-row{cursor:pointer}.game-row:hover{background:var(--fill2)}
 
 .wP{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==')}
 .wB{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PC9nPjwvc3ZnPg==')}
@@ -6488,7 +6542,8 @@ if (typeof module !== 'undefined') module.exports = AN;
     queue: '<path d="M4 7h11M4 12h11M4 17h7"/><path d="m17 15 3 2.5-3 2.5"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     chevR: '<path d="m9 5 7 7-7 7"/>',
-    chevD: '<path d="m5 9 7 7 7-7"/>'
+    chevD: '<path d="m5 9 7 7 7-7"/>',
+    qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>'
   });
 
   // Bot emblems: one symbol per personality
@@ -6532,8 +6587,10 @@ if (typeof module !== 'undefined') module.exports = AN;
   // user avatars: initial on a colour picked from the palette by user id
   var AV_HUES = ['#F4B740', '#FF8A4C', '#4FD39A', '#8EA7FF', '#B794FF', '#FF6B78', '#3CC8C8', '#E3A9FF'];
   function userHue(id) { return AV_HUES[Math.abs((id | 0) * 7 + 3) % AV_HUES.length]; }
+  var AVC = ['#8E8E93', '#FF453A', '#FF9F0A', '#E9A825', '#30D158', '#40C8E0', '#0A84FF', '#5E5CE6', '#BF5AF2', '#FF375F'];
   function userAv(u, cls) {
-    var n = (u && u.name) || '?';
+    var n = (u && u.name) || '?', m = /^(i|[wb][KQRBNP]):([0-9])$/.exec((u && u.av) || '');
+    if (m) return '<span class="uav pick' + (m[1] !== 'i' ? ' piece' : '') + (cls ? ' ' + cls : '') + '" style="--ub:' + AVC[+m[2]] + '" aria-hidden="true">' + (m[1] === 'i' ? esc(n.charAt(0).toUpperCase()) : '<i class="' + m[1] + '"></i>') + '</span>';
     return '<span class="uav' + (cls ? ' ' + cls : '') + '" style="--uh:' + userHue(u && u.id) + '" aria-hidden="true">' + esc(n.charAt(0).toUpperCase()) + '</span>';
   }
 
@@ -6713,7 +6770,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     if (P.adapt) adaptFinish(winner);
     if (P.my >= 0) saveToLibrary();
     persistGame();
-    reportResult(P);
+    reportResult(P); setTimeout(checkAchievements, 1200);
     if (P.mode === 'local' || winner === -1 || P.my < 0) sfx('end'); else if (winner === P.my) sfx('win'); else sfx('lose');
     renderAll(false);
     setTimeout(showOverModal, 450);
@@ -7591,7 +7648,7 @@ if (typeof module !== 'undefined') module.exports = AN;
   var SYNC_KEYS = { 'knightlight:games': 1, 'knightlight:puzzles': 1, 'knightlight:daily': 1, 'knightlight:skill': 1, 'knightlight:set': 1 };
   var ACC = (function () { var d = { name: null, token: null, ver: 0, id: 0, role: 0, srv: null }; try { return Object.assign(d, JSON.parse(localStorage.getItem(ACC_KEY) || '{}')); } catch (e) { return d; } })();
   ACC.applying = false; ACC.busy = false; ACC.syncedAt = 0; ACC.lastPushed = null; ACC.rid = 0; ACC.waits = {}; ACC.mode = 'in';
-  function acctSave() { try { localStorage.setItem(ACC_KEY, JSON.stringify({ name: ACC.name, token: ACC.token, ver: ACC.ver, id: ACC.id, role: ACC.role, srv: ACC.srv })); } catch (e) { } }
+  function acctSave() { try { localStorage.setItem(ACC_KEY, JSON.stringify({ name: ACC.name, token: ACC.token, ver: ACC.ver, id: ACC.id, role: ACC.role, srv: ACC.srv, av: ACC.av || null, twofa: !!ACC.twofa, nameChanged: ACC.nameChanged || 0 })); } catch (e) { } }
   function signedIn() { return !!(ACC.name && ACC.token); }
   function isAdmin() { return signedIn() && ACC.role >= 2; }
 
@@ -7678,7 +7735,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     try { if (S.view === 'home') renderHome(); } catch (e) { }
   }
   // public numbers shown on your profile
-  function statSummary() { var st = computeStats(), sk = readJSON('knightlight:skill', null); return { g: st.n, w: st.w, d: st.d, l: st.l, elo: sk && sk.games ? sk.elo : 0 }; }
+  function statSummary() { var st = computeStats(), sk = readJSON('knightlight:skill', null); return { g: st.n, w: st.w, d: st.d, l: st.l, elo: sk && sk.games ? sk.elo : 0, ach: achievementIds() }; }
 
   /* ---------- talking to the server ---------- */
   function acctReq(op, payload, ms) {
@@ -7711,7 +7768,9 @@ if (typeof module !== 'undefined') module.exports = AN;
   }
   function applyRemote(m) {
     var name = m.name, owner = localStorage.getItem(OWNER_KEY) || '';
-    var remote = unpackState(m.data), local = localState(), other = owner && owner.toLowerCase() !== name.toLowerCase();
+    // the same account under a new name (after a username change) still counts as the same owner
+    var lo = owner.toLowerCase(), other = !!owner && lo !== name.toLowerCase() && !(m.prevName && lo === m.prevName.toLowerCase());
+    var remote = unpackState(m.data), local = localState();
     // another account's leftovers on this device are replaced; guest progress is merged in
     var merged = other ? mergeState(unpackState(null), remote) : mergeState(local, remote);
     if (other) merged.set = local.set;
@@ -7721,7 +7780,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     ACC.syncedAt = Date.now();
     ACC.lastPushed = m.data ? JSON.stringify(m.data) : null;
     if (JSON.stringify(packState(merged)) !== ACC.lastPushed) acctPush(); else acctPushSum();
-    refreshAcctUI(); socialOnSignIn(m);
+    refreshAcctUI(); socialOnSignIn(m); extrasOnSignIn(m);
   }
   function acctPushSum() { if (ACC.sumSent) return; ACC.sumSent = true; ACC.lastPushed = null; acctPush(); }
   function acctPush(tries) {
@@ -7752,9 +7811,14 @@ if (typeof module !== 'undefined') module.exports = AN;
     if (mode === 'up' && pass !== val('accPass2')) return acctErr('Passwords don\'t match');
     if ((mode === 'up' || mode === 'rec') && pass.length < 8) return acctErr('Use at least 8 characters for your password');
     ACC.busy = true; acctErr(''); renderAccountBtn(true);
-    var req = mode === 'up' ? acctReq('signup', { name: name, pass: pass }) : mode === 'rec' ? acctReq('recover', { name: name, code: val('accCode'), pass: pass }) : acctReq('login', { name: name, pass: pass });
+    var req = mode === 'up' ? acctReq('signup', { name: name, pass: pass }) : mode === 'rec' ? acctReq('recover', { name: name, code: val('accCode'), pass: pass }) : acctReq('login', { name: name, pass: pass, code: val('acc2fa').replace(/\D/g, '') || undefined });
     req.then(function (m) {
       ACC.busy = false;
+      if (!m.ok && m.code === '2fa' && mode === 'in') { // ask for the authenticator code without clearing the form
+        renderAccountBtn(false);
+        if (!$('#acc2fa')) { var pe = $('#accPass'); pe.insertAdjacentHTML('afterend', '<input class="tin tf-code" id="acc2fa" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="6-digit code from your app">'); }
+        $('#acc2fa').focus(); return acctErr(val('acc2fa') ? m.err : '');
+      }
       if (!m.ok) { renderAccountBtn(false); return acctErr(m.err || 'Something went wrong'); }
       ACC.token = m.token; ACC.srv = KLS.url; ACC.sumSent = false; applyRemote(m);
       toast(mode === 'up' ? 'Welcome, ' + m.name + '!' : 'Signed in as ' + m.name); buzz(15); sfx('notify');
@@ -7796,7 +7860,7 @@ if (typeof module !== 'undefined') module.exports = AN;
   function initial(n) { return esc((n || '?').charAt(0).toUpperCase()); }
   function refreshAcctUI() {
     var me = $('#tbMe');
-    if (me) me.innerHTML = signedIn() ? userAv({ name: ACC.name, id: ACC.id }, 'xs') : ic('user');
+    if (me) me.innerHTML = signedIn() ? userAv({ name: ACC.name, id: ACC.id, av: ACC.av }, 'xs') : ic('user');
     var ta = $('#tbAdmin'); if (ta) ta.hidden = !isAdmin();
     document.body.classList.toggle('signed-in', signedIn());
     if (S.view === 'profile' && S.profileId === 'me') { var st = $('.acc-st'); if (st) st.innerHTML = syncStatusHTML(); }
@@ -7888,6 +7952,8 @@ if (typeof module !== 'undefined') module.exports = AN;
     var p = HOSTED ? location.pathname : (location.hash.indexOf('#/') === 0 ? location.hash.slice(1) : '/');
     var m = /^\/u\/(\d{1,9})$/.exec(p);
     if (m) return ['profile', +m[1]];
+    var g = /^\/g\/(\d{1,12})$/.exec(p);
+    if (g) return ['replay', +g[1]];
     return p === '/play' ? ['board'] : p === '/friends' ? ['friends'] : p === '/me' ? ['me'] : p === '/admin' ? ['admin'] : ['home'];
   }
   function profileUrl(id) { return (HOSTED ? location.origin : httpOf(KL_SERVER).replace(/\/$/, '')) + '/u/' + id; }
@@ -7901,6 +7967,7 @@ if (typeof module !== 'undefined') module.exports = AN;
       askConfirm({ title: 'Leave the board?', text: 'Your game keeps going and your clock keeps running. You can come back from the bar at the bottom.', ok: 'Leave', cancel: 'Stay' }, function () { S.leaveOk = true; go(where, id, replace); S.leaveOk = false; });
       return;
     }
+    if (where === 'replay') { openReplay(id); return; }
     if (where === 'me') { if (signedIn() && ACC.id) { where = 'profile'; id = ACC.id; } else { where = 'profile'; id = 'me'; } }
     if (where === 'admin' && !isAdmin()) where = 'home';
     S.routeReplace = replace;
@@ -7918,7 +7985,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     if (v === 'profile') S.profileId = id === 'me' || (signedIn() && +id === ACC.id) ? 'me' : +id;
     if (!S.fromPop) setRoute(routePath(v, v === 'profile' ? (S.profileId === 'me' ? (signedIn() ? ACC.id : 'me') : S.profileId) : null), S.routeReplace);
     S.routeReplace = false;
-    if (v === 'friends' && signedIn()) loadFriends();
+    if (v === 'friends' && signedIn()) { loadFriends(); loadRecent(); }
     if (v === 'profile') { if (S.profileId === 'me') { if (signedIn()) { loadProfile(ACC.id); loadSessions(); } } else loadProfile(S.profileId); }
     if (v === 'admin') loadAdmin();
     if (v !== 'home' && v !== 'board') { renderView(); window.scrollTo(0, 0); }
@@ -7995,12 +8062,13 @@ if (typeof module !== 'undefined') module.exports = AN;
       case 'challenge': {
         if (S.play && !S.play.over && S.play.mode !== 'local') { acctReq('invresp', { to: from.id, yes: false }); return; } // busy: auto-decline
         sfx('challenge'); buzz([20, 60, 20, 60, 20]);
-        bgNotify(from.name + ' challenges you', m.tc ? 'Time control: ' + tcLabelKey(m.tc) : 'Online game', 'ch' + from.id);
-        notice({ user: from, title: from.name + ' challenges you', text: m.tc ? 'Time control: ' + tcLabelKey(m.tc) : 'Online game', ms: 30000, tone: 'hot', key: 'ch' + from.id,
+        bgNotify(from.name + ' challenges you', challengeText(m), 'ch' + from.id);
+        notice({ user: from, title: from.name + ' challenges you', text: challengeText(m), ms: 30000, tone: 'hot', key: 'ch' + from.id,
           actions: [{ label: 'Play', primary: true, fn: function () { openPlayMenu('online'); klsJoin(m.room); } }, { label: 'Decline', fn: function () { acctReq('invresp', { to: from.id, yes: false }); } }] });
         break;
       }
       case 'declined': toast(from.name + ' declined your challenge'); break;
+      case 'renamed': ACC.name = m.name; acctSave(); try { localStorage.setItem(OWNER_KEY, m.name); } catch (e) { } refreshAcctUI(); renderView(); break;
       case 'announce': showAnnounce(m.text); sfx('notify'); break;
       case 'role': ACC.role = m.role | 0; acctSave(); refreshAcctUI(); toast(m.role >= 2 ? 'You are now an admin' : 'Your admin role was removed'); if (S.view === 'admin' && !isAdmin()) go('home'); break;
       case 'kicked':
@@ -8018,7 +8086,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     if (!signedIn()) return Promise.resolve();
     return acctReq('friends').then(function (m) {
       if (!m.ok) return;
-      FR = { friends: m.friends, incoming: m.incoming, outgoing: m.outgoing, loaded: true };
+      FR = { friends: m.friends, incoming: m.incoming, outgoing: m.outgoing, loaded: true }; if (FR.friends.length >= 3) setTimeout(checkAchievements, 500);
       updateBadge(); renderView();
     }).catch(function () { });
   }
@@ -8071,7 +8139,8 @@ if (typeof module !== 'undefined') module.exports = AN;
     html += '<div class="rv-h">Your friends</div>';
     if (!FR.loaded) html += '<div class="card list-card"><div class="muted sm-note"><span class="spin"></span> Loading…</div></div>';
     else if (!FR.friends.length) html += '<div class="card empty-card slim"><div class="en-ic">' + ic('userPlus') + '</div><b>No friends yet</b><p class="muted">Search for a username above, or share your profile link.</p>' + (ACC.id ? '<button class="btn sm" data-act="copyprof" data-id="' + ACC.id + '">' + ic('link') + ' Copy my profile link</button>' : '') + '</div>';
-    else html += '<div class="card list-card"><div class="rows">' + FR.friends.map(function (u) { var un = CNT.byFriend[u.id] | 0; return userRow(u, relButtons(u.id, 'friends', u.st, true) + '<button class="icon-btn msg-btn" data-act="chat-open" data-id="' + u.id + '" aria-label="Message ' + esc(u.name) + '">' + ic('chat') + (un ? '<i class="tb-badge">' + (un > 9 ? '9+' : un) + '</i>' : '') + '</button>', statusDot(u.st) + ' ' + (un ? '<span class="unread">' + un + ' new message' + (un > 1 ? 's' : '') + '</span>' : statusText(u.st))); }).join('') + '</div></div>';
+    else html += '<div class="card list-card"><div class="rows">' + FR.friends.map(function (u) { var un = CNT.byFriend[u.id] | 0; return userRow(u, (u.st === 'playing' && u.room ? '<button class="btn sm" data-act="watch" data-room="' + esc(u.room) + '">' + ic('eye') + ' Watch</button>' : '') + relButtons(u.id, 'friends', u.st, true) + '<button class="icon-btn msg-btn" data-act="chat-open" data-id="' + u.id + '" aria-label="Message ' + esc(u.name) + '">' + ic('chat') + (un ? '<i class="tb-badge">' + (un > 9 ? '9+' : un) + '</i>' : '') + '</button>', statusDot(u.st) + ' ' + (un ? '<span class="unread">' + un + ' new message' + (un > 1 ? 's' : '') + '</span>' : statusText(u.st))); }).join('') + '</div></div>';
+    html += recentHTML();
     if (FR.outgoing.length) html += '<div class="rv-h">Sent requests</div><div class="card list-card"><div class="rows">' + FR.outgoing.map(function (u) { return userRow(u, relButtons(u.id, 'out')); }).join('') + '</div></div>';
     var keep = document.activeElement && document.activeElement.id === 'frSearch', pos = keep ? document.activeElement.selectionStart : 0;
     el.innerHTML = html;
@@ -8114,7 +8183,7 @@ if (typeof module !== 'undefined') module.exports = AN;
   }
   function socialOnHosted() {
     var c = S.pendingChallenge; if (!c) return; S.pendingChallenge = null;
-    acctReq('invite', { to: c.id, tc: S.set.onTc }).then(function (m) {
+    acctReq('invite', { to: c.id, tc: S.set.onTc, color: colorForFriend(S.set.onColor) }).then(function (m) {
       if (m.ok) { toast('Challenge sent to ' + c.name); S.net && (S.net.inviting = c.name); refreshOnlineMenu(); }
       else toast(m.err || 'Couldn\'t send the challenge');
     }).catch(function (e) { toast(e.message); });
@@ -8130,7 +8199,7 @@ if (typeof module !== 'undefined') module.exports = AN;
   }
   function joinedText(t) { var d = new Date(t); return isFinite(d) ? 'Joined ' + d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : ''; }
   function profileHead(p, self) {
-    var u = { id: p.id, name: p.name };
+    var u = { id: p.id, name: p.name, av: self ? ACC.av : p.av };
     return '<div class="card prof-card"><div class="prof-top">' + userAv(u, 'xl') + '<div class="prof-id"><h2>' + esc(p.name) + (p.role >= 2 ? ' <span class="tag admin">' + ic('shield') + ' Admin</span>' : '') + '</h2>' +
       '<div class="prof-meta"><span>#' + p.id + '</span>' + (self ? '' : '<span>' + statusDot(p.st) + ' ' + statusText(p.st) + '</span>') + '<span>' + joinedText(p.joined) + '</span><span>' + (p.friends | 0) + ' friend' + (p.friends === 1 ? '' : 's') + '</span></div></div></div>' +
       (S.editBio && self ? '<div class="bio-edit"><textarea class="tin" id="bioIn" maxlength="160" rows="2" placeholder="Say something about yourself">' + esc(p.bio || '') + '</textarea><div class="acts"><button class="btn sm primary" data-act="bio-save">Save</button><button class="btn sm ghost" data-act="bio-cancel">Cancel</button></div></div>'
@@ -8153,9 +8222,11 @@ if (typeof module !== 'undefined') module.exports = AN;
         var p = PROF[ACC.id] && !PROF[ACC.id].error ? PROF[ACC.id] : { id: ACC.id, name: ACC.name, role: ACC.role, joined: 0, friends: FR.friends.length };
         if (!PROF[ACC.id] && !S.meLoading) { S.meLoading = true; acctReq('profile', { id: ACC.id }).then(function (m) { S.meLoading = false; if (m.ok) { PROF[ACC.id] = m.profile; ACC.ratings = m.profile.ratings; if (S.view === 'profile') renderProfile(); } }).catch(function () { S.meLoading = false; }); }
         html += profileHead(p, true);
+        html += accountRowsHTML();
         html += '<div class="rv-h">Online ratings</div><div class="card pad">' + ratingTiles(ACC.ratings || p.ratings) + '</div>';
         if (p.games && p.games.length) html += '<div class="rv-h">Online games</div><div class="card list-card">' + gamesHTML(p.games, ACC.id) + '</div>';
         html += '<div class="rv-h">Your stats</div><div class="card pad">' + statsHTML() + '</div>';
+        html += achievementsHTML(achievementIds(), true);
         html += '<div class="rv-h">Recent games</div><div class="card pad">' + (loadLibrary().length ? libraryHTML().replace('<div class="rv-h">My games</div>', '') : '<div class="empty-note">No games yet. Finished games show up here.</div>') + '</div>';
         html += '<div class="rv-h">Account</div>' + securityHTML();
         html += '<div class="rv-h">Privacy & alerts</div>' + privacyHTML();
@@ -8175,6 +8246,7 @@ if (typeof module !== 'undefined') module.exports = AN;
       if (pr.ratings) html += '<div class="rv-h">Online ratings</div><div class="card pad">' + ratingTiles(pr.ratings) + '</div>';
       if (pr.games && pr.games.length) html += '<div class="rv-h">Online games</div><div class="card list-card">' + gamesHTML(pr.games, pr.id) + '</div>';
       html += '<div class="rv-h">Stats</div><div class="card pad">' + publicStatsHTML(pr) + '</div>';
+      html += achievementsHTML(pr.ach, false);
       if (!signedIn()) html += signInCard('Sign in to add ' + pr.name + ' as a friend');
       if (pr.admin && isAdmin()) html += '<div class="rv-h">Admin</div><div class="card pad adm-user">' + adminUserTools(pr) + '</div>';
     }
@@ -8185,7 +8257,7 @@ if (typeof module !== 'undefined') module.exports = AN;
   var ADM = { live: null, stats: null, users: null, audit: null, rooms: [] };
   function adm(op, extra) { return acctReq('admin', Object.assign({ op: op }, extra || {})); }
   function loadAdmin() {
-    if (!isAdmin()) return;
+    if (!isAdmin() || !ACC.twofa) return;
     adm('live').then(function (m) { if (m.ok) { ADM.live = m.live; ADM.rooms = m.rooms; renderAdmin(); } else toast(m.err); }).catch(function () { });
     adm('stats').then(function (m) { if (m.ok) { ADM.stats = m.data; renderAdmin(); } }).catch(function () { });
     adm('audit').then(function (m) { if (m.ok) { ADM.audit = m.data; renderAdmin(); } }).catch(function () { });
@@ -8209,6 +8281,7 @@ if (typeof module !== 'undefined') module.exports = AN;
   function renderAdmin() {
     var el = $('#adminView'); if (!el || S.view !== 'admin') return;
     if (!isAdmin()) { el.innerHTML = '<div class="card empty-card"><b>Admins only</b></div>'; return; }
+    if (!ACC.twofa) { el.innerHTML = adminLockHTML(); return; }
     var L = ADM.live || {}, D = ADM.stats || {};
     var tile = function (v, l) { return '<div><b>' + (v === undefined || v === null ? '—' : v) + '</b><span>' + l + '</span></div>'; };
     var html = '<div class="page-h"><h2>Admin</h2><button class="btn sm ghost" data-act="adm-refresh">' + ic('retry') + ' Refresh</button></div>';
@@ -8248,6 +8321,7 @@ if (typeof module !== 'undefined') module.exports = AN;
 
   /* ---------- actions ---------- */
   function socialAct(a, el) {
+    if (extrasAct(a, el)) return true;
     if (chatAct(a, el)) return true;
     var id = el && el.dataset.id ? +el.dataset.id : 0;
     switch (a) {
@@ -8347,7 +8421,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     var w = $('#' + id);
     if (!w) { w = h('div', 'sheet-wrap'); w.id = id; w.addEventListener('click', function (e) { if (e.target === w) closeSheet(id); }); document.body.appendChild(w); }
     var again = !w.hidden && !!w.firstChild; // re-render in place without replaying the slide-in
-    w.className = 'sheet-wrap ' + (cls || ''); w.innerHTML = '<div class="sheet' + (again ? ' still' : '') + '" role="dialog" aria-modal="true">' + html + '</div>'; w.hidden = false;
+    w.className = 'sheet-wrap' + (cls ? ' sh-' + cls : ''); w.innerHTML = '<div class="sheet' + (again ? ' still' : '') + '" role="dialog" aria-modal="true">' + html + '</div>'; w.hidden = false;
     document.body.classList.add('sheet-open');
     return w;
   }
@@ -8503,12 +8577,14 @@ if (typeof module !== 'undefined') module.exports = AN;
       var white = g.white.id === pid, me = white ? g.white : g.black, opp = white ? g.black : g.white;
       var res = g.result === '1/2-1/2' ? 'd' : (g.result === '1-0') === white ? 'w' : 'l';
       var delta = me.new !== null && me.old !== null && me.new !== undefined ? me.new - me.old : null;
-      return '<div class="row game-row"><span class="res res-' + res + '">' + (res === 'w' ? 'W' : res === 'l' ? 'L' : '½') + '</span><span class="row-t"><b>vs ' + esc(opp.name) + '</b><small>' + (g.speed ? SPEED_NAMES[g.speed] + ' · ' : 'Casual · ') + esc(tcLabelKey(g.tc || 'none')) + ' · ' + ago(g.at) + '</small></span>' +
-        (delta !== null ? '<span class="delta ' + (delta > 0 ? 'up' : delta < 0 ? 'down' : '') + '">' + (delta > 0 ? '+' : '') + delta + '</span>' : '') + '</div>';
+      return '<div class="row game-row" data-act="replay" data-id="' + g.id + '" role="button"><span class="res res-' + res + '">' + (res === 'w' ? 'W' : res === 'l' ? 'L' : '½') + '</span><span class="row-t"><b>vs ' + esc(opp.name) + '</b><small>' + (g.speed ? SPEED_NAMES[g.speed] + ' · ' : 'Casual · ') + esc(tcLabelKey(g.tc || 'none')) + ' · ' + ago(g.at) + '</small></span>' +
+        (delta !== null ? '<span class="delta ' + (delta > 0 ? 'up' : delta < 0 ? 'down' : '') + '">' + (delta > 0 ? '+' : '') + delta + '</span>' : '') + '<span class="chev">' + ic('chevR') + '</span></div>';
     }).join('') + '</div>';
   }
   function chatOnRated(m) {
     var P = S.play; if (!P || P.id !== m.gid) return;
+    if (m.gameId) P.replayId = m.gameId;
+    setTimeout(checkAchievements, 800);
     if (m.unrated) { P.rated = { unrated: m.unrated }; }
     else if (m.speed && signedIn()) {
       var mine = m.white && m.white.id === ACC.id ? m.white : m.black && m.black.id === ACC.id ? m.black : null;
@@ -8527,8 +8603,9 @@ if (typeof module !== 'undefined') module.exports = AN;
     var R = P.rated;
     if (!R) return speedOfTc(P.tc) && S.net && S.net.kls ? '<div class="rated-line muted"><span class="spin"></span> Updating ratings…</div>' : '';
     if (R.unrated) return '<div class="rated-line muted">' + esc(R.unrated) + '</div>';
-    if (R.casual) return '<div class="rated-line muted">Casual game (no clock): ratings unchanged</div>';
-    return '<div class="rated-line">' + ic(SPEED_IC[R.speed]) + ' ' + SPEED_NAMES[R.speed] + ' rating <b>' + R.r + '</b> <span class="delta ' + (R.delta > 0 ? 'up' : R.delta < 0 ? 'down' : '') + '">' + (R.delta >= 0 ? '+' : '') + R.delta + '</span></div>';
+    var link = P.replayId ? '<button class="linkbtn rated-link" data-act="copyreplay" data-id="' + P.replayId + '">' + ic('link') + ' Copy replay link</button>' : '';
+    if (R.casual) return '<div class="rated-line muted">Casual game (no clock): ratings unchanged</div>' + link;
+    return '<div class="rated-line">' + ic(SPEED_IC[R.speed]) + ' ' + SPEED_NAMES[R.speed] + ' rating <b>' + R.r + '</b> <span class="delta ' + (R.delta > 0 ? 'up' : R.delta < 0 ? 'down' : '') + '">' + (R.delta >= 0 ? '+' : '') + R.delta + '</span></div>' + link;
   }
   // the opponent's rating for this game's speed, shown under their name
   function loadOppRating() {
@@ -8616,7 +8693,7 @@ if (typeof module !== 'undefined') module.exports = AN;
   function loadBlocks() { acctReq('blocks').then(function (m) { S.blocks = m.ok ? m.list : []; if (S.view === 'profile') renderProfile(); }).catch(function () { S.blocks = []; }); }
 
   /* ---------- admin: reports inbox, notes, mute ---------- */
-  function loadReports() { adm('reports', { all: !!S.admAllReports }).then(function (m) { if (m.ok) { ADM.reports = m.data; ADM.openReports = m.data.filter(function (r) { return r.open; }).length; chatBadges(); renderAdmin(); } }).catch(function () { }); }
+  function loadReports() { if (!ACC.twofa) return; adm('reports', { all: !!S.admAllReports }).then(function (m) { if (m.ok) { ADM.reports = m.data; ADM.openReports = m.data.filter(function (r) { return r.open; }).length; chatBadges(); renderAdmin(); } }).catch(function () { }); }
   function reportsHTML() {
     var R = ADM.reports;
     var html = '<div class="rv-h row-h"><span>Reports' + (ADM.openReports ? ' · ' + ADM.openReports + ' open' : '') + '</span><button class="linkbtn" data-act="adm-allrep">' + (S.admAllReports ? 'Open only' : 'Show handled') + '</button></div>';
@@ -8683,6 +8760,308 @@ if (typeof module !== 'undefined') module.exports = AN;
     }
     return false;
   }
+
+  /* ================= challenges, watching, recent opponents, replays, QR, avatars, renames, achievements, 2FA ================= */
+  var TCS_PICK = [['1+0', 'Bullet', '1 min'], ['3+2', 'Blitz', '3 | 2'], ['5+0', 'Blitz', '5 min'], ['10+0', 'Rapid', '10 min'], ['30+0', 'Rapid', '30 min'], ['none', 'Casual', 'No clock']];
+  var RECENT = { list: null };
+
+  /* ---------- challenge a friend: pick time and colour ---------- */
+  function openChallenge(id, tc, color) {
+    var u = friendById(id) || PROF[id] || { id: id, name: 'your friend' };
+    if (S.play && !S.play.over && S.play.mode !== 'local') { toast('Finish your current game first'); return; }
+    S.chal = { id: id, name: u.name, av: u.av, tc: tc || S.set.onTc || '10+0', color: color || S.set.onColor || 'r' };
+    renderChallenge();
+  }
+  function renderChallenge() {
+    var c = S.chal; if (!c) return;
+    openSheet('chalSheet', 'chal', '<div class="sh-head plain"><h3>Challenge ' + esc(c.name) + '</h3><button class="icon-btn" data-act="chal-close" aria-label="Close">' + ic('x') + '</button></div>' +
+      '<div class="ch-label">Time</div><div class="tc-grid">' + TCS_PICK.map(function (t) { return '<button class="' + (c.tc === t[0] ? 'on' : '') + '" data-act="chal-tc" data-v="' + t[0] + '"><b>' + t[2] + '</b><small>' + t[1] + '</small></button>'; }).join('') + '</div>' +
+      '<div class="ch-label">You play</div><div class="seg wide">' + [['w', 'White'], ['r', 'Random'], ['b', 'Black']].map(function (o) { return '<button class="' + (c.color === o[0] ? 'on' : '') + '" data-act="chal-color" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="muted ch-note">' + (c.tc === 'none' ? 'Casual: ratings don\'t change.' : 'Rated ' + speedOfTc(parseTc(c.tc)) + ' game.') + '</p>' +
+      '<button class="btn primary big" data-act="chal-send">' + ic('swords') + ' Send challenge</button>');
+  }
+  function sendChallenge() {
+    var c = S.chal; if (!c) return;
+    S.set.onTc = c.tc; S.set.onColor = c.color; saveSettings();
+    closeSheet('chalSheet'); S.chal = null;
+    S.pendingChallenge = { id: c.id, name: c.name };
+    openPlayMenu('online');
+    klsHost(false);
+  }
+  function colorForFriend(mine) { return mine === 'w' ? 'b' : mine === 'b' ? 'w' : 'r'; }
+  function challengeText(m) { return (m.tc ? tcLabelKey(m.tc) : 'Online game') + (m.color === 'w' ? ' · You play White' : m.color === 'b' ? ' · You play Black' : ''); }
+
+  /* ---------- watching a friend's game ---------- */
+  function watchFriend(room) {
+    if (!room) return;
+    if (S.play && !S.play.over && S.play.mode === 'online' && S.play.my >= 0) { toast('Finish your own game first'); return; }
+    openPlayMenu('online'); klsWatch(room); setTimeout(function () { closeModal('playModal'); }, 1500);
+  }
+
+  /* ---------- recent opponents ---------- */
+  function loadRecent() {
+    if (!signedIn()) return;
+    acctReq('recent').then(function (m) { RECENT.list = m.ok ? m.list : []; if (S.view === 'friends') renderFriends(); }).catch(function () { RECENT.list = []; });
+  }
+  function recentHTML() {
+    var L = RECENT.list; if (!L || !L.length) return '';
+    return '<div class="rv-h">Recent opponents</div><div class="card list-card"><div class="rows">' + L.map(function (u) {
+      var l = u.last, sub = '<span class="res-dot res-' + l.res + '">' + (l.res === 'w' ? 'Won' : l.res === 'l' ? 'Lost' : 'Drew') + '</span> · ' + esc(tcLabelKey(l.tc || 'none')) + ' · ' + ago(l.at);
+      var right = u.friend ? (u.st === 'online' ? '<button class="btn sm primary" data-act="playagain" data-id="' + u.id + '" data-tc="' + esc(l.tc || '') + '">' + ic('retry') + ' Play again</button>' : '')
+        : relOf(u.id) === 'out' ? '<button class="btn sm ghost" disabled>Requested</button>' : '<button class="btn sm" data-act="fr" data-op="add" data-id="' + u.id + '">' + ic('userPlus') + ' Add</button>';
+      return userRow(u, right + (l.id ? '<button class="icon-btn msg-btn" data-act="replay" data-id="' + l.id + '" aria-label="Replay last game">' + ic('play') + '</button>' : ''), sub);
+    }).join('') + '</div></div>';
+  }
+
+  /* ---------- replays ---------- */
+  function replayUrl(id) { return (HOSTED ? location.origin : httpOf(KL_SERVER).replace(/\/$/, '')) + '/g/' + id; }
+  function openReplay(id) {
+    if (!leaveGameConfirm()) return;
+    toast('Loading game…');
+    acctReq('game', { id: id }).then(function (m) {
+      if (!m.ok) { toast(m.err || 'Couldn\'t load that game'); if (S.view !== 'board') go('home', null, true); return; }
+      var g = m.game, moves = (g.moves || '').split(' ').filter(Boolean);
+      netReset(); closeModal('playModal'); closeModal('overModal');
+      S.fromPop = true; showView('board'); S.fromPop = false; setRoute('/g/' + id, true);
+      var mine = signedIn() && (g.white.id === ACC.id || g.black.id === ACC.id);
+      S.reviewOwner = mine ? { my: g.white.id === ACC.id ? 0 : 1, mode: 'online' } : null;
+      loadGame(C.START, moves, { White: g.white.name, Black: g.black.name, Result: g.result, Event: 'Knightlight ' + (g.speed ? SPEED_NAMES[g.speed] : 'casual') + ' game', Date: new Date(g.at).toISOString().slice(0, 10).replace(/-/g, '.'), Termination: g.reason || '' }, { review: true, flip: mine && g.black.id === ACC.id });
+      notice({ icon: 'board', title: g.white.name + ' vs ' + g.black.name, text: g.result + ' · ' + (g.speed ? SPEED_NAMES[g.speed] + ' · ' : '') + tcLabelKey(g.tc || 'none') + ' · ' + new Date(g.at).toLocaleDateString(), ms: 9000,
+        actions: [{ label: 'Copy link', primary: true, fn: function () { copy(replayUrl(id), 'Replay link copied'); } }] });
+    }).catch(function (e) { toast(e.message); });
+  }
+
+  /* ---------- QR code for a profile ---------- */
+  function openQR(id, name) {
+    var url = profileUrl(id);
+    openSheet('qrSheet', 'qr', '<div class="sh-head plain"><h3>' + esc(name) + '</h3><button class="icon-btn" data-act="qr-close" aria-label="Close">' + ic('x') + '</button></div>' +
+      '<div class="qr-big">' + qrSVG(url) + '</div><p class="muted qr-note">Scan to open this profile and add ' + (signedIn() && id === ACC.id ? 'you' : esc(name)) + ' as a friend.</p>' +
+      '<div class="qr-url">' + esc(url.replace(/^https?:\/\//, '')) + '</div>' +
+      '<div class="acts center"><button class="btn" data-act="copyprof" data-id="' + id + '">' + ic('link') + ' Copy link</button>' + (navigator.share ? '<button class="btn" data-act="shareprof" data-id="' + id + '">' + ic('share') + ' Share</button>' : '') + '</div>');
+  }
+
+  /* ---------- avatars ---------- */
+  var AV_COLS = ['#8E8E93', '#FF453A', '#FF9F0A', '#E9A825', '#30D158', '#40C8E0', '#0A84FF', '#5E5CE6', '#BF5AF2', '#FF375F'];
+  var AV_GLYPHS = ['i', 'wN', 'wB', 'wR', 'wQ', 'wK', 'wP', 'bN', 'bB', 'bR', 'bQ', 'bK', 'bP'];
+  function avParts(av) { var m = /^(i|[wb][KQRBNP]):([0-9])$/.exec(av || ''); return m ? { g: m[1], c: +m[2] } : null; }
+  function openAvatar() {
+    var cur = avParts(ACC.av) || { g: 'i', c: 0 };
+    S.avPick = S.avPick || { g: cur.g, c: ACC.av ? cur.c : 0 };
+    var P = S.avPick, me = { id: ACC.id, name: ACC.name, av: P.g + ':' + P.c };
+    openSheet('avSheet', 'av', '<div class="sh-head plain"><h3>Choose an avatar</h3><button class="icon-btn" data-act="av-close" aria-label="Close">' + ic('x') + '</button></div>' +
+      '<div class="av-preview">' + userAv(me, 'xl') + '</div>' +
+      '<div class="ch-label">Colour</div><div class="av-cols">' + AV_COLS.map(function (c, i) { return '<button class="' + (P.c === i ? 'on' : '') + '" style="--c:' + c + '" data-act="av-col" data-v="' + i + '" aria-label="Colour ' + (i + 1) + '"></button>'; }).join('') + '</div>' +
+      '<div class="ch-label">Picture</div><div class="av-glyphs">' + AV_GLYPHS.map(function (g) { return '<button class="' + (P.g === g ? 'on' : '') + '" data-act="av-glyph" data-v="' + g + '">' + userAv({ id: ACC.id, name: ACC.name, av: g + ':' + P.c }, 'md') + '</button>'; }).join('') + '</div>' +
+      '<button class="btn primary big" data-act="av-save">Save</button>');
+  }
+  function saveAvatar() {
+    var P = S.avPick; if (!P) return;
+    var av = P.g + ':' + P.c;
+    acctReq('avatar', { av: av }).then(function (m) {
+      if (!m.ok) return toast(m.err);
+      ACC.av = av === 'i:0' ? null : av; acctSave(); S.avPick = null; closeSheet('avSheet');
+      if (PROF[ACC.id]) PROF[ACC.id].av = ACC.av;
+      refreshAcctUI(); renderView(); toast('Avatar saved');
+    }).catch(function (e) { toast(e.message); });
+  }
+
+  /* ---------- changing your username ---------- */
+  function renameLeft() { var t = ACC.nameChanged || 0; return t ? Math.max(0, Math.ceil((t + 30 * 864e5 - Date.now()) / 864e5)) : 0; }
+  function openRename() {
+    var left = renameLeft();
+    openSheet('renSheet', 'ren', '<div class="sh-head plain"><h3>Change username</h3><button class="icon-btn" data-act="ren-close" aria-label="Close">' + ic('x') + '</button></div>' +
+      '<p class="muted">' + (left ? 'You can pick a new name in ' + left + ' day' + (left === 1 ? '' : 's') + '. Changing capital letters is always fine.' : 'You can do this once every 30 days. Your friends, games and ratings stay with you.') + '</p>' +
+      '<input class="tin" id="renIn" maxlength="16" autocapitalize="off" spellcheck="false" value="' + esc(ACC.name) + '"><div class="err" id="renErr" hidden></div>' +
+      '<button class="btn primary big" data-act="ren-save">Save</button>');
+    var i = $('#renIn'); if (i) { i.focus(); i.select(); }
+  }
+  function saveRename() {
+    var n = val('renIn').trim(), e = $('#renErr');
+    acctReq('rename', { name: n }).then(function (m) {
+      if (!m.ok) { if (e) { e.textContent = m.err; e.hidden = false; } return; }
+      var changedKey = m.prevName && m.prevName.toLowerCase() !== m.name.toLowerCase();
+      ACC.name = m.name; if (changedKey) ACC.nameChanged = Date.now(); acctSave();
+      try { localStorage.setItem(OWNER_KEY, m.name); } catch (x) { }
+      if (PROF[ACC.id]) PROF[ACC.id].name = m.name;
+      closeSheet('renSheet'); refreshAcctUI(); renderView(); toast('You\'re now ' + m.name);
+    }).catch(function (x) { if (e) { e.textContent = x.message; e.hidden = false; } });
+  }
+
+  /* ---------- two-factor sign-in ---------- */
+  function open2fa() {
+    S.tf = { step: ACC.twofa ? 'on' : 'intro' };
+    render2fa();
+  }
+  function render2fa() {
+    var T = S.tf; if (!T) return;
+    var body = '';
+    if (T.step === 'intro') body = '<p>After your password, you\'ll also type a 6-digit code from an authenticator app on your phone (like Google Authenticator, Microsoft Authenticator or 1Password). Someone who learns your password still can\'t get in.</p>' +
+      (isAdmin() ? '<p class="tf-admin">' + ic('shield') + ' Admins need this to use admin tools.</p>' : '') +
+      '<input class="tin" id="tfPass" type="password" autocomplete="current-password" placeholder="Your password"><div class="err" id="tfErr" hidden></div><button class="btn primary big" data-act="tf-begin">Continue</button>';
+    else if (T.step === 'scan') body = '<ol class="tf-steps"><li>Open your authenticator app and add an account by scanning this code.</li></ol><div class="qr-big small">' + qrSVG(T.uri) + '</div>' +
+      '<p class="muted tf-key">Can\'t scan? Enter this key: <b>' + esc(T.secret.replace(/(.{4})/g, '$1 ').trim()) + '</b> <button class="linkbtn" data-act="tf-copy">Copy</button></p>' +
+      '<ol class="tf-steps" start="2"><li>Type the 6-digit code it shows.</li></ol>' +
+      '<input class="tin tf-code" id="tfCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456"><div class="err" id="tfErr" hidden></div><button class="btn primary big" data-act="tf-enable">Turn on</button>';
+    else if (T.step === 'on') body = '<p class="tf-on">' + ic('check') + ' Two-factor sign-in is on. You\'ll need your authenticator app each time you sign in on a new device.</p><p class="muted">Lost your phone? Your recovery code still gets you in (and turns two-factor off so you can set it up again).</p>' +
+      (isAdmin() ? '<p class="muted">Admins can\'t turn this off.</p>' : '<details class="tf-off"><summary>Turn off</summary><input class="tin" id="tfPass" type="password" autocomplete="current-password" placeholder="Your password"><input class="tin tf-code" id="tfCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="6-digit code"><div class="err" id="tfErr" hidden></div><button class="btn danger" data-act="tf-disable">Turn off two-factor</button></details>');
+    openSheet('tfSheet', 'tf', '<div class="sh-head plain"><h3>Two-factor sign-in</h3><button class="icon-btn" data-act="tf-close" aria-label="Close">' + ic('x') + '</button></div>' + body);
+    var f = $('#tfCode') || $('#tfPass'); if (f) f.focus();
+  }
+  function tfErr(t) { var e = $('#tfErr'); if (e) { e.textContent = t; e.hidden = !t; } }
+  function tfDo(op) {
+    var payload = { op: op };
+    if (op === 'begin' || op === 'disable') payload.pass = val('tfPass');
+    if (op === 'enable' || op === 'disable') payload.code = val('tfCode').replace(/\D/g, '');
+    acctReq('twofa', payload).then(function (m) {
+      if (!m.ok) return tfErr(m.err);
+      if (op === 'begin') { S.tf = { step: 'scan', uri: m.uri, secret: m.secret }; render2fa(); }
+      else if (op === 'enable') { ACC.twofa = true; acctSave(); S.tf = { step: 'on' }; render2fa(); toast('Two-factor sign-in is on'); sfx('good'); if (isAdmin()) { loadAdmin(); chatBadges(); } renderView(); }
+      else if (op === 'disable') { ACC.twofa = false; acctSave(); closeSheet('tfSheet'); toast('Two-factor sign-in is off'); renderView(); }
+    }).catch(function (e) { tfErr(e.message); });
+  }
+  function adminLockHTML() {
+    return '<div class="page-h"><h2>Admin</h2></div><div class="card empty-card"><div class="en-ic">' + ic('lock') + '</div><b>Turn on two-factor sign-in</b><p class="muted">Admin tools stay locked until your account uses an authenticator app as well as your password. It takes about a minute.</p><button class="btn primary" data-act="tf-open">Set it up</button></div>';
+  }
+  function accountRowsHTML() {
+    var left = renameLeft();
+    return '<div class="glist acc-rows">' +
+      '<button class="grow" data-act="av-open">' + userAv({ id: ACC.id, name: ACC.name, av: ACC.av }, 'sm') + '<span class="gt"><b>Avatar</b><small>Pick a piece and a colour</small></span><span class="chev">' + ic('chevR') + '</span></button>' +
+      '<button class="grow" data-act="ren-open"><span class="sym c-blue">' + ic('edit') + '</span><span class="gt"><b>Username</b><small>' + esc(ACC.name) + (left ? ' · can change in ' + left + ' d' : '') + '</small></span><span class="chev">' + ic('chevR') + '</span></button>' +
+      '<button class="grow" data-act="tf-open"><span class="sym ' + (ACC.twofa ? 'c-green' : 'c-orange') + '">' + ic('lock') + '</span><span class="gt"><b>Two-factor sign-in</b><small>' + (ACC.twofa ? 'On' : isAdmin() ? 'Off · needed for admin tools' : 'Off') + '</small></span><span class="chev">' + ic('chevR') + '</span></button>' +
+      '<button class="grow" data-act="qr-me"><span class="sym c-purple">' + ic('qr') + '</span><span class="gt"><b>My QR code</b><small>Let friends scan to add you</small></span><span class="chev">' + ic('chevR') + '</span></button>' +
+      '</div>';
+  }
+  // after signing in: remember avatar, 2FA state, and nudge admins without 2FA
+  function extrasOnSignIn(m) {
+    if (!m) return;
+    ACC.av = m.av || null; ACC.twofa = !!m.twofa; ACC.nameChanged = m.nameChanged || 0; acctSave(); refreshAcctUI();
+    if (isAdmin() && !ACC.twofa && !S.tfNudged) {
+      S.tfNudged = true;
+      notice({ icon: 'lock', tone: 'warn', title: 'Set up two-factor sign-in', text: 'Admin tools are locked until you do. It takes about a minute.', ms: 15000, actions: [{ label: 'Set up', primary: true, fn: open2fa }] });
+    }
+    loadRecent(); setTimeout(checkAchievements, 1500);
+  }
+
+  /* ---------- achievements ---------- */
+  var ACH = [
+    ['first_game', 'First moves', 'Play your first game', 'board'],
+    ['first_win', 'First win', 'Win a game', 'trophy'],
+    ['draw', 'Peace treaty', 'Draw a game', 'equal'],
+    ['games_10', 'Regular', 'Play 10 games', 'history'],
+    ['games_50', 'Dedicated', 'Play 50 games', 'history'],
+    ['games_100', 'Centurion', 'Play 100 games', 'history'],
+    ['streak_3', 'On a roll', 'Win 3 games in a row', 'flame'],
+    ['streak_5', 'Heating up', 'Win 5 games in a row', 'flame'],
+    ['streak_10', 'Unstoppable', 'Win 10 games in a row', 'flame'],
+    ['quick_mate', 'Lightning strike', 'Checkmate in 20 moves or fewer', 'zap'],
+    ['beat_1000', 'Getting good', 'Beat a bot rated 1000+', 'bot'],
+    ['beat_1500', 'Club player', 'Beat a bot rated 1450+', 'bot'],
+    ['beat_2000', 'Expert', 'Beat a bot rated 2000+', 'bot'],
+    ['beat_2500', 'Master slayer', 'Beat a bot rated 2500+', 'crown'],
+    ['chameleon', 'Shape-shifter', 'Beat Chameleon', 'bot'],
+    ['fish_5', 'Fish fryer', 'Beat 5 different silly bots', 'bot'],
+    ['alien', 'Close encounter', 'Beat Alienfish', 'star'],
+    ['online_win', 'Online debut', 'Win an online game', 'globe'],
+    ['online_10', 'Online regular', 'Play 10 online games', 'globe'],
+    ['rating_1400', 'Rising star', 'Reach 1400 in any online rating', 'chart'],
+    ['friends_3', 'Social', 'Have 3 friends', 'users'],
+    ['puzzle_1', 'Puzzler', 'Solve a daily puzzle', 'puzzle'],
+    ['puzzle_7', 'Puzzle habit', 'Solve daily puzzles 7 days in a row', 'puzzle']
+  ];
+  function earnedAchievements() {
+    var lib = loadLibrary(), st = computeStats(), got = {}, beat = {};
+    var won = function (g) { return g.r !== '1/2-1/2' && g.r !== '*' && (g.r === '1-0') === (g.my === 0); };
+    lib.forEach(function (g) {
+      if (g.mode === 'local') return;
+      if (won(g)) {
+        if (g.mode === 'bot' && g.bot) beat[g.bot] = 1;
+        if (g.mode === 'online') got.online_win = 1;
+        if (g.why === 'checkmate' && g.moves && Math.ceil(g.moves.length / 2) <= 20) got.quick_mate = 1;
+      }
+      if (g.r === '1/2-1/2') got.draw = 1;
+    });
+    if (st.n >= 1) got.first_game = 1; if (st.w >= 1) got.first_win = 1;
+    if (st.n >= 10) got.games_10 = 1; if (st.n >= 50) got.games_50 = 1; if (st.n >= 100) got.games_100 = 1;
+    if (st.best >= 3) got.streak_3 = 1; if (st.best >= 5) got.streak_5 = 1; if (st.best >= 10) got.streak_10 = 1;
+    var fish = 0;
+    BOTS.forEach(function (b) {
+      if (!beat[b.id]) return;
+      if (b.fun) fish++;
+      if (b.adaptive) got.chameleon = 1;
+      if (b.style === 'alien') got.alien = 1;
+      if (!b.fun && !b.adaptive) { if (b.elo >= 1000) got.beat_1000 = 1; if (b.elo >= 1450) got.beat_1500 = 1; if (b.elo >= 2000) got.beat_2000 = 1; if (b.elo >= 2500) got.beat_2500 = 1; }
+    });
+    if (fish >= 5) got.fish_5 = 1;
+    if ((st.byMode.online || 0) >= 10) got.online_10 = 1;
+    var R = ACC.ratings || {}; if (['bullet', 'blitz', 'rapid'].some(function (s) { return R[s] && R[s].r >= 1400; })) got.rating_1400 = 1;
+    if (FR.friends.length >= 3) got.friends_3 = 1;
+    var d = dailyState(); if (d.total >= 1) got.puzzle_1 = 1; if (d.streak >= 7) got.puzzle_7 = 1;
+    return ACH.filter(function (a) { return got[a[0]]; }).map(function (a) { return a[0]; });
+  }
+  function storedAch() { try { return JSON.parse(localStorage.getItem('knightlight:ach') || 'null'); } catch (e) { return null; } }
+  function checkAchievements() {
+    var now = earnedAchievements(), old = storedAch(), first = old === null; old = old || {};
+    var fresh = now.filter(function (id) { return !old[id]; });
+    if (!fresh.length) { if (first) try { localStorage.setItem('knightlight:ach', '{}'); } catch (e) { } return; }
+    fresh.forEach(function (id) { old[id] = Date.now(); });
+    try { localStorage.setItem('knightlight:ach', JSON.stringify(old)); } catch (e) { }
+    if (first) return; // the first time this runs it just catches up quietly
+    fresh.slice(0, 3).forEach(function (id, i) {
+      var a = ACH.filter(function (x) { return x[0] === id; })[0];
+      setTimeout(function () { sfx('good'); notice({ icon: a[3], tone: 'ach', title: 'Achievement: ' + a[1], text: a[2], ms: 7000 }); }, 600 + i * 900);
+    });
+    if (signedIn()) { ACC.lastPushed = null; setTimeout(acctPush, 2000); }
+  }
+  function achievementIds() { var o = storedAch() || {}; return Object.keys(o).filter(function (k) { return ACH.some(function (a) { return a[0] === k; }); }); }
+  function achievementsHTML(ids, mine) {
+    var have = {}; (ids || []).forEach(function (x) { have[x] = 1; });
+    var n = ACH.filter(function (a) { return have[a[0]]; }).length;
+    var list = mine ? ACH : ACH.filter(function (a) { return have[a[0]]; });
+    if (!list.length) return '';
+    return '<div class="rv-h">Achievements · ' + n + ' of ' + ACH.length + '</div><div class="card pad"><div class="ach-grid">' + list.map(function (a) {
+      return '<div class="ach' + (have[a[0]] ? ' got' : '') + '" title="' + esc(a[2]) + '"><span class="ach-ic">' + ic(a[3]) + '</span><b>' + esc(a[1]) + '</b><small>' + esc(a[2]) + '</small></div>';
+    }).join('') + '</div></div>';
+  }
+
+  /* ---------- actions ---------- */
+  function extrasAct(a, el) {
+    var id = el && el.dataset.id ? +el.dataset.id : 0;
+    switch (a) {
+      case 'challenge': openChallenge(id); return true;
+      case 'playagain': openChallenge(id, el.dataset.tc || null); return true;
+      case 'chal-close': closeSheet('chalSheet'); S.chal = null; return true;
+      case 'chal-tc': S.chal.tc = el.dataset.v; renderChallenge(); return true;
+      case 'chal-color': S.chal.color = el.dataset.v; renderChallenge(); return true;
+      case 'chal-send': sendChallenge(); return true;
+      case 'watch': watchFriend(el.dataset.room); return true;
+      case 'replay': closeSheet('chatSheet'); openReplay(id); return true;
+      case 'copyreplay': copy(replayUrl(id), 'Replay link copied'); return true;
+      case 'qr-me': openQR(ACC.id, ACC.name); return true;
+      case 'qr-close': closeSheet('qrSheet'); return true;
+      case 'av-open': S.avPick = null; openAvatar(); return true;
+      case 'av-close': S.avPick = null; closeSheet('avSheet'); return true;
+      case 'av-col': S.avPick.c = +el.dataset.v; openAvatar(); return true;
+      case 'av-glyph': S.avPick.g = el.dataset.v; openAvatar(); return true;
+      case 'av-save': saveAvatar(); return true;
+      case 'ren-open': openRename(); return true;
+      case 'ren-close': closeSheet('renSheet'); return true;
+      case 'ren-save': saveRename(); return true;
+      case 'tf-open': open2fa(); return true;
+      case 'tf-close': closeSheet('tfSheet'); S.tf = null; return true;
+      case 'tf-begin': tfDo('begin'); return true;
+      case 'tf-enable': tfDo('enable'); return true;
+      case 'tf-disable': tfDo('disable'); return true;
+      case 'tf-copy': copy(S.tf && S.tf.secret, 'Key copied'); return true;
+    }
+    return false;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var t = e.target; if (!t || !t.id) return;
+    if (t.id === 'tfCode') { e.preventDefault(); tfDo(ACC.twofa ? 'disable' : 'enable'); }
+    else if (t.id === 'tfPass' && S.tf && S.tf.step === 'intro') { e.preventDefault(); tfDo('begin'); }
+    else if (t.id === 'renIn') { e.preventDefault(); saveRename(); }
+  });
 
   /* ================================================================
      ONLINE: peer-to-peer over WebRTC.
@@ -9428,7 +9807,7 @@ if (typeof module !== 'undefined') module.exports = AN;
   function dailySolved() {
     var d = dailyState(), today = dayStr();
     if (d.last === today) return;
-    d.streak = d.last === dayStr(1) ? d.streak + 1 : 1; d.last = today; d.total++;
+    d.streak = d.last === dayStr(1) ? d.streak + 1 : 1; d.last = today; d.total++; setTimeout(checkAchievements, 1500);
     try { localStorage.setItem('knightlight:daily', JSON.stringify(d)); } catch (e) { }
     confetti();
   }

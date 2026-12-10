@@ -7802,7 +7802,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     if (S.view === 'profile' && S.profileId === 'me') { var st = $('.acc-st'); if (st) st.innerHTML = syncStatusHTML(); }
   }
   function syncStatusHTML() { return ACC.pushing ? '<span class="spin"></span> Saving…' : !klsOn() ? 'Offline · saves when connected' : ACC.syncedAt ? ic('check') + ' Saved ' + ago(ACC.syncedAt) : 'Ready'; }
-  function openAccount(msg) { S.acctMsg = msg || ''; closeModal('playModal'); go('me'); }
+  function openAccount(msg) { S.acctMsg = msg || ''; closeModal('playModal'); S.leaveOk = true; go('me'); S.leaveOk = false; }
   function srvStatusHTML() {
     return klsOn() ? (KLS.accounts ? '' : '<div class="err">' + ic('alert') + ' This server has no database yet, so accounts are off.</div>') : KLS.state === 'waking' ? '<div class="srvbar wait"><i></i>Waking up the server… this can take up to a minute</div>' : KLS.state === 'fail' ? '<div class="err">' + ic('alert') + ' Can\'t reach the server. <button class="linkbtn" data-act="srvretry2">Try again</button></div>' : '';
   }
@@ -8190,6 +8190,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     adm('stats').then(function (m) { if (m.ok) { ADM.stats = m.data; renderAdmin(); } }).catch(function () { });
     adm('audit').then(function (m) { if (m.ok) { ADM.audit = m.data; renderAdmin(); } }).catch(function () { });
     loadAdminUsers(); loadReports();
+    adm('banned').then(function (m) { if (m.ok) { ADM.banned = m.data; renderAdmin(); } }).catch(function () { });
   }
   function loadAdminUsers() { adm('users', { q: S.admQ || '' }).then(function (m) { if (m.ok) { ADM.users = m.data; renderAdmin(); } }).catch(function () { }); }
   function kb(n) { n = +n || 0; return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
@@ -8199,7 +8200,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     if (u.role >= 2 && u.id !== ACC.id) return '<div class="adm-acts"><button class="btn sm ghost" data-act="adm" data-op="setrole" data-role="0" data-id="' + u.id + '">Remove admin</button></div>';
     if (u.id === ACC.id) return '<span class="muted">That\'s you.</span>';
     return '<div class="adm-flags">' + (banned ? '<span class="tag bad">Suspended ' + esc(banned) + '</span>' : '') + (a.locked ? '<span class="tag warn">Locked</span>' : '') + (a.lastSeen ? '<span class="muted">Seen ' + ago(a.lastSeen) + '</span>' : '') + (a.reason ? '<span class="muted">' + esc(a.reason) + '</span>' : '') + '</div>' +
-      '<div class="adm-acts">' + (banned ? '<button class="btn sm" data-act="adm" data-op="unban" data-id="' + u.id + '">Unsuspend</button>' : '<button class="btn sm" data-act="adm-ban" data-id="' + u.id + '" data-h="24">Suspend 24 h</button><button class="btn sm" data-act="adm-ban" data-id="' + u.id + '" data-h="168">7 days</button><button class="btn sm danger" data-act="adm-ban" data-id="' + u.id + '" data-h="0">Ban</button>') +
+      '<div class="adm-acts">' + (banned ? '<button class="btn sm primary" data-act="adm" data-op="unban" data-id="' + u.id + '">' + (banned === 'permanently' ? 'Unban' : 'Lift suspension') + '</button>' : '<button class="btn sm" data-act="adm-ban" data-id="' + u.id + '" data-h="24">Suspend 24 h</button><button class="btn sm" data-act="adm-ban" data-id="' + u.id + '" data-h="168">7 days</button><button class="btn sm danger" data-act="adm-ban" data-id="' + u.id + '" data-h="0">Ban</button>') +
       '<button class="btn sm ghost" data-act="adm" data-op="kick" data-id="' + u.id + '">Disconnect</button><button class="btn sm ghost" data-act="adm" data-op="signout" data-id="' + u.id + '">Sign out everywhere</button>' +
       (a.locked ? '<button class="btn sm ghost" data-act="adm" data-op="unlock" data-id="' + u.id + '">Unlock</button>' : '') +
       '<button class="btn sm ghost" data-act="adm-rename" data-id="' + u.id + '">Rename</button><button class="btn sm ghost" data-act="adm" data-op="clearbio" data-id="' + u.id + '">Clear bio</button><button class="btn sm ghost" data-act="adm" data-op="resetpw" data-id="' + u.id + '">Reset password</button>' +
@@ -8212,6 +8213,9 @@ if (typeof module !== 'undefined') module.exports = AN;
     var tile = function (v, l) { return '<div><b>' + (v === undefined || v === null ? '—' : v) + '</b><span>' + l + '</span></div>'; };
     var html = '<div class="page-h"><h2>Admin</h2><button class="btn sm ghost" data-act="adm-refresh">' + ic('retry') + ' Refresh</button></div>';
     html += reportsHTML();
+    if (ADM.banned && ADM.banned.length) html += '<div class="rv-h">Suspended & banned · ' + ADM.banned.length + '</div><div class="card list-card"><div class="rows">' + ADM.banned.map(function (u) {
+      return '<div class="row">' + userAv(u, 'sm') + '<span class="row-t"><b>' + esc(u.name) + ' <span class="tag bad">' + (u.banned === 'permanently' ? 'Banned' : 'Suspended ' + esc(u.banned)) + '</span></b><small>#' + u.id + (u.reason ? ' · ' + esc(u.reason) : '') + '</small></span><button class="btn sm primary" data-act="adm" data-op="unban" data-id="' + u.id + '">' + (u.banned === 'permanently' ? 'Unban' : 'Lift') + '</button></div>';
+    }).join('') + '</div></div>';
     html += '<div class="rv-h">Right now</div><div class="statgrid six">' + tile(L.users, 'Signed in') + tile(L.sockets, 'Connections') + tile(L.playing, 'Games') + tile(L.lobby, 'Open games') + tile(L.uptime !== undefined ? upText(L.uptime) : null, 'Uptime') + tile(L.mem !== undefined ? L.mem + ' MB' : null, 'Memory') + '</div>';
     html += '<div class="rv-h">Database</div><div class="statgrid six">' + tile(D.users, 'Accounts') + tile(D.new24, 'New today') + tile(D.active24, 'Active today') + tile(D.banned, 'Suspended') + tile(D.dbbytes !== undefined ? kb(D.dbbytes) : null, 'DB size') + tile(D.savebytes !== undefined ? kb(D.savebytes) : null, 'Saves') + '</div>';
     html += '<div class="rv-h">Announcement & maintenance</div><div class="card pad adm-ann"><div class="prow"><input class="tin" id="annIn" maxlength="200" placeholder="Message shown to everyone online" value="' + esc(L.announce ? L.announce.text : '') + '"></div>' +
@@ -8835,6 +8839,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     else hc = N.hostColor === 'r' ? (Math.random() < 0.5 ? 0 : 1) : N.hostColor === 'b' ? 1 : 0;
     var id = genId(), me = myName(), opp = N.oppName || 'Guest';
     var names = hc === 0 ? { w: me, b: opp, opp: opp } : { w: opp, b: me, opp: opp };
+    N.started = true;
     netSend({ t: 'start', id: id, guestColor: hc ^ 1, tc: N.tc, hostName: me });
     startPlay({ mode: 'online', my: hc, tc: N.tc, id: id, names: names });
     if (N.kls && N.specs) setTimeout(sendSpecSync, 50);
@@ -8851,10 +8856,17 @@ if (typeof module !== 'undefined') module.exports = AN;
         if (P && P.mode === 'online' && !P.over && m.gameId && m.gameId === P.id) {
           netSend({ t: 'sync', id: P.id, moves: S.main.slice(1).map(function (n) { return n.uci; }), clock: P.clock ? [clockNow(0), clockNow(1)] : null });
           toast(N.oppName + ' reconnected'); renderPlayPanel();
-        } else hostStartGame();
+        } else if (!N.started) hostStartGame();
+        // a game already finished in this room: a reconnecting opponent must not be dropped into a new one.
+        // New games after this only start when both players agree to a rematch.
+        else if (P && P.over) netSend({ t: 'ended', id: P.id });
         break;
       case 'start': {
         if (N.role !== 'guest') return;
+        // only the first game of a session, or a rematch this player asked for / accepted
+        if (N.started && P && P.mode === 'online' && P.over && P.rematch !== 'asked' && P.rematch !== 'accepted') { netSend({ t: 'rematch', a: 'no' }); return; }
+        if (N.started && P && P.mode === 'online' && !P.over && P.id !== m.id) return;
+        N.started = true;
         var gc = m.guestColor, me = myName(), opp = (m.hostName || 'Host').slice(0, 24);
         startPlay({ mode: 'online', my: gc, tc: m.tc, id: m.id, names: gc === 0 ? { w: me, b: opp, opp: opp } : { w: opp, b: me, opp: opp } });
         break;
@@ -8897,15 +8909,17 @@ if (typeof module !== 'undefined') module.exports = AN;
         break;
       case 'rematch':
         if (!P) return;
-        if (m.a === 'ask') { if (P.rematch === 'asked') { if (N.role === 'host') hostStartGame(P.my); else netSend({ t: 'rematch', a: 'yes' }); } else { P.rematch = 'offered'; sfx('check'); renderPlayPanel(); renderOverModal(); } }
-        else if (m.a === 'yes' && N.role === 'host') { closeModal('overModal'); hostStartGame(P.my); }
+        if (m.a === 'ask') { if (!P.over) return; if (P.rematch === 'asked') { if (N.role === 'host') hostStartGame(P.my); else { P.rematch = 'accepted'; netSend({ t: 'rematch', a: 'yes' }); } } else { P.rematch = 'offered'; sfx('check'); renderPlayPanel(); renderOverModal(); } }
+        else if (m.a === 'yes' && N.role === 'host' && P.over && P.rematch === 'asked') { closeModal('overModal'); hostStartGame(P.my); }
+        else if (m.a === 'no') { P.rematch = null; renderPlayPanel(); renderOverModal(); }
         break;
     }
   }
   function acceptRematch() {
     var P = S.play, N = S.net; if (!P || !N) return;
+    if (P.rematch !== 'offered' || !P.over) return; // nothing to accept
     closeModal('overModal');
-    if (N.role === 'host') hostStartGame(P.my); else netSend({ t: 'rematch', a: 'yes' });
+    if (N.role === 'host') hostStartGame(P.my); else { P.rematch = 'accepted'; netSend({ t: 'rematch', a: 'yes' }); }
   }
 
   /* ---- online menu ---- */

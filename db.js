@@ -158,10 +158,13 @@ const recNorm = (c) => { let s = String(c || '').toUpperCase().replace(/[^A-Z0-9
 const fmtUser = (r, extra) => ({ id: r.id, name: r.name, role: r.role | 0, ...extra });
 const ratingsOf = (u) => ({ bullet: { r: u.r_bullet, n: u.n_bullet }, blitz: { r: u.r_blitz, n: u.n_blitz }, rapid: { r: u.r_rapid, n: u.n_rapid } });
 const gameRow = (g) => ({ id: +g.id, at: +g.at, white: { id: g.white, name: g.wn || 'Deleted', old: g.w_old, new: g.w_new }, black: { id: g.black, name: g.bn || 'Deleted', old: g.b_old, new: g.b_new }, result: g.result === 1 ? '1-0' : g.result === 2 ? '0-1' : '1/2-1/2', speed: g.speed, tc: g.tc, reason: g.reason, plies: g.plies });
-const isMuted = (u) => !!(u.muted_until && new Date(u.muted_until) > new Date());
-const isBanned = (u) => !!(u.banned_until && new Date(u.banned_until) > new Date());
+// Postgres 'infinity' (a permanent ban) arrives as the number Infinity, which new Date() can't read
+const future = (t) => t === Infinity || (!!t && t !== -Infinity && +new Date(t) > Date.now());
+const isMuted = (u) => future(u.muted_until);
+const isBanned = (u) => future(u.banned_until);
 function untilText(t) {
   if (!t) return '';
+  if (t === Infinity) return 'permanently';
   const d = new Date(t);
   if (!isFinite(d) || d.getFullYear() > 9000) return 'permanently';
   const mins = Math.max(1, Math.round((d - Date.now()) / 60000));
@@ -523,6 +526,10 @@ export function createAccounts(url) {
           await q('delete from kl_sessions where user_id = $1', [u.id]);
           audit(adminId, 'ban', u.id, (hours > 0 ? hours + ' h' : 'permanent') + (reason ? ' — ' + reason : ''));
           return { ok: true, kick: u.id };
+        }
+        case 'banned': {
+          const r = await q(`select * from kl_users where banned_until > now() order by banned_until desc limit 100`);
+          return r.rows.map((u) => fmtUser(u, { banned: untilText(u.banned_until), reason: u.ban_reason || '', joined: +u.created_at }));
         }
         case 'unban': { const u = await target(); await q('update kl_users set banned_until = null, ban_reason = null where id = $1', [u.id]); audit(adminId, 'unban', u.id); return { ok: true }; }
         case 'unlock': { const u = await target(); await q('update kl_users set fail_count = 0, locked_until = null where id = $1', [u.id]); audit(adminId, 'unlock', u.id); return { ok: true }; }

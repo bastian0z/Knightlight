@@ -13,6 +13,7 @@ function rnd(n) { let s = ''; for (let i = 0; i < n; i++) s += CODE_CHARS[Math.f
 function clean(s, n) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n || 24); }
 
 export function createHub(A) {
+  // A.needAuth: when true (a database is connected), online play needs a signed-in account
   const live = (except) => A.all().filter((w) => w !== except && A.att(w));
   const inRoom = (room, except) => live(except).filter((w) => A.att(w).room === room);
   const find = (room, role, except) => inRoom(room, except).find((w) => A.att(w).role === role) || null;
@@ -48,15 +49,16 @@ export function createHub(A) {
     open(ws) {
       const a = { sid: rnd(10), name: 'Guest', room: null, role: null, q: null, pub: null, sub: false };
       A.save(ws, a);
-      A.send(ws, { t: 'welcome', sid: a.sid, online: live().length });
+      A.send(ws, { t: 'welcome', sid: a.sid, online: live().length, accounts: !!A.needAuth });
     },
     message(ws, raw) {
       if (typeof raw !== 'string' || raw.length > MAX_MSG) return;
       if (raw === 'ping') { A.send(ws, 'pong'); return; }
       let m; try { m = JSON.parse(raw); } catch (e) { return; }
       const a = A.att(ws); if (!a || !m || typeof m.t !== 'string') return;
+      if (A.needAuth && !a.user && ['host', 'join', 'watch', 'quick', 'rejoin'].includes(m.t)) { A.send(ws, { t: 'error', code: 'auth', msg: 'Sign in to play online.' }); return; }
       switch (m.t) {
-        case 'name': a.name = clean(m.name) || 'Guest'; A.save(ws, a); break;
+        case 'name': if (!a.user) { a.name = clean(m.name) || 'Guest'; A.save(ws, a); } break;
         case 'host': {
           leaveRoom(ws, a); a.q = null;
           a.room = newCode(); a.role = 'host';
@@ -122,7 +124,7 @@ export function createHub(A) {
             if (!m.sid || oa.sid !== m.sid) { A.send(ws, { t: 'error', code: 'taken', msg: 'Seat already taken.' }); break; }
             oa.room = null; oa.role = null; A.save(old, oa); if (A.close) A.close(old); // stale connection from the same player
           }
-          a.room = room; a.role = role; a.q = null; if (m.name) a.name = clean(m.name) || a.name; A.save(ws, a);
+          a.room = room; a.role = role; a.q = null; if (m.name && !a.user) a.name = clean(m.name) || a.name; A.save(ws, a);
           const p = partnerOf(ws, a);
           A.send(ws, { t: 'rejoined', room, role, peer: p ? A.att(p).name : null });
           if (p) A.send(p, { t: 'peer', state: 'back', name: a.name });

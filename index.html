@@ -736,6 +736,27 @@ body.light .lvl.t-adapt{color:#1d8a57}
 .adapt-res span{font-size:11.5px;color:var(--muted);text-align:center}.adapt-res b{font-size:20px;font-variant-numeric:tabular-nums}
 .adapt-res small{font-size:12px;font-weight:800;margin-left:2px}.adapt-res small.up{color:#55d68a}.adapt-res small.down{color:#ff8a8d}
 
+/* ===== v8: accounts ===== */
+.acc-btn.in{padding:0}
+.acc-av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#7aa2ff,#9d7bff);color:#fff;font-weight:800;font-size:13px;flex:none}
+.acc-av.big{width:52px;height:52px;font-size:24px}
+.acc-me{display:flex;align-items:center;gap:14px;padding:6px 2px 12px}
+.acc-me>div{display:flex;flex-direction:column;gap:2px}.acc-me b{font-size:18px}
+.acc-st{display:flex;align-items:center;gap:5px;font-size:12.5px}.acc-st .ic{width:14px;height:14px;color:#55d68a}
+.acc-what{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--muted);line-height:1.5;margin:12px 0}.acc-what .ic{width:15px;height:15px;flex:none;margin-top:2px;color:#55d68a}
+.acc-acts{display:flex;gap:8px}.acc-acts .btn{flex:1}
+.acc-form{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.acc-form .tin,.acc-more .tin{width:100%;box-sizing:border-box;font-size:16px;padding:12px 14px}
+.acc-more{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.acc-more summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--muted)}
+.acc-more[open]{display:flex;flex-direction:column;gap:8px}.acc-more .btn{align-self:flex-start}
+.btn.danger{background:rgba(229,72,77,.15);border-color:rgba(229,72,77,.45);color:#ff8a8d}
+.acc-msg{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(122,162,255,.12);border:1px solid rgba(122,162,255,.3);font-weight:700;font-size:13.5px;margin-bottom:10px}.acc-msg .ic{width:16px;height:16px}
+.acc-gate{gap:6px}.acc-gate-h{display:flex;align-items:center;gap:8px}.acc-gate-h .ic{width:18px;height:18px;color:var(--accent)}
+.acc-gate .acts{margin-top:8px}
+.acc-as{gap:8px;font-size:13.5px}.acc-as .linkbtn{margin-left:auto}
+body.light .acc-msg{background:rgba(52,99,200,.08)}
+
 .wP{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==')}
 .wB{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PC9nPjwvc3ZnPg==')}
 .wN{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjMDAwIi8+PC9nPjwvc3ZnPg==')}
@@ -761,6 +782,7 @@ body.light .lvl.t-adapt{color:#1d8a57}
     <span id="engineChip" class="chip" title="Engine status"><i class="dot busy"></i><span>Loading engine…</span></span>
     <button id="btnPlayMenu" class="btn primary" data-ic="play"><span class="lg-l">Play</span></button>
     <button id="btnLoad" class="btn" data-ic="clipboard" aria-label="Load game"><span class="lg-l">Load</span></button>
+    <button id="btnAccount" class="icon-btn acc-btn" aria-label="Account" title="Sign in" data-ic="user"></button>
     <button id="btnTheme" class="icon-btn" aria-label="Light or dark mode" title="Light / dark" data-ic="moon"></button>
   </div>
 </header>
@@ -4382,6 +4404,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     file: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>',
     clipboard: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/>',
     pin: '<path d="M12 21s-6-5.7-6-11a6 6 0 0 1 12 0c0 5.3-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     puzzle: '<path d="M10 3h4v2.5a2 2 0 1 0 4 0V3h3v7h-2.5a2 2 0 1 0 0 4H21v7h-7v-2.5a2 2 0 1 0-4 0V21H3v-7h2.5a2 2 0 1 0 0-4H3V3z"/>',
     flame: '<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8a7 7 0 0 0 7 7z"/>',
@@ -5514,7 +5537,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     html += '<div class="toggles">' + togHTML('sound', 'Sounds', '') + togHTML('anim', 'Animations', '') + togHTML('coords', 'Coordinates', '') + togHTML('autoReview', 'Auto-review loaded games', '') + togHTML('autoFlip', '2 players: flip each turn', '') + togHTML('autoQueen', 'Auto-queen', 'Skip the promotion picker') + togHTML('premoves', 'Premoves', 'Queue a move on the opponent\'s turn') + togHTML('figurine', 'Piece icons in notation', '') + togHTML('haptics', 'Vibration', 'Phones only') + togHTML('wakeLock', 'Keep screen awake in games', '') + togHTML('memes', 'Meme moments', 'Alien Gambit, en passant & friends') + '</div>';
     html += '<div class="rv-h">Online server</div><div class="seg" data-seg="serverMode">' + [['auto', 'Auto'], ['custom', 'My server'], ['p2p', 'Peer-to-peer']].map(function (d) { return '<button class="' + ((S.set.serverMode || 'auto') === d[0] ? 'on' : '') + '" data-v="' + d[0] + '">' + d[1] + '</button>'; }).join('') + '</div>' +
       ((S.set.serverMode || 'auto') === 'custom' ? '<div class="prow srvrow"><input class="tin" id="serverUrl" placeholder="https://knightlight.yourname.workers.dev" value="' + esc(S.set.serverUrl || '') + '"><button class="btn sm" data-act="srvtest">Test</button></div>' : '') +
-      '<div class="hint srvnote">' + ((S.set.serverMode || 'auto') === 'auto' ? 'Uses the server this page was opened from; otherwise free peer-to-peer.' : (S.set.serverMode === 'p2p' ? 'Direct connections only. No quick match, lobby or spectating.' : 'Paste the address of your free Knightlight server.')) + ' <span id="srvState">' + (klsOn() ? '· Connected' : '') + '</span></div>';
+      '<div class="hint srvnote">' + ((S.set.serverMode || 'auto') === 'auto' ? 'Uses the Knightlight server (knightlight.onrender.com). Falls back to peer-to-peer if it can\'t be reached.' : (S.set.serverMode === 'p2p' ? 'Direct connections only. No quick match, lobby or spectating.' : 'Paste the address of your free Knightlight server.')) + ' <span id="srvState">' + (klsOn() ? '· Connected' : '') + '</span></div>';
     html += libraryHTML();
     html += '<details class="more"><summary>Keyboard shortcuts</summary><div class="kbd"><span><kbd>←</kbd> <kbd>→</kbd></span><span>Moves</span><span><kbd>↑</kbd> <kbd>↓</kbd></span><span>Key moments</span><span><kbd>Space</kbd></span><span>Autoplay</span><span><kbd>F</kbd></span><span>Flip</span><span><kbd>R</kbd></span><span>Try again</span><span><kbd>Esc</kbd></span><span>Exit</span></div></details>';
     html += '<details class="more"><summary>About</summary><div style="font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:6px">Engines: Stockfish 19 Lite, 18 Lite and 10 (GPLv3, via stockfish.js by Nathan Rugg / Niklas Fiekas), plus a built-in mini engine. Online: Knightlight relay server (Cloudflare Workers or Node) with PeerJS (MIT) / WebRTC fallback; QR codes by qrcode-generator (MIT). Pieces: Colin M.L. Burnett (CC BY-SA 3.0).</div></details>';
@@ -5562,6 +5585,7 @@ if (typeof module !== 'undefined') module.exports = AN;
   function onAct(act, el) {
     if (homeAct(act)) return;
     if (playMenuAct(act, el)) return;
+    if (acctAct(act, el)) return;
     var L = line(), n = L[S.cur], p = L[S.cur - 1];
     switch (act) {
       case 'playmenu': openPlayMenu(); break;
@@ -6566,40 +6590,69 @@ if (typeof module !== 'undefined') module.exports = AN;
      Adds quick match, open-game lobby, spectating and reliable reconnects.
      ================================================================ */
   var KLS = { ws: null, state: 'off', sid: null, online: 0, lobby: [], waiting: 0, queued: null, rtt: null, pending: null, retry: 0, subscribed: false };
-  function klsUrl() {
+  // The official Knightlight server. Free Render servers sleep when idle, so the first connection may take up to a minute.
+  var KL_SERVER = window.KL_DEFAULT_SERVER || 'wss://knightlight.onrender.com/ws';
+  function wsOf(u) { return u.replace(/^http/, 'ws').replace(/\/?$/, '').replace(/(\/ws)?$/, '/ws'); }
+  function httpOf(u) { return u.replace(/^ws/, 'http').replace(/\/ws$/, '/'); }
+  function klsUrls() {
     var q = new URLSearchParams(location.search).get('server');
-    if (q) return q;
+    if (q) return [wsOf(q)];
     var mode = S.set.serverMode || 'auto';
-    if (mode === 'p2p') return null;
-    if (mode === 'custom') return S.set.serverUrl ? S.set.serverUrl.replace(/^http/, 'ws').replace(/\/?$/, '').replace(/(\/ws)?$/, '/ws') : null;
-    if (/^https?:$/.test(location.protocol) && location.hostname) return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
-    return null;
+    if (mode === 'p2p') return [];
+    if (mode === 'custom') return S.set.serverUrl ? [wsOf(S.set.serverUrl)] : [];
+    var list = [];
+    if (/^https?:$/.test(location.protocol) && location.hostname) list.push((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    if (list.indexOf(KL_SERVER) < 0) list.push(KL_SERVER);
+    return list;
   }
+  function klsUrl() { return klsUrls()[0] || null; }
+  // nudge the sleeping free server awake as soon as the app opens, so online play is ready sooner
+  setTimeout(function () {
+    try { if (klsUrls().indexOf(KL_SERVER) >= 0 && location.host !== httpOf(KL_SERVER).split('/')[2]) fetch(httpOf(KL_SERVER) + 'health', { mode: 'no-cors', cache: 'no-store' }).catch(function () { }); } catch (e) { }
+  }, 1200);
   function klsOn() { return KLS.state === 'on' && KLS.ws && KLS.ws.readyState === 1; }
   function klsSend(o) { if (klsOn()) { try { KLS.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); } catch (e) { } } }
   function klsConnect() {
     if (klsOn()) return Promise.resolve(true);
     if (KLS.pending) return KLS.pending;
-    var url = klsUrl(); if (!url) { KLS.state = 'none'; return Promise.resolve(false); }
+    var urls = klsUrls(); if (!urls.length) { KLS.state = 'none'; return Promise.resolve(false); }
     KLS.state = 'connecting';
-    KLS.pending = new Promise(function (res) {
+    // try each server; keep retrying a sleeping free server for up to ~80 s while it wakes up
+    var deadline = Date.now() + (urls.indexOf(KL_SERVER) >= 0 || /onrender\.com/.test(urls.join()) ? 80000 : 9000), idx = 0;
+    KLS.pending = new Promise(function (resolve) {
+      (function next() {
+        var url = urls[idx % urls.length];
+        klsAttempt(url).then(function (ok) {
+          if (ok) { KLS.pending = null; KLS.url = url; resolve(true); return; }
+          idx++;
+          if (idx < urls.length) return next();
+          if (Date.now() < deadline) { KLS.state = 'waking'; refreshOnlineMenu(); urls = urls.slice(-1); idx = 0; setTimeout(next, 2500); return; }
+          KLS.pending = null; KLS.state = 'fail'; refreshOnlineMenu(); resolve(false);
+        });
+      })();
+    });
+    return KLS.pending;
+  }
+  function klsAttempt(url) {
+    return new Promise(function (res) {
       var ws, done = false;
-      try { ws = new WebSocket(url); } catch (e) { KLS.pending = null; KLS.state = 'fail'; return res(false); }
-      var to = setTimeout(function () { if (!done) { done = true; try { ws.close(); } catch (e) { } KLS.pending = null; KLS.state = 'fail'; res(false); } }, 7000);
+      try { ws = new WebSocket(url); } catch (e) { return res(false); }
+      var to = setTimeout(function () { if (!done) { done = true; try { ws.close(); } catch (e) { } res(false); } }, 9000);
       ws.onmessage = function (e) {
         if (e.data === 'pong') { if (KLS.pingAt) { KLS.rtt = Math.round(performance.now() - KLS.pingAt); KLS.pingAt = 0; updateNetPill(); } return; }
         var m; try { m = JSON.parse(e.data); } catch (x) { return; }
         if (m.t === 'welcome' && !done) {
           done = true; clearTimeout(to);
-          KLS.ws = ws; KLS.state = 'on'; KLS.sid = m.sid; KLS.online = m.online; KLS.pending = null; KLS.retry = 0;
+          KLS.ws = ws; KLS.state = 'on'; KLS.sid = m.sid; KLS.online = m.online; KLS.retry = 0; KLS.accounts = !!m.accounts;
           klsSend({ t: 'name', name: myName() });
-          klsAfterReconnect();
-          res(true);
+          // sign in first (if we have a saved session), then rejoin any game in progress
+          acctOnConnect().then(function () { klsAfterReconnect(); res(true); });
+          return;
         }
         try { klsOnMsg(m); } catch (err) { console.error(err); }
       };
       ws.onclose = function () {
-        if (!done) { done = true; clearTimeout(to); KLS.pending = null; KLS.state = 'fail'; res(false); return; }
+        if (!done) { done = true; clearTimeout(to); res(false); return; }
         if (KLS.ws !== ws) return;
         KLS.ws = null; KLS.state = 'lost'; KLS.subscribed = false;
         var N = S.net;
@@ -6608,7 +6661,6 @@ if (typeof module !== 'undefined') module.exports = AN;
       };
       ws.onerror = function () { };
     });
-    return KLS.pending;
   }
   function klsReconnectSoon() {
     clearTimeout(KLS.rt);
@@ -6637,6 +6689,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     var N = S.net, P = S.play;
     switch (m.t) {
       case 'welcome': KLS.online = m.online; break;
+      case 'acct': acctOnReply(m); break;
       case 'lobby': KLS.lobby = m.games || []; KLS.online = m.online; refreshOnlineMenu(); break;
       case 'queued': KLS.waiting = m.waiting; refreshOnlineMenu(); break;
       case 'hosted': if (N && N.kls) { N.sid = KLS.sid; N.code = m.room; N.pub = m.pub; setNet('waiting'); } break;
@@ -6656,6 +6709,11 @@ if (typeof module !== 'undefined') module.exports = AN;
         break;
       case 'relay': if (N && N.link && N.link.ondata) { var d = m.d || {}; d.__from = m.from; N.link.ondata(d); } break;
       case 'error':
+        if (m.code === 'auth') { // online play needs an account: sign in, then carry on with what the player wanted
+          var retry = KLS.lastAction; netReset();
+          S.afterLogin = function () { openPlayMenu('online'); if (retry) retry(); };
+          openAccount('Sign in to play online'); break;
+        }
         if (N && N.kls) { setNet('error', m.msg || 'Server error'); }
         break;
     }
@@ -6699,6 +6757,7 @@ if (typeof module !== 'undefined') module.exports = AN;
 
   /* server-mode actions */
   function klsHost(pub) {
+    KLS.lastAction = function () { klsHost(pub); };
     klsConnect().then(function (ok) {
       if (!ok) { toast('Server unavailable — using peer-to-peer'); netHost(); return; }
       var N = klsStart('host', { hostColor: S.set.onColor, tc: parseTc(S.set.onTc) });
@@ -6708,6 +6767,7 @@ if (typeof module !== 'undefined') module.exports = AN;
   }
   function klsJoin(code) {
     code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    KLS.lastAction = function () { klsJoin(code); };
     if (code.length !== 6) { if (!S.net) netReset(); setNet('error', 'Game codes have 6 characters.'); return; }
     klsConnect().then(function (ok) {
       if (!ok) { netJoin(code); return; }
@@ -6718,6 +6778,7 @@ if (typeof module !== 'undefined') module.exports = AN;
   }
   function klsWatch(code) {
     code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    KLS.lastAction = function () { klsWatch(code); };
     if (code.length !== 6) { if (!S.net) netReset(); setNet('error', 'Game codes have 6 characters.'); return; }
     klsConnect().then(function (ok) {
       if (!ok) { if (!S.net) netReset(); setNet('error', 'Watching needs a Knightlight server.'); return; }
@@ -6727,6 +6788,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     });
   }
   function klsQuick() {
+    KLS.lastAction = klsQuick;
     klsConnect().then(function (ok) {
       if (!ok) { if (!S.net) netReset(); setNet('error', 'Quick match needs a Knightlight server.'); return; }
       klsStart('guest');
@@ -6741,6 +6803,273 @@ if (typeof module !== 'undefined') module.exports = AN;
   function qrSVG(text) {
     try { var q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { return ''; }
   }
+
+  /* ================================================================
+     ACCOUNTS + CLOUD SAVES
+     Sign-in happens over the same WebSocket as online play, so it also
+     works from the standalone file. Saves are packed small: every move
+     is stored as one byte (its index among the legal moves).
+     ================================================================ */
+  var ACC_KEY = 'knightlight:acct', OWNER_KEY = 'knightlight:owner';
+  var SYNC_KEYS = { 'knightlight:games': 1, 'knightlight:puzzles': 1, 'knightlight:daily': 1, 'knightlight:skill': 1, 'knightlight:set': 1 };
+  var ACC = (function () { try { return Object.assign({ name: null, token: null, ver: 0 }, JSON.parse(localStorage.getItem(ACC_KEY) || '{}')); } catch (e) { return { name: null, token: null, ver: 0 }; } })();
+  ACC.applying = false; ACC.busy = false; ACC.syncedAt = 0; ACC.lastPushed = null; ACC.rid = 0; ACC.waits = {}; ACC.mode = 'in';
+  function acctSave() { try { localStorage.setItem(ACC_KEY, JSON.stringify({ name: ACC.name, token: ACC.token, ver: ACC.ver })); } catch (e) { } }
+  function signedIn() { return !!(ACC.name && ACC.token); }
+
+  // notice changes to anything that belongs in the account and save it a few seconds later
+  (function () {
+    var orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      orig.call(this, k, v);
+      if (this === window.localStorage && SYNC_KEYS[k] && !ACC.applying) {
+        if (k === 'knightlight:set') orig.call(this, 'knightlight:set:t', String(Date.now()));
+        acctDirty();
+      }
+    };
+  })();
+  function acctDirty() { if (!signedIn()) return; clearTimeout(ACC.dt); ACC.dt = setTimeout(acctPush, 4000); }
+
+  /* ---------- compact encoding ---------- */
+  function accB64(bin) { return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function accUnB64(s) { s = String(s || '').replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; try { return atob(s); } catch (e) { return ''; } }
+  function sortedLegal(pos) { return pos.legal().map(function (m) { return [C.uci(m), m]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; }); }
+  function encMoves(start, moves) {
+    var pos, out = '';
+    try { pos = new C.Position(start || C.START); } catch (e) { return ''; }
+    for (var i = 0; i < moves.length; i++) {
+      var L = sortedLegal(pos), idx = -1;
+      for (var j = 0; j < L.length; j++) if (L[j][0] === moves[i]) { idx = j; break; }
+      if (idx < 0) break;
+      out += String.fromCharCode(idx); pos.make(L[idx][1]);
+    }
+    return accB64(out);
+  }
+  function decMoves(start, enc) {
+    var pos, bin = accUnB64(enc), out = [];
+    try { pos = new C.Position(start || C.START); } catch (e) { return out; }
+    for (var i = 0; i < bin.length; i++) {
+      var L = sortedLegal(pos), e = L[bin.charCodeAt(i)]; if (!e) break;
+      out.push(e[0]); pos.make(e[1]);
+    }
+    return out;
+  }
+  function packGame(g) { return [g.id, Math.round((g.d || 0) / 1000), g.mode, g.bot || '', g.my === null || g.my === undefined ? -9 : g.my, g.w || '', g.b || '', g.r || '*', g.why || '', g.start && g.start !== C.START ? g.start : '', encMoves(g.start, g.moves || []), g.tc || '']; }
+  function unpackGame(a) { var st = a[9] || C.START; return { id: a[0], d: a[1] * 1000, mode: a[2], bot: a[3] || null, my: a[4] === -9 ? null : a[4], w: a[5], b: a[6], r: a[7], why: a[8], start: st, moves: decMoves(st, a[10]), tc: a[11] }; }
+  function packPuzzle(p) { return [p.fen, p.best, p.played, Math.round((p.w || 0) * 10) / 10, p.mover, p.cls, p.num, Math.round((p.d || 0) / 1000)]; }
+  function unpackPuzzle(a) { return { k: posKey(a[0]), fen: a[0], best: a[1], played: a[2], w: a[3], mover: a[4], cls: a[5], num: a[6], d: a[7] * 1000 }; }
+  function readJSON(k, def) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v === null ? def : v; } catch (e) { return def; } }
+
+  function localState() {
+    return { games: loadLibrary(), puzzles: puzzlePool(), daily: readJSON('knightlight:daily', null), skill: readJSON('knightlight:skill', null), set: Object.assign({}, S.set), setT: +(localStorage.getItem('knightlight:set:t') || 0) };
+  }
+  function packState(st) {
+    var sk = st.skill ? Object.assign({}, st.skill, { hist: (st.skill.hist || []).slice(-20) }) : null;
+    return { v: 1, g: st.games.slice(0, 60).map(packGame), p: st.puzzles.slice(-120).map(packPuzzle), dy: st.daily, sk: sk, s: st.set, st: st.setT };
+  }
+  function unpackState(d) {
+    d = d || {};
+    return { games: (d.g || []).map(unpackGame), puzzles: (d.p || []).map(unpackPuzzle), daily: d.dy || null, skill: d.sk || null, set: d.s || null, setT: d.st || 0 };
+  }
+  function mergeState(a, b) {
+    var byId = {}; a.games.concat(b.games).forEach(function (g) { if (g && g.id && !byId[g.id]) byId[g.id] = g; });
+    var games = Object.keys(byId).map(function (k) { return byId[k]; }).sort(function (x, y) { return y.d - x.d; }).slice(0, 60);
+    var byFen = {}; a.puzzles.concat(b.puzzles).forEach(function (p) { if (p && p.fen && (!byFen[p.fen] || byFen[p.fen].d < p.d)) byFen[p.fen] = p; });
+    var puzzles = Object.keys(byFen).map(function (k) { return byFen[k]; }).sort(function (x, y) { return x.d - y.d; }).slice(-120);
+    var daily = !a.daily ? b.daily : !b.daily ? a.daily : ((b.daily.total || 0) > (a.daily.total || 0) ? b.daily : a.daily);
+    var skill = !a.skill ? b.skill : !b.skill ? a.skill : ((b.skill.games || 0) > (a.skill.games || 0) ? b.skill : a.skill);
+    var newer = (b.setT || 0) > (a.setT || 0) && b.set;
+    return { games: games, puzzles: puzzles, daily: daily, skill: skill, set: newer ? b.set : a.set, setT: newer ? b.setT : a.setT };
+  }
+  function writeState(st) {
+    ACC.applying = true;
+    try {
+      localStorage.setItem('knightlight:games', JSON.stringify(st.games));
+      localStorage.setItem('knightlight:puzzles', JSON.stringify(st.puzzles));
+      if (st.daily) localStorage.setItem('knightlight:daily', JSON.stringify(st.daily)); else localStorage.removeItem('knightlight:daily');
+      if (st.skill) localStorage.setItem('knightlight:skill', JSON.stringify(st.skill)); else localStorage.removeItem('knightlight:skill');
+      if (st.set) { var keep = { onlineName: S.set.onlineName }; Object.assign(S.set, st.set, keep); localStorage.setItem('knightlight:set', JSON.stringify(S.set)); localStorage.setItem('knightlight:set:t', String(st.setT || 0)); }
+    } catch (e) { }
+    ACC.applying = false; skillCache = null;
+    try { applyUiTheme(); buildBoard(); renderAll(false); if (S.view === 'home') renderHome(); } catch (e) { }
+  }
+  function clearAccountData() {
+    ACC.applying = true;
+    ['knightlight:games', 'knightlight:puzzles', 'knightlight:daily', 'knightlight:skill', 'knightlight:active'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
+    ACC.applying = false; skillCache = null;
+    try { if (S.view === 'home') renderHome(); } catch (e) { }
+  }
+
+  /* ---------- talking to the server ---------- */
+  function acctReq(op, payload, ms) {
+    return klsConnect().then(function (ok) {
+      if (!ok) throw new Error('Can\'t reach the server right now');
+      if (!KLS.accounts) throw new Error('This server doesn\'t have accounts set up');
+      return new Promise(function (res, rej) {
+        var rid = ++ACC.rid;
+        var to = setTimeout(function () { delete ACC.waits[rid]; rej(new Error('The server took too long. Try again.')); }, ms || 40000);
+        ACC.waits[rid] = function (m) { clearTimeout(to); res(m); };
+        klsSend(Object.assign({ t: op, rid: rid }, payload || {}));
+      });
+    });
+  }
+  function acctOnReply(m) { var f = ACC.waits[m.rid]; if (f) { delete ACC.waits[m.rid]; f(m); } }
+  // called on every new connection, before rejoining a game
+  function acctOnConnect() {
+    if (!KLS.accounts || !ACC.token) return Promise.resolve();
+    return new Promise(function (res) {
+      var rid = ++ACC.rid, to = setTimeout(function () { delete ACC.waits[rid]; res(); }, 40000);
+      ACC.waits[rid] = function (m) {
+        clearTimeout(to);
+        if (m.ok) applyRemote(m.name, m.data, m.ver, false);
+        else if (m.code === 'expired' || m.code === 'gone') { ACC.token = null; acctSave(); refreshAcctUI(); toast('Please sign in again'); }
+        res();
+      };
+      klsSend({ t: 'auth', rid: rid, token: ACC.token });
+    });
+  }
+  function applyRemote(name, data, ver, fresh) {
+    var owner = localStorage.getItem(OWNER_KEY) || '';
+    var remote = unpackState(data), local = localState();
+    // another account's leftovers on this device are replaced; guest progress is merged in
+    var merged = owner && owner.toLowerCase() !== name.toLowerCase() ? mergeState(unpackState(null), remote) : mergeState(local, remote);
+    if (owner && owner.toLowerCase() !== name.toLowerCase()) merged.set = local.set;
+    ACC.name = name; ACC.ver = ver | 0; acctSave();
+    try { localStorage.setItem(OWNER_KEY, name); } catch (e) { }
+    writeState(merged);
+    ACC.syncedAt = Date.now();
+    var packed = JSON.stringify(packState(merged));
+    ACC.lastPushed = data ? JSON.stringify(data) : null;
+    if (packed !== ACC.lastPushed) acctPush();
+    refreshAcctUI();
+  }
+  function acctPush(tries) {
+    if (!signedIn() || ACC.pushing) return Promise.resolve(false);
+    if (KLS.state === 'fail' && !klsOn()) return Promise.resolve(false);
+    var data = packState(localState()), str = JSON.stringify(data);
+    if (str === ACC.lastPushed) return Promise.resolve(true);
+    ACC.pushing = true; refreshAcctUI();
+    return acctReq('sync', { ver: ACC.ver, data: data }).then(function (m) {
+      ACC.pushing = false;
+      if (m.ok) { ACC.ver = m.ver; ACC.lastPushed = str; ACC.syncedAt = Date.now(); acctSave(); refreshAcctUI(); return true; }
+      if (m.conflict && (tries || 0) < 3) { // saved from another device meanwhile: merge both, then save again
+        var merged = mergeState(localState(), unpackState(m.data));
+        if ((unpackState(m.data).setT || 0) > (+(localStorage.getItem('knightlight:set:t') || 0))) merged.set = unpackState(m.data).set;
+        writeState(merged); ACC.ver = m.ver; acctSave();
+        return acctPush((tries || 0) + 1);
+      }
+      if (m.code === 'auth') { return acctOnConnect().then(function () { return false; }); }
+      if (m.retry) setTimeout(acctPush, 15000);
+      refreshAcctUI(); return false;
+    }).catch(function () { ACC.pushing = false; refreshAcctUI(); return false; });
+  }
+
+  /* ---------- actions ---------- */
+  function acctSubmit() {
+    var name = ($('#accName') || {}).value || '', pass = ($('#accPass') || {}).value || '', up = ACC.mode === 'up';
+    name = name.trim();
+    if (up && pass !== (($('#accPass2') || {}).value || '')) return acctErr('Passwords don\'t match');
+    ACC.busy = true; acctErr(''); renderAccountBtn(true);
+    acctReq(up ? 'signup' : 'login', { name: name, pass: pass }).then(function (m) {
+      ACC.busy = false;
+      if (!m.ok) { renderAccountBtn(false); return acctErr(m.err || 'Something went wrong'); }
+      ACC.token = m.token; applyRemote(m.name, m.data, m.ver, true);
+      toast((up ? 'Welcome, ' : 'Signed in as ') + m.name); buzz && buzz(15);
+      var after = S.afterLogin; S.afterLogin = null;
+      if (after) after(); else openAccount();
+    }).catch(function (e) { ACC.busy = false; renderAccountBtn(false); acctErr(e.message); });
+  }
+  function acctErr(t) { var e = $('#accErr'); if (e) { e.textContent = t; e.hidden = !t; } }
+  function renderAccountBtn(busy) { var b = $('#accGo'); if (b) { b.disabled = !!busy; b.innerHTML = busy ? '<span class="spin"></span> ' + (KLS.state === 'waking' ? 'Waking the server…' : 'Please wait…') : (ACC.mode === 'up' ? 'Create account' : 'Sign in'); } }
+  function acctSignOut() {
+    var go = function () {
+      var tok = ACC.token;
+      if (klsOn() && tok) klsSend({ t: 'logout', rid: ++ACC.rid });
+      ACC.name = null; ACC.token = null; ACC.ver = 0; ACC.lastPushed = null; acctSave();
+      try { localStorage.removeItem(OWNER_KEY); } catch (e) { }
+      clearAccountData(); refreshAcctUI(); openAccount(); toast('Signed out');
+    };
+    acctPush().then(go, go);
+  }
+  function acctPasswd() {
+    var o = ($('#accOld') || {}).value || '', n = ($('#accNew') || {}).value || '';
+    acctReq('passwd', { old: o, pass: n }).then(function (m) { if (m.ok) { toast('Password changed'); openAccount(); } else acctErr(m.err); }).catch(function (e) { acctErr(e.message); });
+  }
+  function acctDelete() {
+    var p = ($('#accDelPass') || {}).value || '';
+    if (!window.confirm('Delete your account and all its saved games? This can\'t be undone.')) return;
+    acctReq('delacct', { pass: p }).then(function (m) {
+      if (!m.ok) return acctErr(m.err);
+      ACC.name = null; ACC.token = null; ACC.ver = 0; acctSave();
+      try { localStorage.removeItem(OWNER_KEY); } catch (e) { }
+      clearAccountData(); refreshAcctUI(); openAccount(); toast('Account deleted');
+    }).catch(function (e) { acctErr(e.message); });
+  }
+
+  /* ---------- UI ---------- */
+  function ago(t) { var s = Math.round((Date.now() - t) / 1000); return s < 10 ? 'just now' : s < 60 ? s + ' s ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' h ago'; }
+  function initial(n) { return esc((n || '?').charAt(0).toUpperCase()); }
+  function refreshAcctUI() {
+    var b = $('#btnAccount');
+    if (b) {
+      b.innerHTML = ACC.name ? '<span class="acc-av">' + initial(ACC.name) + '</span>' : ic('user');
+      b.title = ACC.name ? 'Signed in as ' + ACC.name : 'Sign in';
+      b.classList.toggle('in', !!ACC.name);
+    }
+    if (!$('#playModal').hidden && S.playTab === 'account') renderAccount();
+  }
+  function openAccount(msg) {
+    S.playTab = 'account'; S.acctMsg = msg || S.acctMsg || '';
+    $('#playModal').hidden = false; renderAccount();
+    if (!signedIn() && !klsOn()) klsConnect().then(function () { if (S.playTab === 'account' && !$('#playModal').hidden) renderAccount(); });
+  }
+  function renderAccount() {
+    var keep = {}; ['accName', 'accPass', 'accPass2', 'accOld', 'accNew', 'accDelPass'].forEach(function (id) { var e = $('#' + id); if (e && e.value) keep[id] = e.value; });
+    var box = $('#playModal .box'), html = '<div class="sheet-grip"></div><div class="pm-head"><h3>Account</h3><button class="icon-btn" data-act="closeplay" aria-label="Close">' + ic('x') + '</button></div>';
+    var srv = klsOn() ? (KLS.accounts ? '' : '<div class="err">' + ic('alert') + ' This server has no database yet, so accounts are off.</div>') : KLS.state === 'waking' ? '<div class="srvbar wait"><i></i>Waking up the server… this can take up to a minute</div>' : KLS.state === 'fail' ? '<div class="err">' + ic('alert') + ' Can\'t reach the server. <button class="linkbtn" data-act="srvretry2">Try again</button></div>' : '';
+    if (signedIn()) {
+      var st = ACC.pushing ? '<span class="spin"></span> Saving…' : !klsOn() ? 'Offline · saves when connected' : ACC.syncedAt ? ic('check') + ' Saved ' + ago(ACC.syncedAt) : 'Ready';
+      html += '<div class="acc-me"><span class="acc-av big">' + initial(ACC.name) + '</span><div><b>' + esc(ACC.name) + '</b><span class="muted acc-st">' + st + '</span></div></div>';
+      html += '<div class="acc-what">' + ic('check') + ' Games, stats, puzzles, settings and Chameleon level are saved to your account.</div>';
+      html += '<div class="acts acc-acts"><button class="btn" data-act="acctsync">' + ic('retry') + ' Save now</button><button class="btn" data-act="acctout">Sign out</button></div>';
+      html += '<div class="err" id="accErr" hidden></div>';
+      html += '<details class="acc-more"><summary>Change password</summary><input class="tin" id="accOld" type="password" autocomplete="current-password" placeholder="Current password"><input class="tin" id="accNew" type="password" autocomplete="new-password" placeholder="New password (6+ characters)"><button class="btn sm" data-act="acctpw">Change password</button></details>';
+      html += '<details class="acc-more"><summary>Delete account</summary><p class="hint">Removes your account and everything saved in it.</p><input class="tin" id="accDelPass" type="password" autocomplete="current-password" placeholder="Password"><button class="btn sm danger" data-act="acctdel">Delete my account</button></details>';
+      html += srv;
+    } else {
+      var up = ACC.mode === 'up';
+      html += (S.acctMsg ? '<div class="acc-msg">' + ic('lock') + ' ' + esc(S.acctMsg) + '</div>' : '');
+      html += '<div class="ptabs"><button class="' + (!up ? 'on' : '') + '" data-act="acctab-in">' + ic('key') + '<span>Sign in</span></button><button class="' + (up ? 'on' : '') + '" data-act="acctab-up">' + ic('plus') + '<span>Create account</span></button></div>';
+      html += '<form id="accForm" class="acc-form" autocomplete="on"><input class="tin" id="accName" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="16" placeholder="Username" value="' + esc(ACC.lastName || '') + '">' +
+        '<input class="tin" id="accPass" name="password" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" maxlength="128" placeholder="Password">' +
+        (up ? '<input class="tin" id="accPass2" type="password" autocomplete="new-password" maxlength="128" placeholder="Repeat password">' : '') +
+        '<div class="err" id="accErr" hidden></div><button class="btn primary big" id="accGo" type="submit">' + (up ? 'Create account' : 'Sign in') + '</button></form>';
+      html += '<div class="acc-what">' + ic('check') + ' Saves your games, stats, puzzles, settings and Chameleon level. Needed for online play.</div>' + (up ? '<div class="acc-what">' + ic('info') + ' Usernames: 3–16 letters, numbers or _. No email needed.</div>' : '');
+      html += srv;
+    }
+    box.innerHTML = html;
+    Object.keys(keep).forEach(function (id) { var e = $('#' + id); if (e) e.value = keep[id]; });
+    if (ACC.busy) renderAccountBtn(true);
+  }
+  function acctAct(a, el) {
+    switch (a) {
+      case 'openacct': openAccount(); return true;
+      case 'acctab-in': ACC.mode = 'in'; renderAccount(); return true;
+      case 'acctab-up': ACC.mode = 'up'; renderAccount(); return true;
+      case 'acctsync': ACC.lastPushed = null; acctPush().then(function (ok) { toast(ok ? 'Saved' : 'Couldn\'t save right now'); }); return true;
+      case 'acctout': acctSignOut(); return true;
+      case 'acctpw': acctPasswd(); return true;
+      case 'acctdel': acctDelete(); return true;
+      case 'srvretry2': KLS.state = 'off'; openAccount(); return true;
+      case 'online-signin': S.afterLogin = function () { openPlayMenu('online'); }; openAccount('Sign in to play online'); return true;
+      case 'online-signup': ACC.mode = 'up'; S.afterLogin = function () { openPlayMenu('online'); }; openAccount('Create an account to play online'); return true;
+    }
+    return false;
+  }
+  document.addEventListener('submit', function (e) { if (e.target && e.target.id === 'accForm') { e.preventDefault(); ACC.lastName = ($('#accName') || {}).value || ''; acctSubmit(); } });
+  // sign back in quietly when the app opens
+  setTimeout(function () { refreshAcctUI(); if (signedIn()) klsConnect(); }, 1500);
+  setInterval(function () { if (!$('#playModal').hidden && S.playTab === 'account' && signedIn()) { var e = $('.acc-st'); if (e && !ACC.pushing && klsOn() && ACC.syncedAt) e.innerHTML = ic('check') + ' Saved ' + ago(ACC.syncedAt); } }, 15000);
 
   /* ================================================================
      ONLINE: peer-to-peer over WebRTC.
@@ -6803,7 +7132,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     };
     if (L.isOpen) L.onopen();
   }
-  function myName() { return (S.set.onlineName || '').trim().slice(0, 24) || 'Guest'; }
+  function myName() { return (signedIn() && ACC.name) || (S.set.onlineName || '').trim().slice(0, 24) || 'Guest'; }
 
   /* ---- host / join via the free PeerJS server ---- */
   function netHost() {
@@ -6963,15 +7292,18 @@ if (typeof module !== 'undefined') module.exports = AN;
   /* ---- online menu ---- */
   function onlineMenuHTML() {
     var N = S.net || { status: 'idle' }, st = N.status, srv = !!klsUrl();
-    if (srv && !klsOn() && KLS.state !== 'connecting' && KLS.state !== 'fail') klsConnect().then(refreshOnlineMenu);
+    if (srv && !klsOn() && !KLS.pending && KLS.state !== 'fail') klsConnect().then(refreshOnlineMenu);
     if (srv && klsOn() && !KLS.subscribed) { klsSend({ t: 'lobby', on: true }); KLS.subscribed = true; }
     var useSrv = srv && KLS.state !== 'fail';
     var html = '<div class="srvbar ' + (klsOn() ? 'ok' : useSrv ? 'wait' : 'p2p') + '"><i></i>' +
-      (klsOn() ? 'Server online · ' + KLS.online + (KLS.online === 1 ? ' player' : ' players') : useSrv ? 'Connecting to server…' : srv ? 'Server unreachable — peer-to-peer mode' : 'Peer-to-peer mode') + '</div>';
-    html += '<div class="prow">' + ic('users') + '<input class="tin" id="onName" maxlength="24" placeholder="Your name" value="' + esc(S.set.onlineName || '') + '"></div>';
-    var hosted = /^https?:$/.test(location.protocol);
+      (klsOn() ? 'Server online · ' + KLS.online + (KLS.online === 1 ? ' player' : ' players') : KLS.state === 'waking' ? 'Waking up the server… free servers nap when nobody plays, this can take up to a minute' : useSrv ? 'Connecting to server…' : srv ? 'Server unreachable — using peer-to-peer <button class="linkbtn" data-act="srvretry">Try again</button>' : 'Peer-to-peer mode') + '</div>';
+    var needAcc = klsOn() && KLS.accounts && !signedIn();
+    if (klsOn() && KLS.accounts && signedIn()) html += '<div class="prow acc-as">' + '<span class="acc-av">' + initial(ACC.name) + '</span>Playing as <b>' + esc(ACC.name) + '</b><button class="linkbtn" data-act="openacct">Account</button></div>';
+    var nameRow = '<div class="prow">' + ic('users') + '<input class="tin" id="onName" maxlength="24" placeholder="Your name" value="' + esc(S.set.onlineName || '') + '"></div>';
+    if (!(klsOn() && KLS.accounts)) html += nameRow;
+    var linkBase = N.kls && KLS.url ? httpOf(KLS.url) : /^https?:$/.test(location.protocol) ? location.href.split('#')[0] : null, hosted = !!linkBase;
     if (st === 'waiting' || st === 'opening') {
-      var link = location.href.split('#')[0] + '#join=' + N.code;
+      var link = (linkBase || '') + (N.kls ? '#join=' : '#p2p=') + N.code;
       html += '<div class="codebox"><div class="sub">' + (N.pub ? 'Your open game is listed in the lobby · or share the code' : 'Send this code to your friend') + '</div><div class="code">' + (N.code ? N.code.slice(0, 3) + ' ' + N.code.slice(3) : '······') + '</div>' +
         (hosted && N.code ? '<div class="qr">' + qrSVG(link) + '</div>' : '') +
         '<div class="acts" style="justify-content:center"><button class="btn sm" data-act="copycode">' + ic('copy') + ' Copy code</button>' + (hosted ? '<button class="btn sm" data-act="copylink" data-link="' + esc(link) + '">' + ic('link') + ' Copy link</button>' : '') + (navigator.share && hosted ? '<button class="btn sm" data-act="sharelink" data-link="' + esc(link) + '">' + ic('share') + ' Share</button>' : '') + '</div>' +
@@ -6987,6 +7319,15 @@ if (typeof module !== 'undefined') module.exports = AN;
     }
     if (st.indexOf('manual') === 0) return html + manualHTML(N);
     if (N.err) html += '<div class="err" style="margin:4px 0 8px">' + ic('alert') + ' ' + esc(N.err) + '</div>';
+    if (needAcc) {
+      html += '<div class="oncard acc-gate"><div class="acc-gate-h">' + ic('lock') + '<b>Sign in to play online</b></div><span class="muted">Quick match, open games, invites and watching need a free account. Your games and stats get saved to it too.</span>' +
+        '<div class="acts"><button class="btn primary" data-act="online-signin">Sign in</button><button class="btn" data-act="online-signup">Create account</button></div></div>';
+      html += '<div class="rv-h">No account? Play peer-to-peer</div>' + nameRow + '<div class="ongrid"><div class="oncard"><b>Create a game</b>' + colorPick('onColor') + '<div class="prow">' + ic('clock') + segHTML('onTc', TCS) + '</div><button class="btn" data-act="p2phost">Get a code</button></div>' +
+        '<div class="oncard"><b>Join with a code</b><input class="tin code-in" id="joinCode" maxlength="7" placeholder="ABC123" value="' + esc(S.pendingJoin || '') + '" autocapitalize="characters" autocomplete="off"><button class="btn" data-act="p2pjoin">Join</button></div></div>';
+      html += '<details class="manual"><summary>Connect without any server</summary><p class="hint">Swap two codes by message instead.</p>' +
+        '<div class="acts"><button class="btn sm" data-act="manualhost">' + ic('upload') + ' I\'m inviting</button><button class="btn sm" data-act="manualjoinstart">' + ic('download') + ' I got a code</button></div></details>';
+      return html;
+    }
     if (useSrv) {
       html += '<div class="prow">' + ic('clock') + segHTML('onTc', TCS) + '</div>';
       html += '<div class="oncard qm"><div class="qm-h"><b>Quick match</b><span class="muted">Play someone new at this time control</span></div><button class="btn primary" data-act="quick"' + (klsOn() ? '' : ' disabled') + '>' + ic('zap') + ' Find opponent</button></div>';
@@ -7027,6 +7368,9 @@ if (typeof module !== 'undefined') module.exports = AN;
       case 'startlocal': startLocalGame(); return true;
       case 'nethost': if (klsUrl() && KLS.state !== 'fail') klsHost(false); else netHost(); return true;
       case 'nethostpub': klsHost(true); return true;
+      case 'p2phost': netHost(); return true;
+      case 'p2pjoin': S.pendingJoin = ($('#joinCode') || {}).value || ''; netJoin(S.pendingJoin); return true;
+      case 'srvretry': KLS.state = 'off'; renderPlayMenu('online'); return true;
       case 'netjoin': S.pendingJoin = ($('#joinCode') || {}).value || ''; if (klsUrl() && KLS.state !== 'fail') klsJoin(S.pendingJoin); else netJoin(S.pendingJoin); return true;
       case 'netwatch': klsWatch(($('#joinCode') || {}).value || ''); return true;
       case 'lobbyjoin': klsJoin(el.dataset.room); return true;
@@ -7535,6 +7879,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     $('#btnLoad').onclick = function () { if (leaveGameConfirm()) openLoad(); };
     $('#btnHome').onclick = function () { showView('home'); };
     $('#btnZen').onclick = function () { toggleZen(); };
+    $('#btnAccount').onclick = function () { openAccount(); };
     $('#btnTheme').onclick = function () { S.set.uiTheme = document.body.classList.contains('light') ? 'dark' : 'light'; saveSettings(); applyUiTheme(); if (S.tab === 'tools') renderToolsTab(); };
     fillIcons(document); applyUiTheme();
     var bc = $('#botCount'); if (bc) bc.textContent = BOTS.length;
@@ -7548,9 +7893,11 @@ if (typeof module !== 'undefined') module.exports = AN;
     if (!restored) loadGame(C.START, [], {});
     switchTab('moves');
     showView('home');
-    if (/[?&]debug/.test(location.search)) window.__kl = { S: S, kls: KLS, eng: function () { return Engine; }, skill: function () { return skillLoad(); }, botMove: function (id) { var b = botById(id), f = S.main[S.main.length - 1].fen, pos = new C.Position(f), n = pos.legal().length; return ensureBotEngine().then(function () { return BotEng.analyze(f, { depth: b.depth, multipv: Math.min(b.mpv, n) }).promise; }).then(function (r) { return pickBotMove(r.lines, b, pos); }); }, legal: function () { return new C.Position(view().fen).legal().map(C.uci); }, move: function (u) { var m = C.moveFromUci(new C.Position(view().fen), u); if (m) commitMove(m, true); return !!m; } };
+    if (/[?&]debug/.test(location.search)) window.__kl = { S: S, kls: KLS, acc: { enc: encMoves, dec: decMoves, pack: function () { return packState(localState()); } }, eng: function () { return Engine; }, skill: function () { return skillLoad(); }, botMove: function (id) { var b = botById(id), f = S.main[S.main.length - 1].fen, pos = new C.Position(f), n = pos.legal().length; return ensureBotEngine().then(function () { return BotEng.analyze(f, { depth: b.depth, multipv: Math.min(b.mpv, n) }).promise; }).then(function (r) { return pickBotMove(r.lines, b, pos); }); }, legal: function () { return new C.Position(view().fen).legal().map(C.uci); }, move: function (u) { var m = C.moveFromUci(new C.Position(view().fen), u); if (m) commitMove(m, true); return !!m; } };
     var jm = /join=([A-Za-z0-9]{6})/.exec(location.hash);
     if (jm) { S.pendingJoin = jm[1].toUpperCase(); history.replaceState(null, '', location.href.split('#')[0]); setTimeout(function () { openPlayMenu('online'); if (klsUrl()) klsJoin(S.pendingJoin); else netJoin(S.pendingJoin); }, 300); }
+    var pm = /p2p=([A-Za-z0-9]{6})/.exec(location.hash);
+    if (pm) { S.pendingJoin = pm[1].toUpperCase(); history.replaceState(null, '', location.href.split('#')[0]); setTimeout(function () { openPlayMenu('online'); netJoin(S.pendingJoin); }, 300); }
     var wm = /watch=([A-Za-z0-9]{6})/.exec(location.hash);
     if (wm) { history.replaceState(null, '', location.href.split('#')[0]); setTimeout(function () { openPlayMenu('online'); klsWatch(wm[1]); }, 300); }
     var qe = /[?&]engine=(\w+)/.exec(location.search);

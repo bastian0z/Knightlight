@@ -2,7 +2,12 @@
 // Each room remembers its two seats (with a secret seat token), so after a dropped connection only the
 // real player can take their seat back, and nobody else can slip into a game in progress.
 //
-// Adapter A: { all(): sockets[], att(ws), save(ws, att), send(ws, obj), close(ws), needAuth, maintenance() }
+// Adapter A: { all(): sockets[], att(ws), save(ws, att), send(ws, obj), close(ws), needAuth, maintenance(),
+//              filter(text), muted(att) -> until ms or 0, onResult(game) -> Promise<rating changes> }
+//
+// Rated results: both apps report the finished game ({t:'result'}). It counts when both reports agree,
+// straight away when a player reports their own loss, or after 45 s when only the winner reports
+// (their opponent's app is gone). Reports that disagree make the game unrated.
 
 import crypto from 'node:crypto';
 
@@ -59,6 +64,32 @@ export function createHub(A) {
     a.room = code; a.role = role; a.seat = seat.tok; A.save(ws, a);
     return seat.tok;
   }
+  const FLIP = { win: 'loss', loss: 'win', draw: 'draw' };
+  function settle(code, r, timedOut) {
+    const h = r.rep && r.rep.host, g = r.rep && r.rep.guest, gid = r.gid;
+    let rep = null, role = null;
+    if (h && g) {
+      if (h.my === g.my || FLIP[h.out] !== g.out) { r.done.add(gid); r.rep = {}; tellRoom(code, { t: 'rated', gid, unrated: 'The two results didn\'t match, so this game wasn\'t rated.' }); return; }
+      rep = h; role = 'host';
+    } else {
+      rep = h || g; role = h ? 'host' : 'guest';
+      if (!rep) return;
+      if (rep.out !== 'loss' && !timedOut) { // wait for the other report
+        clearTimeout(r.timer); r.timer = setTimeout(() => { if (r.gid === gid && !r.done.has(gid)) settle(code, r, true); }, 45e3); r.timer.unref?.();
+        return;
+      }
+    }
+    clearTimeout(r.timer); r.done.add(gid);
+    const me = r[role].uid, other = r[role === 'host' ? 'guest' : 'host'].uid;
+    const white = rep.my === 'w' ? me : other, black = rep.my === 'w' ? other : me;
+    const myScore = rep.out === 'win' ? 1 : rep.out === 'draw' ? 0.5 : 0, score = rep.my === 'w' ? myScore : 1 - myScore;
+    const tc = r.tc || 'none'; r.rep = {};
+    if (rep.plies < 2) { tellRoom(code, { t: 'rated', gid, unrated: 'Games that end before both players move aren\'t rated.' }); return; }
+    Promise.resolve(A.onResult({ white, black, score, tc, reason: rep.reason, plies: rep.plies, moves: rep.moves }))
+      .then((res) => tellRoom(code, { t: 'rated', gid, ...res }))
+      .catch(() => { });
+  }
+  function tellRoom(code, o) { inRoom(code).forEach((w) => { const x = A.att(w); if (x.role === 'host' || x.role === 'guest') A.send(w, o); }); }
   function blocked(ws) { const msg = A.maintenance && A.maintenance(); if (msg) { A.send(ws, { t: 'error', code: 'maint', msg }); return true; } return false; }
 
   return {
@@ -95,7 +126,7 @@ export function createHub(A) {
           leaveRoom(ws, a); a.q = null;
           const seat = take(ws, a, room, 'guest');
           const ha = A.att(host); const wasPub = !!ha.pub; ha.pub = null; A.save(host, ha);
-          A.send(ws, { t: 'joined', room, role: 'guest', peer: ha.name, seat });
+          A.send(ws, { t: 'joined', room, role: 'guest', peer: ha.name, seat, uid: r.host ? r.host.uid : null });
           A.send(host, { t: 'peer', state: 'joined', name: a.name, uid: a.user ? a.user.id : null });
           if (wasPub) pushLobby();
           break;
@@ -130,13 +161,35 @@ export function createHub(A) {
         case 'unqueue': a.q = null; A.save(ws, a); break;
         case 'relay': {
           if (!a.room || a.role === 'spec') break;
-          if (m.d && m.d.t === 'chat') { // chat: at most 5 messages per 10 seconds
+          if (m.d && m.d.t === 'chat') { // chat: at most 5 messages per 10 seconds, filtered, never from muted players
             const now = Date.now(); a.chat = (a.chat || []).filter((t) => now - t < 10e3);
             if (a.chat.length >= 5) break; a.chat.push(now);
+            const mu = A.muted ? A.muted(a) : 0;
+            if (mu) { A.send(ws, { t: 'notify', kind: 'muted', until: mu }); break; }
+            m.d = { t: 'chat', text: A.filter ? A.filter(String(m.d.text || '').slice(0, 140)) : String(m.d.text || '').slice(0, 140) };
+          }
+          if (m.d && m.d.t === 'start') { // a new game in this room: remember it so results can be matched
+            const r = rooms.get(a.room);
+            if (r && a.role === 'host') {
+              const t = m.d.tc && typeof m.d.tc === 'object' ? (+m.d.tc.base / 60) + '+' + (m.d.tc.inc | 0) : String(m.d.tc || 'none');
+              r.gid = clean(m.d.id, 24); r.tc = TCS.has(t) ? t : 'none'; r.rep = {}; r.gameAt = Date.now();
+            }
           }
           const out = { t: 'relay', from: a.role, d: m.d };
           if (m.to !== 'spec') { const p = partnerOf(ws, a); if (p) A.send(p, out); }
           specs(a.room, ws).forEach((s) => A.send(s, out));
+          break;
+        }
+        case 'result': {
+          if (!a.room || (a.role !== 'host' && a.role !== 'guest') || !a.user || !A.onResult) break;
+          const r = rooms.get(a.room);
+          if (!r || !r.gid || clean(m.gid, 24) !== r.gid || !r.host || !r.guest || !r.host.uid || !r.guest.uid) break;
+          if ((r.done || (r.done = new Set())).has(r.gid)) break;
+          const out = ['win', 'loss', 'draw'].includes(m.out) ? m.out : null; if (!out) break;
+          r.rep = r.rep || {};
+          r.rep[a.role] = { my: m.my === 'b' ? 'b' : 'w', out, reason: clean(m.reason, 24), plies: Math.max(0, Math.min(2000, m.plies | 0)),
+            moves: typeof m.moves === 'string' ? m.moves.slice(0, 6000).replace(/[^a-h1-8qrbn ]/g, '') : '' };
+          settle(a.room, r, false);
           break;
         }
         case 'leave': leaveRoom(ws, a); A.save(ws, a); break;

@@ -10,7 +10,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { createHub } from './hub.js';
-import { createAccounts, AcctError } from './db.js';
+import { createAccounts, AcctError, cleanWords } from './db.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 8787;
@@ -84,6 +84,15 @@ const hub = createHub({
   save: (ws, a) => { ws.__a = a; },
   close: (ws) => { try { ws.terminate(); } catch (e) { } },
   maintenance: () => maint,
+  filter: cleanWords,
+  muted: (a) => (a.user && a.user.mutedUntil > Date.now() ? a.user.mutedUntil : 0),
+  onResult: async (g) => {
+    if (!accounts) return {};
+    const r = await accounts.recordGame(g);
+    // let other open tabs of both players know their rating changed
+    if (r.speed) [r.white, r.black].forEach((p) => notifyUser(p.id, { kind: 'rating', speed: r.speed, r: p.new, delta: p.new - p.old }));
+    return r;
+  },
   send
 });
 
@@ -91,8 +100,14 @@ const hub = createHub({
 const presence = new Map(), perIp = new Map();
 function socketsOf(uid) { return [...(presence.get(uid) || [])].filter((w) => w.readyState === 1); }
 function notifyUser(uid, o) { socketsOf(uid).forEach((w) => send(w, { t: 'notify', ...o })); }
-async function pushPresence(uid, st) {
+// notifications that should still be there later go into the inbox too
+function storeNotif(uid, kind, data) {
   if (!accounts) return;
+  accounts.notify(uid, kind, data).then(() => accounts.counts(uid)).then((c) => notifyUser(uid, { kind: 'counts', ...c })).catch(() => { });
+}
+async function pushPresence(uid, st, only) {
+  if (!accounts) return;
+  if (only) { notifyUser(only, { kind: 'presence', id: uid, st, gone: true }); return; }
   try { (await accounts.friendIds(uid)).forEach((f) => notifyUser(f, { kind: 'presence', id: uid, st })); } catch (e) { }
 }
 function attachUser(ws, user) {
@@ -119,10 +134,12 @@ const LIMITS = {
   logout: [30, 600e3, 'ws'], sync: [30, 60e3, 'user'], passwd: [10, 3600e3, 'user'], delacct: [10, 3600e3, 'user'], mkrec: [5, 3600e3, 'user'],
   sessions: [30, 600e3, 'user'], revoke: [30, 600e3, 'user'], bio: [20, 3600e3, 'user'],
   profile: [60, 60e3, 'ws'], search: [40, 60e3, 'ws'], friends: [30, 60e3, 'ws'], friend: [60, 3600e3, 'user'],
-  invite: [15, 300e3, 'user'], invresp: [30, 300e3, 'user'], admin: [300, 600e3, 'user']
+  invite: [15, 300e3, 'user'], invresp: [30, 300e3, 'user'], admin: [300, 600e3, 'user'],
+  dm: [30, 60e3, 'user'], dmhist: [60, 60e3, 'user'], block: [30, 3600e3, 'user'], blocks: [30, 60e3, 'user'],
+  report: [10, 3600e3, 'user'], notifs: [30, 60e3, 'user'], notifseen: [30, 60e3, 'user'], counts: [30, 60e3, 'user'], leaders: [40, 60e3, 'ws']
 };
 const ACCT = new Set(Object.keys(LIMITS));
-const AUTHLESS = new Set(['signup', 'login', 'auth', 'recover', 'profile']);
+const AUTHLESS = new Set(['signup', 'login', 'auth', 'recover', 'profile', 'leaders']);
 
 async function onAccount(ws, m) {
   const a = ws.__a, reply = (o) => send(ws, { t: 'acct', op: m.t, rid: m.rid, ...o });
@@ -138,7 +155,8 @@ async function onAccount(ws, m) {
         const r = m.t === 'signup' ? await accounts.signup(m.name, m.pass, ws.__ua) : m.t === 'login' ? await accounts.login(m.name, m.pass, ws.__ua)
           : m.t === 'recover' ? await accounts.recover(m.name, m.code, m.pass, ws.__ua) : await accounts.resume(m.token);
         a.token = r.token || m.token; attachUser(ws, r.user);
-        return reply({ ok: true, id: r.user.id, name: r.user.name, role: r.user.role, token: r.token, data: r.data, ver: r.ver });
+        let counts = null, ratings = null; try { counts = await accounts.counts(r.user.id); ratings = await accounts.ratings(r.user.id); } catch (e) { }
+        return reply({ ok: true, id: r.user.id, name: r.user.name, role: r.user.role, token: r.token, data: r.data, ver: r.ver, counts, ratings, mutedUntil: r.user.mutedUntil || 0 });
       }
       case 'logout': await accounts.logout(a.token); detachUser(ws); return reply({ ok: true });
       case 'sync': {
@@ -166,25 +184,62 @@ async function onAccount(ws, m) {
       }
       case 'friends': {
         const f = await accounts.friends(a.user.id);
-        f.friends.forEach((u) => { u.st = hub.statusOf(u.id); });
+        const unread = await accounts.dmUnread(a.user.id);
+        f.friends.forEach((u) => { u.st = hub.statusOf(u.id); u.unread = unread[u.id] || 0; });
         f.friends.sort((x, y) => ((y.st ? 1 : 0) - (x.st ? 1 : 0)) || x.name.localeCompare(y.name));
         return reply({ ok: true, ...f });
       }
       case 'friend': {
         const r = await accounts.friendOp(a.user.id, String(m.op), m.id);
-        if (r.notify === 'request') notifyUser(m.id | 0, { kind: 'friendreq', from: { id: a.user.id, name: a.user.name } });
-        if (r.notify === 'accepted') notifyUser(m.id | 0, { kind: 'friendacc', from: { id: a.user.id, name: a.user.name } });
+        const from = { id: a.user.id, name: a.user.name };
+        if (r.notify === 'request') { notifyUser(m.id | 0, { kind: 'friendreq', from }); storeNotif(m.id | 0, 'friendreq', { from }); }
+        if (r.notify === 'accepted') { notifyUser(m.id | 0, { kind: 'friendacc', from }); storeNotif(m.id | 0, 'friendacc', { from }); }
         return reply({ ok: true, state: r.state, st: r.state === 'friends' ? hub.statusOf(m.id | 0) : null });
       }
       case 'invite': { // challenge a friend to the private game you're hosting
         const room = hub.hostingRoom(ws), to = m.to | 0;
         if (!room) return reply({ ok: false, err: 'Create a game first' });
-        if (!(await accounts.areFriends(a.user.id, to))) return reply({ ok: false, err: 'You can only challenge friends' });
+        if (!(await accounts.areFriends(a.user.id, to)) || (await accounts.blockedEither(a.user.id, to))) return reply({ ok: false, err: 'You can only challenge friends' });
         if (!socketsOf(to).length) return reply({ ok: false, err: 'Your friend is offline' });
-        notifyUser(to, { kind: 'challenge', from: { id: a.user.id, name: a.user.name }, room, tc: String(m.tc || '').replace(/[^0-9+a-z]/g, '').slice(0, 8) });
+        const tc = String(m.tc || '').replace(/[^0-9+a-z]/g, '').slice(0, 8), from = { id: a.user.id, name: a.user.name };
+        notifyUser(to, { kind: 'challenge', from, room, tc });
+        storeNotif(to, 'challenge', { from, tc });
         return reply({ ok: true });
       }
       case 'invresp': { if (!m.yes) notifyUser(m.to | 0, { kind: 'declined', from: { id: a.user.id, name: a.user.name } }); return reply({ ok: true }); }
+      case 'dm': {
+        const r = await accounts.dmSend(a.user.id, m.to | 0, m.body);
+        socketsOf(r.to).forEach((w) => send(w, { t: 'notify', kind: 'dm', msg: r, from: { id: a.user.id, name: a.user.name } }));
+        socketsOf(a.user.id).forEach((w) => { if (w !== ws) send(w, { t: 'notify', kind: 'dm', msg: r, mine: true }); });
+        return reply({ ok: true, msg: r });
+      }
+      case 'dmhist': {
+        const list = await accounts.dmHistory(a.user.id, m.with | 0, m.before | 0);
+        reply({ ok: true, list, with: m.with | 0 });
+        const c = await accounts.counts(a.user.id); socketsOf(a.user.id).forEach((w) => send(w, { t: 'notify', kind: 'counts', ...c }));
+        return;
+      }
+      case 'block': {
+        const r = await accounts.block(a.user.id, m.id | 0, !!m.on);
+        if (r.blocked) pushPresence(a.user.id, null, m.id | 0);
+        return reply({ ok: true, ...r });
+      }
+      case 'blocks': return reply({ ok: true, list: await accounts.blocks(a.user.id) });
+      case 'report': {
+        const r = await accounts.report(a.user.id, m.id | 0, String(m.reason || ''), m.note, m.context);
+        if (!r.dup) for (const w of wss.clients) if (w.__a && w.__a.user && w.__a.user.role >= 2) send(w, { t: 'notify', kind: 'newreport' });
+        return reply({ ok: true, dup: !!r.dup });
+      }
+      case 'notifs': return reply({ ok: true, list: await accounts.notifs(a.user.id) });
+      case 'notifseen': await accounts.notifSeen(a.user.id); return reply({ ok: true, counts: await accounts.counts(a.user.id) });
+      case 'counts': {
+        const f = await accounts.dmUnread(a.user.id);
+        return reply({ ok: true, ...(await accounts.counts(a.user.id)), byFriend: f });
+      }
+      case 'leaders': {
+        const speed = ['bullet', 'blitz', 'rapid'].includes(m.speed) ? m.speed : 'blitz';
+        return reply({ ok: true, speed, list: await accounts.leaders(speed, a.user ? a.user.id : 0, !!m.friends && !!a.user) });
+      }
       case 'admin': return reply(await adminOp(ws, a, m));
     }
   } catch (e) {
@@ -223,6 +278,8 @@ async function adminOp(ws, a, m) {
     }
     default: {
       const r = await accounts.admin(a.user.id, { ...m, op });
+      if (r && r.muted) socketsOf(r.muted).forEach((w) => { if (w.__a.user) w.__a.user.mutedUntil = r.until; send(w, { t: 'notify', kind: 'muted', until: r.until }); });
+      if (r && r.thank) { storeNotif(r.thank, 'report', { outcome: r.dismissed ? 'reviewed' : 'actioned' }); notifyUser(r.thank, { kind: 'reportdone' }); }
       if (r && r.kick) {
         const msgs = { ban: 'This account was suspended.', signout: 'You were signed out by an admin.', kick: 'You were disconnected by an admin.', rename: 'Your username was changed by an admin. Please sign in again.', resetpw: 'Your password was reset by an admin.', delete: 'This account was deleted.', setrole: 'Your account role changed.' };
         if (op === 'setrole') { socketsOf(r.kick).forEach((w) => { if (w.__a.user) w.__a.user.role = m.role === 2 ? 2 : 0; send(w, { t: 'notify', kind: 'role', role: m.role === 2 ? 2 : 0 }); }); }

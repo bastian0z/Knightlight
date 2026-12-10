@@ -34,11 +34,18 @@ In Render's **Logs**, you should see `Accounts: on (database connected)`.
 
 The Admin tab includes:
 
+- **Reports:** an inbox of player reports, with one-tap mute, suspend or dismiss. Reporters are told when their report was reviewed.
 - **Live view:** who's online, games in progress and database size.
 - **Messages:** announcements shown to everyone online, and a pause on new games for maintenance.
-- **Player tools:** search, suspend for 24 h or 7 days, ban, unsuspend, disconnect, sign out everywhere, unlock, rename, clear bio, reset password, make admin, and delete.
+- **Player tools:** search, mute chat for 1 h or 24 h, private admin notes, suspend for 24 h or 7 days, ban, unsuspend, disconnect, sign out everywhere, unlock, rename, clear bio, reset password, make admin, and delete.
 - **Live games:** close any game in progress.
 - **Audit log:** a record of every admin action.
+
+## Ratings
+
+- Online games with a clock are rated separately as bullet (1 min), blitz (3–5 min) or rapid (10+ min). Games with no clock are casual.
+- Everyone starts at 1200. A rating shows **?** until 5 games are played.
+- A result only counts when both players' apps agree on it, or when a player reports their own loss. If only the winner reports (the other app is gone), it counts after 45 seconds.
 
 ## Security
 
@@ -48,9 +55,11 @@ The Admin tab includes:
 - **Sessions:** session tokens are stored hashed. Each account can have up to 8 devices, and sessions expire after 60 days unused. A saved session is only ever sent back to the server it came from.
 - **Recovery and devices:** one-time recovery codes take the place of email. Players can see their devices and sign out any of them.
 - **Games:** each seat in an online game has a secret token, so nobody else can take a disconnected player's place.
+- **Chat:** messages between friends, in-game chat, bios and usernames go through a bad-word filter. Blocked players can't message, challenge or add you.
 - **Rate limits:** every message type has its own limit. On top of that, each connection gets 25 messages/s (bursts of 80), each IP gets 16 connections, chat is capped at 5 messages per 10 s, and pages are capped at 300 requests per minute.
 
 ## Storage
 
+- New tables (messages, notifications, reports, blocks, rated games) are created automatically on start. Each conversation keeps its last 300 messages, and each player's inbox its last 100 items.
 - Moves are stored at 1 byte each, and each player's save is one compressed record. Unchanged saves are skipped.
 - The page is sent compressed: about 7 MB instead of 10 MB. Repeat visits reuse the browser's copy.

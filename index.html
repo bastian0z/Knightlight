@@ -1155,6 +1155,127 @@ body.on-home .nowplaying{display:none}
 .emojis button{border:0;background:var(--fill2);border-radius:10px;min-height:34px}.emojis button:hover{background:var(--fill)}
 .reset-note{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
 
+/* ================= Batch 2: chat, inbox, ratings, leaderboards, reports ================= */
+.inbox-btn{position:relative}
+.inbox-btn .tb-badge,.msg-btn .tb-badge{top:-3px;right:-3px}
+#tbAdmin{position:relative}
+.sw{border:0;background:var(--fill)}
+.sw.on{background:var(--sys-green)}
+/* sheets */
+.sheet-wrap{position:fixed;inset:0;z-index:80;background:rgb(0 0 0/.4);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .18s}
+.sheet{width:min(560px,100%);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;background:var(--panel);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35);padding:14px 16px calc(14px + env(safe-area-inset-bottom));animation:sheetUp .28s var(--ease);overflow:hidden}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}}
+@media (min-width:700px){.sheet-wrap{align-items:center}.sheet{border-radius:20px;max-height:min(720px,calc(100vh - 80px))}}
+.sheet-wrap.chat .sheet{height:min(720px,calc(100dvh - 30px));padding:0}
+@media (max-width:699px){.sheet-wrap.chat .sheet{height:calc(100dvh - 12px)}}
+.sh-head{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:.5px solid var(--sep)}
+.sh-head.plain{border:0;padding:4px 2px 10px;justify-content:space-between}
+.sh-head h3{margin:0;font-size:20px;font-weight:700}
+.sh-who{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left}
+.sh-who span{display:flex;flex-direction:column;min-width:0}
+.sh-who b{font-size:16px;font-weight:600}
+.sh-who small{color:var(--muted);font-size:12.5px;display:flex;align-items:center;gap:5px}
+/* messages */
+.dm-list{flex:1;overflow-y:auto;padding:12px 12px 6px;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
+.dm-day{align-self:center;font-size:11.5px;color:var(--dim);font-weight:600;margin:12px 0 6px}
+.dm-msg{align-self:flex-start;max-width:78%;display:flex;flex-direction:column;margin-top:6px}
+.dm-msg.cont{margin-top:1px}
+.dm-msg span{padding:8px 13px;border-radius:18px;background:var(--fill);font-size:15.5px;line-height:1.3;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}
+.dm-msg small{font-size:10.5px;color:var(--dim);margin:2px 8px 0}
+.dm-msg.cont small{display:none}
+.dm-msg.me{align-self:flex-end;align-items:flex-end}
+.dm-msg.me span{background:var(--accent-fill);color:var(--on-accent)}
+.dm-msg.pending{opacity:.55}
+.dm-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);padding:40px 10px;text-align:center}
+.dm-empty .ic{width:34px;height:34px;color:var(--dim)}
+.dm-empty b{color:var(--text);font-size:16px}
+.dm-in{display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:.5px solid var(--sep)}
+.dm-in .tin{border-radius:20px;padding:9px 15px}
+.dm-send{width:40px;height:40px;border-radius:50%;background:var(--accent-fill);color:var(--on-accent);display:grid;place-items:center;flex:none}
+.dm-send .ic{width:18px;height:18px}
+.dm-muted{display:flex;align-items:center;gap:8px;justify-content:center;padding:12px;color:var(--muted);font-size:13.5px;border-top:.5px solid var(--sep)}
+.coach .dm-muted{border:0;margin-top:10px;background:var(--fill2);border-radius:12px}
+.dm-muted .ic{width:16px;height:16px}
+.msg-btn{position:relative;width:34px;height:34px}
+.msg-btn .ic{width:17px;height:17px}
+.unread{color:var(--accent);font-weight:600}
+/* inbox */
+.ib-list{overflow-y:auto;margin:0 -16px;padding:0 4px}
+.ib-item{display:flex;gap:12px;padding:12px 14px;border-radius:12px;cursor:pointer;position:relative}
+.ib-item:hover{background:var(--fill2)}
+.ib-item.new::before{content:"";position:absolute;left:3px;top:24px;width:7px;height:7px;border-radius:50%;background:var(--sys-blue)}
+.ib-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14.5px;line-height:1.35}
+.ib-t small{color:var(--muted);font-size:12.5px}
+.ib-when{color:var(--dim)!important}
+.ib-acts{display:flex;gap:6px;margin-top:6px}
+.bg-prompt{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--fill2);text-align:left}
+.bg-prompt span{display:flex;flex-direction:column}.bg-prompt b{font-size:14px;font-weight:600}.bg-prompt small{color:var(--muted);font-size:12.5px}
+.bg-prompt .ic{color:var(--accent);width:22px;height:22px;flex:none}
+/* action sheet */
+.sheet-wrap.actions .sheet{background:transparent;box-shadow:none;padding:8px 10px calc(10px + env(safe-area-inset-bottom));gap:8px;max-width:420px}
+.as-title{background:rgb(var(--panel-rgb)/.96);border-radius:14px 14px 0 0;text-align:center;font-size:13px;color:var(--muted);padding:12px;margin-bottom:-8px;border-bottom:.5px solid var(--sep)}
+.as-group{display:flex;flex-direction:column;background:rgb(var(--panel-rgb)/.96);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:14px;overflow:hidden}
+.as-title+.as-group{border-radius:0 0 14px 14px}
+.as-group button{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px;font-size:17px;color:var(--sys-blue)}
+.as-group button+button{border-top:.5px solid var(--sep)}
+.as-group button .ic{width:18px;height:18px}
+.as-group button.danger{color:var(--sys-red)}
+.as-group button.strong{font-weight:600}
+.as-group button:hover{background:var(--fill2)}
+/* report sheet */
+.rep-intro{margin:0 2px 12px;font-size:13.5px}
+.rep-reasons{background:var(--fill2);margin-bottom:12px}
+.rep-reasons .grow{min-height:46px}
+.rep-reasons .grow::before{left:14px!important}
+.chk{color:var(--sys-blue);display:grid}.chk .ic{width:18px;height:18px}
+.rep-note{width:100%;resize:none;margin-bottom:12px;font:inherit}
+.btn[disabled]{opacity:.4;pointer-events:none}
+/* ratings */
+.rating-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rating-tiles>div{background:var(--fill2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.rt-l{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12.5px;font-weight:600}
+.rt-l .ic{width:14px;height:14px}
+.rating-tiles b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rating-tiles b i,.lb-r i{font-style:normal;color:var(--dim);font-size:.65em;margin-left:2px}
+.rating-tiles small{color:var(--dim);font-size:12px}
+.tag.rating{background:rgb(var(--accent-rgb)/.16);color:var(--accent);font-variant-numeric:tabular-nums}
+.game-row{gap:12px}
+.res{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.res-w{background:rgb(var(--good-rgb)/.18);color:var(--good)}.res-l{background:rgb(var(--bad-rgb)/.16);color:var(--bad)}.res-d{background:var(--fill);color:var(--muted)}
+.delta{font-weight:700;font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted)}
+.delta.up{color:var(--good)}.delta.down{color:var(--bad)}
+.rated-line{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 2px;font-size:14.5px}
+.rated-line .ic{width:16px;height:16px;color:var(--accent)}
+.over-report{display:flex;align-items:center;gap:5px;margin:12px auto 0;font-size:13px;color:var(--muted)}
+.over-report .ic{width:14px;height:14px}
+/* leaderboard */
+.page-seg{display:flex;width:100%;margin:2px 0 14px}.page-seg button{flex:1;padding:7px}
+.lb-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.lb-rank{width:26px;text-align:center;font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums;flex:none}
+.lb-rank.r1{color:#E9A825}.lb-rank.r2{color:#A7AEB8}.lb-rank.r3{color:#C27B43}
+.lb-r{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.row.me{background:rgb(var(--accent-rgb)/.08)}
+/* admin reports */
+.rep-row{padding:12px 14px;border-bottom:.5px solid var(--sep)}
+.rep-row:last-child{border-bottom:0}
+.rep-row.done{opacity:.65}
+.rep-top{display:flex;gap:10px;align-items:center}
+.rep-note-txt{margin:8px 0 0;font-size:14px}
+.rep-ctx{margin:4px 0 0;font-size:12.5px}
+.rep-row .adm-acts{margin-top:10px}
+.adm-note{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.adm-note .tin{resize:vertical;font:inherit;font-size:14px}
+.adm-note .btn{align-self:flex-start}
+.blocked-note{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin-top:12px}
+.blocked-note .ic{width:16px;height:16px}
+.grow.static{cursor:default}.grow.static:hover{background:none}
+.grow.on .gt b{font-weight:600}
+.sheet.still{animation:none}
+.prof-acts{flex-wrap:wrap}
+.prof-acts [data-act="prof-more"]{width:36px;padding:0;justify-content:center}
+.notices{z-index:95}
+body.sheet-open .notices{top:calc(14px + env(safe-area-inset-top))}
+
 .wP{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==')}
 .wB{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PC9nPjwvc3ZnPg==')}
 .wN{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjMDAwIi8+PC9nPjwvc3ZnPg==')}
@@ -1179,6 +1300,7 @@ body.on-home .nowplaying{display:none}
   <div class="top-actions">
     <span id="engineChip" class="chip" title="Engine status"><i class="dot busy"></i><span>Loading engine…</span></span>
     <button id="btnLoad" class="icon-btn" data-ic="clipboard" aria-label="Load a game" title="Load a game (PGN / FEN)"></button>
+    <button id="btnInbox" class="icon-btn inbox-btn" data-act="inbox" aria-label="Notifications" title="Notifications" data-ic="bell" hidden><i class="tb-badge" id="inboxBadge" hidden></i></button>
     <button id="btnTheme" class="icon-btn" aria-label="Light or dark mode" title="Light / dark" data-ic="moon"></button>
     <button id="btnPlayMenu" class="btn primary" data-ic="play"><span class="lg-l">New game</span></button>
     <button id="btnAccount" class="icon-btn acc-btn" aria-label="Profile" title="Profile" data-ic="user" hidden></button>
@@ -1216,7 +1338,7 @@ body.on-home .nowplaying{display:none}
   <button data-nav="play"><span class="tb-ic" data-ic="board"></span><span class="tb-l">Play</span></button>
   <button data-nav="friends"><span class="tb-ic" data-ic="users"></span><span class="tb-l">Friends</span><i class="tb-badge" id="frBadge" hidden></i></button>
   <button data-nav="me"><span class="tb-ic" id="tbMe" data-ic="user"></span><span class="tb-l">Profile</span></button>
-  <button data-nav="admin" id="tbAdmin" hidden><span class="tb-ic" data-ic="shield"></span><span class="tb-l">Admin</span></button>
+  <button data-nav="admin" id="tbAdmin" hidden><span class="tb-ic" data-ic="shield"></span><span class="tb-l">Admin</span><i class="tb-badge" id="admBadge" hidden></i></button>
 </nav>
 <div class="notices" id="notices" aria-live="polite"></div>
 
@@ -4835,7 +4957,7 @@ if (typeof module !== 'undefined') module.exports = AN;
 
   /* ---------------- settings & state ---------------- */
   var DEPTHS = { fast: { d: 10, t: 1200, mini: 3 }, standard: { d: 14, t: 2600, mini: 4 }, deep: { d: 18, t: 6000, mini: 5 } };
-  var DEFAULT_SET = { textSize: 'm', calm: false, volume: 0.8, uiTheme: 'dark', autoQueen: false, premoves: true, figurine: true, haptics: true, wakeLock: true, memes: true, botId: 'juniper', playColor: 'w', playTc: 'none', playHints: true, playTakebacks: true, playFromPos: false, autoFlip: true, onColor: 'r', onTc: '10+0', onlineName: '', engine: 'sf19', depth: 'standard', sound: true, anim: true, coords: true, bestArrow: false, threats: false, heat: false, autoReview: true, theme: 'slate', evalbar: true };
+  var DEFAULT_SET = { bgNotify: false, textSize: 'm', calm: false, volume: 0.8, uiTheme: 'dark', autoQueen: false, premoves: true, figurine: true, haptics: true, wakeLock: true, memes: true, botId: 'juniper', playColor: 'w', playTc: 'none', playHints: true, playTakebacks: true, playFromPos: false, autoFlip: true, onColor: 'r', onTc: '10+0', onlineName: '', engine: 'sf19', depth: 'standard', sound: true, anim: true, coords: true, bestArrow: false, threats: false, heat: false, autoReview: true, theme: 'slate', evalbar: true };
   var BASE_TITLE = document.title;
   var S = {
     startFen: C.START, main: [], vari: null, cur: 0, flip: false, tags: {},
@@ -6365,7 +6487,8 @@ if (typeof module !== 'undefined') module.exports = AN;
     heart: '<path d="M12 20s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.2-8 11-8 11z"/>',
     queue: '<path d="M4 7h11M4 12h11M4 17h7"/><path d="m17 15 3 2.5-3 2.5"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-    chevR: '<path d="m9 5 7 7-7 7"/>'
+    chevR: '<path d="m9 5 7 7-7 7"/>',
+    chevD: '<path d="m5 9 7 7 7-7"/>'
   });
 
   // Bot emblems: one symbol per personality
@@ -6540,6 +6663,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     renderAll(false);
     closeModal('playModal');
     showView('board');
+    if (S.play.mode === 'online') setTimeout(loadOppRating, 400);
     S.play.turnSince = Date.now();
     sfx('start');
   }
@@ -6589,6 +6713,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     if (P.adapt) adaptFinish(winner);
     if (P.my >= 0) saveToLibrary();
     persistGame();
+    reportResult(P);
     if (P.mode === 'local' || winner === -1 || P.my < 0) sfx('end'); else if (winner === P.my) sfx('win'); else sfx('lose');
     renderAll(false);
     setTimeout(showOverModal, 450);
@@ -6654,6 +6779,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     if (end) { if (end.reason === 'checkmate') boardFlash('Checkmate', 'mate'); finishGame(end.winner, end.reason); return; }
     if (new C.Position(node.fen).inCheck()) boardFlash('Check!');
     if (by === 'opp') tryPremove();
+    if (by === 'opp' && P.mode === 'online') bgNotify('Your move', ((P.names && P.names.opp) || 'Your opponent') + ' played ' + fig(node.san || ''), 'move', function () { go('board'); });
     if (P.mode === 'bot') maybeBotMove();
   }
 
@@ -6948,7 +7074,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     var P = S.play;
     if (P.mode === 'bot' && P.adapt) return { name: P.bot.name, sub: levelHTML(P.bot) + ' <span class="muted">' + (P.adapt.n ? 'Matching your play' : 'Playing at your level') + '</span>', avatar: botAvatar(P.bot) };
     if (P.mode === 'bot') return { name: P.bot.name, sub: levelHTML(P.bot) + ' <span class="muted">' + esc(P.bot.blurb) + '</span>', avatar: botAvatar(P.bot) };
-    if (P.mode === 'online') return { name: (P.names && P.names.opp) || 'Friend', sub: '<span class="muted">' + (P.my < 0 ? 'Spectating' : 'Online') + ' · ' + esc(tcLabel(P.tc)) + (S.net && S.net.specs && P.my >= 0 ? ' · ' + ic('eye') + ' ' + S.net.specs : '') + '</span>', avatar: '<span class="pav icon">' + ic(P.my < 0 ? 'eye' : 'globe') + '</span>' };
+    if (P.mode === 'online') return { name: (P.names && P.names.opp) || 'Friend', sub: (P.oppRating ? '<span class="tag rating">' + P.oppRating.r + (P.oppRating.prov ? '?' : '') + '</span> ' : '') + '<span class="muted">' + (P.my < 0 ? 'Spectating' : P.oppRating ? SPEED_NAMES[P.oppRating.speed] : 'Online') + ' · ' + esc(tcLabel(P.tc)) + (S.net && S.net.specs && P.my >= 0 ? ' · ' + ic('eye') + ' ' + S.net.specs : '') + '</span>', avatar: '<span class="pav icon">' + ic(P.my < 0 ? 'eye' : 'globe') + '</span>' };
     return { name: 'Two players', sub: '<span class="muted">' + esc(tcLabel(P.tc)) + '</span>', avatar: '<span class="pav icon">' + ic('users') + '</span>' };
   }
   function kingIco(c) { return '<i class="' + (c ? 'bK' : 'wK') + ' kico"></i>'; }
@@ -6985,7 +7111,8 @@ if (typeof module !== 'undefined') module.exports = AN;
     html += statusHTML();
     var msgs = P.msgs.slice(-(online ? 5 : 1));
     if (msgs.length) html += '<div class="chatlog">' + msgs.map(function (m) { return '<div class="msg ' + m.from + '"><span>' + chatHTML(m.text) + '</span></div>'; }).join('') + '</div>';
-    if (online && !P.over && !spec) html += '<div class="chatin"><input id="chatIn" maxlength="140" placeholder="Message…" autocomplete="off"><button class="icon-btn" data-act="chatsend" aria-label="Send">' + ic('send') + '</button></div><div class="emojis">' + Object.keys(REACTS).map(function (k) { return '<button data-emo=":' + k + ':" aria-label="' + REACTS[k][1] + '" title="' + REACTS[k][1] + '">' + ic(REACTS[k][0]) + '</button>'; }).join('') + '<button data-emo="GG">GG</button></div>';
+    if (online && !P.over && !spec && isMutedNow()) html += '<div class="dm-muted">' + ic('ban') + ' You\'re muted for ' + mutedText() + '</div>';
+    else if (online && !P.over && !spec) html += '<div class="chatin"><input id="chatIn" maxlength="140" placeholder="Message…" autocomplete="off"><button class="icon-btn" data-act="chatsend" aria-label="Send">' + ic('send') + '</button></div><div class="emojis">' + Object.keys(REACTS).map(function (k) { return '<button data-emo=":' + k + ':" aria-label="' + REACTS[k][1] + '" title="' + REACTS[k][1] + '">' + ic(REACTS[k][0]) + '</button>'; }).join('') + '<button data-emo="GG">GG</button></div>';
     if (P.drawOffer && P.drawOffer.by === 'opp' && !P.over) html += '<div class="offer"><span>Draw offered</span><div class="acts"><button class="btn sm primary" data-act="drawyes">Accept</button><button class="btn sm" data-act="drawno">Decline</button></div></div>';
     if (P.takebackReq && P.takebackReq.by === 'opp' && !P.over) html += '<div class="offer"><span>Takeback requested</span><div class="acts"><button class="btn sm primary" data-act="tbyes">Allow</button><button class="btn sm" data-act="tbno">Decline</button></div></div>';
     if (P.rematch === 'offered' && P.over) html += '<div class="offer"><span>Rematch?</span><div class="acts"><button class="btn sm primary" data-act="rematchyes">Play again</button></div></div>';
@@ -7055,9 +7182,10 @@ if (typeof module !== 'undefined') module.exports = AN;
       (P.mode === 'bot' && P.msgs.length ? '<div class="chatlog over-say"><div class="msg opp"><span>' + esc(P.msgs[P.msgs.length - 1].text) + '</span></div></div>' : '') +
       adaptOverHTML() +
       (P.rematch === 'offered' ? '<div class="offer" style="text-align:center">Your opponent wants a rematch</div>' : '') +
+      ratedHTML(P) +
       '<div class="abtns big">' + actBtn('reviewgame', 'search', 'Review', ' main') +
       actBtn(P.rematch === 'offered' ? 'rematchyes' : 'rematch', 'retry', P.rematch === 'asked' ? 'Asked…' : 'Rematch') +
-      actBtn('home', 'home', 'Home') + '</div><button class="over-x" data-act="closeover" aria-label="Close">' + ic('x') + '</button>';
+      actBtn('home', 'home', 'Home') + '</div>' + (P.mode === 'online' && P.my >= 0 && S.net && S.net.oppUid && signedIn() ? '<button class="linkbtn over-report" data-act="report-opp">' + ic('flag') + ' Report ' + esc((P.names && P.names.opp) || 'player') + '</button>' : '') + '<button class="over-x" data-act="closeover" aria-label="Close">' + ic('x') + '</button>';
   }
 
   /* ---------- UI: play menu ---------- */
@@ -7341,16 +7469,17 @@ if (typeof module !== 'undefined') module.exports = AN;
       case 'queued': KLS.waiting = m.waiting; refreshOnlineMenu(); break;
       case 'notify': socialOnNotify(m); break;
       case 'hosted': if (N && N.kls) { N.seat = m.seat; setTimeout(socialOnHosted, 0); N.sid = KLS.sid; N.code = m.room; N.pub = m.pub; setNet('waiting'); } break;
-      case 'joined': if (N && N.kls) { N.seat = m.seat; N.sid = KLS.sid; N.code = m.room; N.oppName = m.peer; klsOpenLink(); } break;
+      case 'rated': chatOnRated(m); break;
+      case 'joined': if (N && N.kls) { N.oppUid = m.uid || null; N.seat = m.seat; N.sid = KLS.sid; N.code = m.room; N.oppName = m.peer; klsOpenLink(); } break;
       case 'matched':
         if (!N || !N.kls) return;
-        N.seat = m.seat; N.sid = KLS.sid; N.code = m.room; N.role = m.role; N.oppName = m.peer; N.hostColor = 'r'; N.tc = parseTc(m.tc); KLS.queued = null;
+        N.seat = m.seat; N.sid = KLS.sid; N.code = m.room; N.role = m.role; N.oppName = m.peer; N.oppUid = m.uid || null; N.hostColor = 'r'; N.tc = parseTc(m.tc); KLS.queued = null;
         sfx('good'); klsOpenLink(); break;
       case 'watching': if (N && N.kls) { N.sid = KLS.sid; N.code = m.room; klsOpenLink(); setNet('watching'); toast('Joined as a spectator'); } break;
       case 'rejoined': if (N) N.sid = KLS.sid; if (N && N.kls && N.role === 'spec') { klsOpenLink(); break; } if (N && N.kls && m.peer) { N.oppName = N.oppName || m.peer; klsOpenLink(); } else if (N) setNet(N.role === 'host' && !S.play ? 'waiting' : 'lost'); break;
       case 'peer':
         if (!N || !N.kls) return;
-        if (m.state === 'joined') { N.oppName = m.name; klsOpenLink(); }
+        if (m.state === 'joined') { N.oppName = m.name; N.oppUid = m.uid || null; klsOpenLink(); }
         else if (m.state === 'back') { N.oppName = m.name || N.oppName; klsOpenLink(); if (S.play) toast((m.name || 'Opponent') + ' is back'); }
         else if (m.state === 'left') { if (N.role === 'spec') { toast('A player left'); } else klsCloseLink(); }
         else if (m.state === 'spec') { N.specs = m.specs || 1; if (N.role === 'host') sendSpecSync(); if (!m.quiet) toast((m.name || 'Someone') + ' is watching'); if (S.play) renderPlayPanel(); }
@@ -7592,7 +7721,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     ACC.syncedAt = Date.now();
     ACC.lastPushed = m.data ? JSON.stringify(m.data) : null;
     if (JSON.stringify(packState(merged)) !== ACC.lastPushed) acctPush(); else acctPushSum();
-    refreshAcctUI(); socialOnSignIn();
+    refreshAcctUI(); socialOnSignIn(m);
   }
   function acctPushSum() { if (ACC.sumSent) return; ACC.sumSent = true; ACC.lastPushed = null; acctPush(); }
   function acctPush(tries) {
@@ -7846,11 +7975,13 @@ if (typeof module !== 'undefined') module.exports = AN;
 
   /* ---------- server pushes ---------- */
   function socialOnNotify(m) {
+    if (chatOnNotify(m)) return;
     var from = m.from || {};
     switch (m.kind) {
       case 'friendreq':
         if (!FR.incoming.some(function (u) { return u.id === from.id; })) FR.incoming.push({ id: from.id, name: from.name });
         updateBadge(); sfx('notify'); buzz([10, 30, 10]);
+        bgNotify(from.name + ' wants to be friends', 'Open Knightlight to accept', 'fr' + from.id, function () { go('friends'); });
         notice({ user: from, title: from.name + ' wants to be friends', actions: [{ label: 'Accept', primary: true, fn: function () { friendOp('accept', from.id); } }, { label: 'View', fn: function () { go('profile', from.id); } }], ms: 12000, key: 'fr' + from.id });
         renderView(); break;
       case 'friendacc':
@@ -7864,6 +7995,7 @@ if (typeof module !== 'undefined') module.exports = AN;
       case 'challenge': {
         if (S.play && !S.play.over && S.play.mode !== 'local') { acctReq('invresp', { to: from.id, yes: false }); return; } // busy: auto-decline
         sfx('challenge'); buzz([20, 60, 20, 60, 20]);
+        bgNotify(from.name + ' challenges you', m.tc ? 'Time control: ' + tcLabelKey(m.tc) : 'Online game', 'ch' + from.id);
         notice({ user: from, title: from.name + ' challenges you', text: m.tc ? 'Time control: ' + tcLabelKey(m.tc) : 'Online game', ms: 30000, tone: 'hot', key: 'ch' + from.id,
           actions: [{ label: 'Play', primary: true, fn: function () { openPlayMenu('online'); klsJoin(m.room); } }, { label: 'Decline', fn: function () { acctReq('invresp', { to: from.id, yes: false }); } }] });
         break;
@@ -7877,9 +8009,9 @@ if (typeof module !== 'undefined') module.exports = AN;
         break;
     }
   }
-  function updateBadge() { var b = $('#frBadge'), n = FR.incoming.length; if (b) { b.hidden = !n; b.textContent = n > 9 ? '9+' : n; } }
-  function socialOnSignIn() { FR.loaded = false; loadFriends(); renderView(); }
-  function socialReset() { FR = { friends: [], incoming: [], outgoing: [], loaded: false }; PROF = {}; S.sessions = null; S.recCode = null; updateBadge(); }
+  function updateBadge() { var b = $('#frBadge'), n = FR.incoming.length + (signedIn() ? CNT.dms | 0 : 0); if (b) { b.hidden = !n; b.textContent = n > 9 ? '9+' : n; } chatBadges(); }
+  function socialOnSignIn(m) { FR.loaded = false; chatOnSignIn(m); loadFriends(); if (isAdmin()) adm('stats').then(function (r) { if (r.ok) { ADM.openReports = r.data.openreports | 0; chatBadges(); } }).catch(function () { }); renderView(); }
+  function socialReset() { chatReset(); FR = { friends: [], incoming: [], outgoing: [], loaded: false }; PROF = {}; S.sessions = null; S.recCode = null; updateBadge(); }
 
   /* ---------- friends ---------- */
   function loadFriends() {
@@ -7924,7 +8056,10 @@ if (typeof module !== 'undefined') module.exports = AN;
   }
   function renderFriends() {
     var el = $('#friendsView'); if (!el) return;
-    var html = '<div class="page-h"><h2>Friends</h2>' + (signedIn() ? '<span class="muted">' + FR.friends.filter(function (u) { return u.st; }).length + ' online</span>' : '') + '</div>';
+    var tab = S.frTab || 'friends';
+    var html = '<div class="page-h"><h2>' + (tab === 'lb' ? 'Leaderboard' : 'Friends') + '</h2>' + (signedIn() && tab !== 'lb' ? '<span class="muted">' + FR.friends.filter(function (u) { return u.st; }).length + ' online</span>' : '') + '</div>';
+    html += '<div class="seg page-seg"><button class="' + (tab !== 'lb' ? 'on' : '') + '" data-act="frtab" data-v="friends">Friends</button><button class="' + (tab === 'lb' ? 'on' : '') + '" data-act="frtab" data-v="lb">Leaderboard</button></div>';
+    if (tab === 'lb') { if (LB.list === null && !LB.key) { el.innerHTML = html; loadLeaders(); return; } el.innerHTML = html + leadersHTML(); return; }
     if (!signedIn()) { el.innerHTML = html + signInCard('Sign in to find friends'); return; }
     html += '<div class="search"><span>' + ic('search') + '</span><input class="tin" id="frSearch" placeholder="Search players by name or #id" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" value="' + esc(S.frQ || '') + '"></div>';
     if (S.frQ) {
@@ -7936,7 +8071,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     html += '<div class="rv-h">Your friends</div>';
     if (!FR.loaded) html += '<div class="card list-card"><div class="muted sm-note"><span class="spin"></span> Loading…</div></div>';
     else if (!FR.friends.length) html += '<div class="card empty-card slim"><div class="en-ic">' + ic('userPlus') + '</div><b>No friends yet</b><p class="muted">Search for a username above, or share your profile link.</p>' + (ACC.id ? '<button class="btn sm" data-act="copyprof" data-id="' + ACC.id + '">' + ic('link') + ' Copy my profile link</button>' : '') + '</div>';
-    else html += '<div class="card list-card"><div class="rows">' + FR.friends.map(function (u) { return userRow(u, relButtons(u.id, 'friends', u.st, true), statusDot(u.st) + ' ' + statusText(u.st)); }).join('') + '</div></div>';
+    else html += '<div class="card list-card"><div class="rows">' + FR.friends.map(function (u) { var un = CNT.byFriend[u.id] | 0; return userRow(u, relButtons(u.id, 'friends', u.st, true) + '<button class="icon-btn msg-btn" data-act="chat-open" data-id="' + u.id + '" aria-label="Message ' + esc(u.name) + '">' + ic('chat') + (un ? '<i class="tb-badge">' + (un > 9 ? '9+' : un) + '</i>' : '') + '</button>', statusDot(u.st) + ' ' + (un ? '<span class="unread">' + un + ' new message' + (un > 1 ? 's' : '') + '</span>' : statusText(u.st))); }).join('') + '</div></div>';
     if (FR.outgoing.length) html += '<div class="rv-h">Sent requests</div><div class="card list-card"><div class="rows">' + FR.outgoing.map(function (u) { return userRow(u, relButtons(u.id, 'out')); }).join('') + '</div></div>';
     var keep = document.activeElement && document.activeElement.id === 'frSearch', pos = keep ? document.activeElement.selectionStart : 0;
     el.innerHTML = html;
@@ -8000,8 +8135,8 @@ if (typeof module !== 'undefined') module.exports = AN;
       '<div class="prof-meta"><span>#' + p.id + '</span>' + (self ? '' : '<span>' + statusDot(p.st) + ' ' + statusText(p.st) + '</span>') + '<span>' + joinedText(p.joined) + '</span><span>' + (p.friends | 0) + ' friend' + (p.friends === 1 ? '' : 's') + '</span></div></div></div>' +
       (S.editBio && self ? '<div class="bio-edit"><textarea class="tin" id="bioIn" maxlength="160" rows="2" placeholder="Say something about yourself">' + esc(p.bio || '') + '</textarea><div class="acts"><button class="btn sm primary" data-act="bio-save">Save</button><button class="btn sm ghost" data-act="bio-cancel">Cancel</button></div></div>'
         : (p.bio ? '<p class="bio">' + esc(p.bio) + '</p>' : self ? '<button class="linkbtn bio-add" data-act="bio-edit">' + ic('edit') + ' Add a short bio</button>' : '')) +
-      '<div class="prof-acts">' + (self ? (p.bio ? '<button class="btn sm ghost" data-act="bio-edit">' + ic('edit') + ' Edit bio</button>' : '') : relButtons(p.id, p.rel === 'none' ? relOf(p.id) : p.rel, p.st)) +
-      '<button class="btn sm ghost" data-act="copyprof" data-id="' + p.id + '">' + ic('link') + ' Copy link</button>' + (navigator.share ? '<button class="btn sm ghost" data-act="shareprof" data-id="' + p.id + '">' + ic('share') + ' Share</button>' : '') + '</div></div>';
+      '<div class="prof-acts">' + (self ? (p.bio ? '<button class="btn sm ghost" data-act="bio-edit">' + ic('edit') + ' Edit bio</button>' : '') : relButtons(p.id, p.rel === 'none' ? relOf(p.id) : p.rel, p.st).replace(/<button[^>]*data-op="remove"[^>]*>[\s\S]*?<\/button>/, '')) +
+      (self || !signedIn() ? '<button class="btn sm ghost" data-act="copyprof" data-id="' + p.id + '">' + ic('link') + ' Copy link</button>' : (p.rel === 'friends' ? '<button class="btn sm" data-act="chat-open" data-id="' + p.id + '">' + ic('chat') + ' Message</button>' : '') + '<button class="btn sm ghost" data-act="prof-more" data-id="' + p.id + '" aria-label="More">' + ic('more') + '</button>') + (navigator.share && self ? '<button class="btn sm ghost" data-act="shareprof" data-id="' + p.id + '">' + ic('share') + ' Share</button>' : '') + '</div></div>';
   }
   function publicStatsHTML(p) {
     var s = p.stats || {}, n = s.g || 0, pct = n ? Math.round((s.w || 0) / n * 100) : 0;
@@ -8016,10 +8151,14 @@ if (typeof module !== 'undefined') module.exports = AN;
         html += '<div class="rv-h">Your stats on this device</div><div class="card pad">' + statsHTML() + '</div>';
       } else {
         var p = PROF[ACC.id] && !PROF[ACC.id].error ? PROF[ACC.id] : { id: ACC.id, name: ACC.name, role: ACC.role, joined: 0, friends: FR.friends.length };
+        if (!PROF[ACC.id] && !S.meLoading) { S.meLoading = true; acctReq('profile', { id: ACC.id }).then(function (m) { S.meLoading = false; if (m.ok) { PROF[ACC.id] = m.profile; ACC.ratings = m.profile.ratings; if (S.view === 'profile') renderProfile(); } }).catch(function () { S.meLoading = false; }); }
         html += profileHead(p, true);
+        html += '<div class="rv-h">Online ratings</div><div class="card pad">' + ratingTiles(ACC.ratings || p.ratings) + '</div>';
+        if (p.games && p.games.length) html += '<div class="rv-h">Online games</div><div class="card list-card">' + gamesHTML(p.games, ACC.id) + '</div>';
         html += '<div class="rv-h">Your stats</div><div class="card pad">' + statsHTML() + '</div>';
         html += '<div class="rv-h">Recent games</div><div class="card pad">' + (loadLibrary().length ? libraryHTML().replace('<div class="rv-h">My games</div>', '') : '<div class="empty-note">No games yet. Finished games show up here.</div>') + '</div>';
         html += '<div class="rv-h">Account</div>' + securityHTML();
+        html += '<div class="rv-h">Privacy & alerts</div>' + privacyHTML();
       }
       html += '<div class="rv-h">Settings</div><div class="card pad" id="pvSettings"></div>';
       el.innerHTML = html;
@@ -8032,6 +8171,9 @@ if (typeof module !== 'undefined') module.exports = AN;
     else if (pr.error) html = '<div class="card empty-card"><div class="en-ic">' + ic(pr.offline ? 'alert' : 'userX') + '</div><b>' + esc(pr.error) + '</b><button class="btn sm" data-nav="home">Go home</button></div>';
     else {
       html += profileHead(pr, false);
+      if (pr.blocked) html += '<div class="card pad blocked-note">' + ic('ban') + ' You blocked ' + esc(pr.name) + '. <button class="linkbtn" data-act="prof-more" data-id="' + pr.id + '">Unblock</button></div>';
+      if (pr.ratings) html += '<div class="rv-h">Online ratings</div><div class="card pad">' + ratingTiles(pr.ratings) + '</div>';
+      if (pr.games && pr.games.length) html += '<div class="rv-h">Online games</div><div class="card list-card">' + gamesHTML(pr.games, pr.id) + '</div>';
       html += '<div class="rv-h">Stats</div><div class="card pad">' + publicStatsHTML(pr) + '</div>';
       if (!signedIn()) html += signInCard('Sign in to add ' + pr.name + ' as a friend');
       if (pr.admin && isAdmin()) html += '<div class="rv-h">Admin</div><div class="card pad adm-user">' + adminUserTools(pr) + '</div>';
@@ -8047,7 +8189,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     adm('live').then(function (m) { if (m.ok) { ADM.live = m.live; ADM.rooms = m.rooms; renderAdmin(); } else toast(m.err); }).catch(function () { });
     adm('stats').then(function (m) { if (m.ok) { ADM.stats = m.data; renderAdmin(); } }).catch(function () { });
     adm('audit').then(function (m) { if (m.ok) { ADM.audit = m.data; renderAdmin(); } }).catch(function () { });
-    loadAdminUsers();
+    loadAdminUsers(); loadReports();
   }
   function loadAdminUsers() { adm('users', { q: S.admQ || '' }).then(function (m) { if (m.ok) { ADM.users = m.data; renderAdmin(); } }).catch(function () { }); }
   function kb(n) { n = +n || 0; return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
@@ -8061,7 +8203,7 @@ if (typeof module !== 'undefined') module.exports = AN;
       '<button class="btn sm ghost" data-act="adm" data-op="kick" data-id="' + u.id + '">Disconnect</button><button class="btn sm ghost" data-act="adm" data-op="signout" data-id="' + u.id + '">Sign out everywhere</button>' +
       (a.locked ? '<button class="btn sm ghost" data-act="adm" data-op="unlock" data-id="' + u.id + '">Unlock</button>' : '') +
       '<button class="btn sm ghost" data-act="adm-rename" data-id="' + u.id + '">Rename</button><button class="btn sm ghost" data-act="adm" data-op="clearbio" data-id="' + u.id + '">Clear bio</button><button class="btn sm ghost" data-act="adm" data-op="resetpw" data-id="' + u.id + '">Reset password</button>' +
-      '<button class="btn sm ghost" data-act="adm" data-op="setrole" data-role="2" data-id="' + u.id + '">Make admin</button><button class="btn sm danger" data-act="adm-del" data-id="' + u.id + '">Delete</button></div>';
+      '<button class="btn sm ghost" data-act="adm" data-op="setrole" data-role="2" data-id="' + u.id + '">Make admin</button><button class="btn sm danger" data-act="adm-del" data-id="' + u.id + '">Delete</button></div>' + adminExtraTools(u);
   }
   function renderAdmin() {
     var el = $('#adminView'); if (!el || S.view !== 'admin') return;
@@ -8069,6 +8211,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     var L = ADM.live || {}, D = ADM.stats || {};
     var tile = function (v, l) { return '<div><b>' + (v === undefined || v === null ? '—' : v) + '</b><span>' + l + '</span></div>'; };
     var html = '<div class="page-h"><h2>Admin</h2><button class="btn sm ghost" data-act="adm-refresh">' + ic('retry') + ' Refresh</button></div>';
+    html += reportsHTML();
     html += '<div class="rv-h">Right now</div><div class="statgrid six">' + tile(L.users, 'Signed in') + tile(L.sockets, 'Connections') + tile(L.playing, 'Games') + tile(L.lobby, 'Open games') + tile(L.uptime !== undefined ? upText(L.uptime) : null, 'Uptime') + tile(L.mem !== undefined ? L.mem + ' MB' : null, 'Memory') + '</div>';
     html += '<div class="rv-h">Database</div><div class="statgrid six">' + tile(D.users, 'Accounts') + tile(D.new24, 'New today') + tile(D.active24, 'Active today') + tile(D.banned, 'Suspended') + tile(D.dbbytes !== undefined ? kb(D.dbbytes) : null, 'DB size') + tile(D.savebytes !== undefined ? kb(D.savebytes) : null, 'Saves') + '</div>';
     html += '<div class="rv-h">Announcement & maintenance</div><div class="card pad adm-ann"><div class="prow"><input class="tin" id="annIn" maxlength="200" placeholder="Message shown to everyone online" value="' + esc(L.announce ? L.announce.text : '') + '"></div>' +
@@ -8076,7 +8219,7 @@ if (typeof module !== 'undefined') module.exports = AN;
       '<button class="btn sm ' + (L.maint ? 'danger' : 'ghost') + '" data-act="adm-maint">' + ic('wrench') + (L.maint ? ' Maintenance is ON · turn off' : ' Pause new games') + '</button></div></div>';
     html += '<div class="rv-h">Players</div><div class="search"><span>' + ic('search') + '</span><input class="tin" id="admQ" placeholder="Search by name or #id" autocomplete="off" autocapitalize="off" value="' + esc(S.admQ || '') + '"></div>';
     html += '<div class="card list-card">' + (!ADM.users ? '<div class="muted sm-note"><span class="spin"></span> Loading…</div>' : !ADM.users.length ? '<div class="muted sm-note">Nobody found</div>' : '<div class="rows">' + ADM.users.map(function (u) {
-      var badges = (u.role >= 2 ? '<span class="tag admin">Admin</span>' : '') + (u.banned ? '<span class="tag bad">Suspended</span>' : '') + (u.locked ? '<span class="tag warn">Locked</span>' : '');
+      var badges = (u.role >= 2 ? '<span class="tag admin">Admin</span>' : '') + (u.banned ? '<span class="tag bad">Suspended</span>' : '') + (u.muted ? '<span class="tag warn">Muted</span>' : '') + (u.locked ? '<span class="tag warn">Locked</span>' : '');
       return '<details class="adm-row"><summary>' + userAv(u, 'sm') + '<span class="row-t"><b>' + esc(u.name) + ' ' + badges + '</b><small>#' + u.id + ' · ' + u.g + ' games · ' + kb(u.bytes) + ' · ' + (u.lastSeen ? 'seen ' + ago(u.lastSeen) : 'joined ' + ago(u.joined)) + '</small></span>' + ic('more') + '</summary><div class="adm-body"><button class="linkbtn" data-act="openprof" data-id="' + u.id + '">Open profile</button>' + adminUserTools({ id: u.id, role: u.role, admin: u }) + '</div></details>';
     }).join('') + '</div>') + '</div>';
     html += '<div class="rv-h">Live games</div><div class="card list-card">' + (!ADM.rooms.length ? '<div class="muted sm-note">No games right now</div>' : '<div class="rows">' + ADM.rooms.map(function (r) {
@@ -8101,6 +8244,7 @@ if (typeof module !== 'undefined') module.exports = AN;
 
   /* ---------- actions ---------- */
   function socialAct(a, el) {
+    if (chatAct(a, el)) return true;
     var id = el && el.dataset.id ? +el.dataset.id : 0;
     switch (a) {
       case 'openprof': go('profile', id); return true;
@@ -8162,6 +8306,379 @@ if (typeof module !== 'undefined') module.exports = AN;
   window.addEventListener('offline', function () { renderOffbar(); });
   window.addEventListener('online', function () { renderOffbar(); });
   setTimeout(renderOffbar, 0);
+
+  /* ================= friend chat, ratings, leaderboards, block & report, inbox, alerts ================= */
+  var CNT = { notifs: 0, dms: 0, byFriend: {} };
+  var DM = { open: null, list: [], loading: false };
+  var INBOX = { list: null };
+  var LB = { speed: 'blitz', friends: false, list: null, key: '' };
+  var SPEED_NAMES = { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapid' };
+  var SPEED_IC = { bullet: 'zap', blitz: 'flame', rapid: 'clock' };
+  var REPORT_REASONS = [['cheat', 'Cheating'], ['abuse', 'Abuse or harassment'], ['name', 'Bad username or bio'], ['spam', 'Spam'], ['afk', 'Stalling or leaving games'], ['other', 'Something else']];
+  function speedOfTc(tc) { if (!tc || !tc.base) return null; var est = tc.base + 40 * (tc.inc || 0); return est < 180 ? 'bullet' : est < 480 ? 'blitz' : 'rapid'; }
+  function isMutedNow() { return signedIn() && ACC.mutedUntil > Date.now(); }
+  function mutedText() { var m = Math.max(1, Math.round((ACC.mutedUntil - Date.now()) / 60000)); return m >= 120 ? Math.round(m / 60) + ' h' : m + ' min'; }
+
+  /* ---------- sign-in, counts and badges ---------- */
+  function chatOnSignIn(m) {
+    if (m && m.counts) { CNT.notifs = m.counts.notifs | 0; CNT.dms = m.counts.dms | 0; }
+    if (m && m.ratings) ACC.ratings = m.ratings;
+    if (m) ACC.mutedUntil = m.mutedUntil || 0;
+    loadCounts(); updateBadge();
+  }
+  function chatReset() { CNT = { notifs: 0, dms: 0, byFriend: {} }; INBOX.list = null; closeSheet('chatSheet'); updateBadge(); }
+  function loadCounts() {
+    if (!signedIn()) return;
+    acctReq('counts').then(function (m) { if (!m.ok) return; CNT.notifs = m.notifs | 0; CNT.dms = m.dms | 0; CNT.byFriend = m.byFriend || {}; updateBadge(); renderView(); }).catch(function () { });
+  }
+  function badge(el, n) { if (!el) return; el.hidden = !n; el.textContent = n > 9 ? '9+' : n; }
+  function chatBadges() {
+    var ib = $('#btnInbox'); if (ib) ib.hidden = !signedIn();
+    badge($('#inboxBadge'), signedIn() ? CNT.notifs : 0);
+    var ab = $('#admBadge'); if (ab) badge(ab, isAdmin() ? (ADM.openReports | 0) : 0);
+  }
+
+  /* ---------- sheets (bottom sheet on phones, panel on desktop) ---------- */
+  function openSheet(id, cls, html) {
+    var w = $('#' + id);
+    if (!w) { w = h('div', 'sheet-wrap'); w.id = id; w.addEventListener('click', function (e) { if (e.target === w) closeSheet(id); }); document.body.appendChild(w); }
+    var again = !w.hidden && !!w.firstChild; // re-render in place without replaying the slide-in
+    w.className = 'sheet-wrap ' + (cls || ''); w.innerHTML = '<div class="sheet' + (again ? ' still' : '') + '" role="dialog" aria-modal="true">' + html + '</div>'; w.hidden = false;
+    document.body.classList.add('sheet-open');
+    return w;
+  }
+  function closeSheet(id) { var w = $('#' + id); if (!w || w.hidden) return; w.hidden = true; w.innerHTML = ''; if (id === 'chatSheet') DM.open = null; if (!$$('.sheet-wrap:not([hidden])').length) document.body.classList.remove('sheet-open'); }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $$('.sheet-wrap:not([hidden])').forEach(function (w) { closeSheet(w.id); }); });
+  function actionSheet(title, items) {
+    var w = openSheet('actSheet', 'actions', (title ? '<div class="as-title">' + esc(title) + '</div>' : '') + '<div class="as-group">' + items.map(function (it, i) { return '<button data-ai="' + i + '" class="' + (it.danger ? 'danger' : '') + '">' + (it.icon ? ic(it.icon) : '') + esc(it.label) + '</button>'; }).join('') + '</div><div class="as-group"><button data-ai="x" class="strong">Cancel</button></div>');
+    $$('[data-ai]', w).forEach(function (b) { b.onclick = function () { closeSheet('actSheet'); var it = items[+b.dataset.ai]; if (it && it.fn) it.fn(); }; });
+  }
+
+  /* ---------- friend chat ---------- */
+  function friendById(id) { return FR.friends.filter(function (u) { return u.id === id; })[0] || null; }
+  function openChat(id) {
+    if (!signedIn()) return;
+    var u = friendById(id) || (PROF[id] && !PROF[id].error ? PROF[id] : null) || { id: id, name: 'Friend' };
+    DM.open = { id: id, name: u.name }; DM.list = []; DM.loading = true;
+    renderChat();
+    acctReq('dmhist', { with: id }).then(function (m) {
+      if (!DM.open || DM.open.id !== id) return;
+      DM.loading = false;
+      if (!m.ok) { toast(m.err || 'Couldn\'t load messages'); }
+      DM.list = m.ok ? m.list : [];
+      CNT.byFriend[id] = 0; updateBadge(); renderChat(true);
+    }).catch(function (e) { DM.loading = false; toast(e.message); renderChat(); });
+  }
+  function dayLabel(t) { var d = new Date(t), n = new Date(); if (d.toDateString() === n.toDateString()) return 'Today'; n.setDate(n.getDate() - 1); if (d.toDateString() === n.toDateString()) return 'Yesterday'; return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); }
+  function hhmm(t) { return new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); }
+  function chatListHTML() {
+    if (DM.loading) return '<div class="dm-empty"><span class="spin"></span></div>';
+    if (!DM.list.length) return '<div class="dm-empty">' + ic('chat') + '<b>No messages yet</b><small>Say hi to ' + esc(DM.open.name) + '</small></div>';
+    var out = '', lastDay = '', prev = null;
+    DM.list.forEach(function (m) {
+      var dl = dayLabel(m.at); if (dl !== lastDay) { out += '<div class="dm-day">' + dl + '</div>'; lastDay = dl; prev = null; }
+      var mine = m.from === ACC.id, cont = prev && prev.from === m.from && m.at - prev.at < 120000;
+      out += '<div class="dm-msg' + (mine ? ' me' : '') + (cont ? ' cont' : '') + (m.pending ? ' pending' : '') + '"><span>' + esc(m.body) + '</span><small>' + hhmm(m.at) + '</small></div>';
+      prev = m;
+    });
+    return out;
+  }
+  function renderChat(scroll) {
+    if (!DM.open) return;
+    var u = friendById(DM.open.id) || { id: DM.open.id, name: DM.open.name };
+    var w = $('#chatSheet'), list = w && !w.hidden ? w.querySelector('.dm-list') : null;
+    if (list) { // just refresh the messages, keep what's being typed
+      var atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
+      list.innerHTML = chatListHTML(); if (scroll || atEnd) list.scrollTop = list.scrollHeight;
+      return;
+    }
+    var muted = isMutedNow();
+    w = openSheet('chatSheet', 'chat', '<div class="sh-head"><button class="icon-btn" data-act="chat-close" aria-label="Close">' + ic('x') + '</button>' +
+      '<button class="sh-who" data-act="openprof" data-id="' + u.id + '">' + userAv(u, 'sm') + '<span><b>' + esc(u.name) + '</b><small>' + statusDot(u.st) + ' ' + statusText(u.st) + '</small></span></button>' +
+      (u.st === 'online' ? '<button class="btn sm primary" data-act="challenge" data-id="' + u.id + '">' + ic('swords') + ' Play</button>' : '<span></span>') + '</div>' +
+      '<div class="dm-list">' + chatListHTML() + '</div>' +
+      (muted ? '<div class="dm-muted">' + ic('ban') + ' You\'re muted for ' + mutedText() + '</div>' :
+        '<form class="dm-in" data-dmform><input class="tin" id="dmIn" maxlength="500" placeholder="Message" autocomplete="off" enterkeyhint="send"><button class="dm-send" aria-label="Send">' + ic('send') + '</button></form>'));
+    var l = w.querySelector('.dm-list'); l.scrollTop = l.scrollHeight;
+    var inp = $('#dmIn'); if (inp && window.innerWidth > 700) inp.focus();
+  }
+  document.addEventListener('submit', function (e) {
+    if (!e.target.hasAttribute('data-dmform')) return;
+    e.preventDefault(); sendDm();
+  });
+  function sendDm() {
+    var inp = $('#dmIn'); if (!inp || !DM.open) return;
+    var body = inp.value.trim(); if (!body) return;
+    var to = DM.open.id, tmp = { id: 'p' + Date.now(), from: ACC.id, body: body, at: Date.now(), pending: true };
+    DM.list.push(tmp); inp.value = ''; renderChat(true);
+    acctReq('dm', { to: to, body: body }).then(function (m) {
+      var i = DM.list.indexOf(tmp);
+      if (!m.ok) { if (i >= 0) DM.list.splice(i, 1); toast(m.err || 'Couldn\'t send'); if (m.code === 'muted') { ACC.mutedUntil = Date.now() + 3600e3; closeSheet('chatSheet'); } }
+      else if (i >= 0) DM.list[i] = m.msg;
+      if (DM.open && DM.open.id === to) renderChat(true);
+    }).catch(function (e) { var i = DM.list.indexOf(tmp); if (i >= 0) DM.list.splice(i, 1); toast(e.message); renderChat(); });
+  }
+  var readT = null;
+  function onDm(m) {
+    var msg = m.msg || {}, other = m.mine ? msg.to : msg.from;
+    if (DM.open && DM.open.id === other && !$('#chatSheet').hidden) {
+      if (!DM.list.some(function (x) { return x.id === msg.id; })) DM.list.push(msg);
+      renderChat();
+      if (!m.mine) { sfx('message'); clearTimeout(readT); readT = setTimeout(function () { if (DM.open && DM.open.id === other) acctReq('dmhist', { with: other }).catch(function () { }); }, 800); }
+      return;
+    }
+    if (m.mine) return;
+    CNT.byFriend[other] = (CNT.byFriend[other] | 0) + 1; CNT.dms++; updateBadge(); renderView();
+    sfx('message'); buzz([10, 40, 10]);
+    var from = m.from || { id: other, name: 'Friend' };
+    notice({ user: from, title: from.name, text: msg.body, key: 'dm' + other, ms: 8000, actions: [{ label: 'Reply', primary: true, fn: function () { openChat(other); } }] });
+    bgNotify(from.name, msg.body, 'dm' + other, function () { openChat(other); });
+  }
+
+  /* ---------- inbox ---------- */
+  function openInbox() {
+    INBOX.list = INBOX.list || null; renderInbox();
+    acctReq('notifs').then(function (m) {
+      INBOX.list = m.ok ? m.list : [];
+      renderInbox();
+      if (CNT.notifs) acctReq('notifseen').then(function (r) { if (r.ok && r.counts) { CNT.notifs = r.counts.notifs | 0; updateBadge(); } }).catch(function () { });
+    }).catch(function (e) { INBOX.list = []; renderInbox(); toast(e.message); });
+  }
+  function inboxItem(n) {
+    var d = n.data || {}, from = d.from, title = '', sub = '', acts = '', iconHtml = from ? userAv(from, 'sm') : '<span class="sym c-gray">' + ic('bell') + '</span>';
+    if (n.kind === 'friendreq') {
+      title = '<b>' + esc(from.name) + '</b> sent you a friend request';
+      var pending = FR.incoming.some(function (u) { return u.id === from.id; });
+      acts = pending ? '<div class="ib-acts"><button class="btn sm primary" data-act="fr" data-op="accept" data-id="' + from.id + '">Accept</button><button class="btn sm" data-act="fr" data-op="decline" data-id="' + from.id + '">Decline</button></div>' : '';
+    } else if (n.kind === 'friendacc') title = '<b>' + esc(from.name) + '</b> accepted your friend request';
+    else if (n.kind === 'challenge') title = '<b>' + esc(from.name) + '</b> challenged you' + (d.tc ? ' · ' + esc(tcLabelKey(d.tc)) : '');
+    else if (n.kind === 'report') { title = 'An admin reviewed your report'; sub = d.outcome === 'actioned' ? 'Thanks. Action was taken.' : 'Thanks for helping keep Knightlight friendly.'; iconHtml = '<span class="sym c-green">' + ic('shield') + '</span>'; }
+    else title = esc(n.kind);
+    return '<div class="ib-item' + (n.seen ? '' : ' new') + '"' + (from ? ' data-act="ib-open" data-id="' + from.id + '"' : '') + '>' + iconHtml + '<div class="ib-t"><span>' + title + '</span>' + (sub ? '<small>' + sub + '</small>' : '') + '<small class="ib-when">' + ago(n.at) + '</small>' + acts + '</div></div>';
+  }
+  function renderInbox() {
+    var L = INBOX.list;
+    openSheet('inboxSheet', 'inbox', '<div class="sh-head plain"><h3>Notifications</h3><button class="icon-btn" data-act="inbox-close" aria-label="Close">' + ic('x') + '</button></div>' +
+      '<div class="ib-list">' + (L === null ? '<div class="dm-empty"><span class="spin"></span></div>' : !L.length ? '<div class="dm-empty">' + ic('bell') + '<b>Nothing yet</b><small>Friend requests and challenges show up here</small></div>' : L.map(inboxItem).join('')) + '</div>' +
+      bgPromptHTML());
+  }
+
+  /* ---------- browser notifications (when the tab is in the background) ---------- */
+  function bgSupported() { return 'Notification' in window; }
+  function bgPromptHTML() {
+    if (!bgSupported() || S.set.bgNotify || Notification.permission === 'denied') return '';
+    return '<button class="bg-prompt" data-act="bg-on">' + ic('bell') + '<span><b>Get alerts when Knightlight is in the background</b><small>Challenges, messages and your move</small></span></button>';
+  }
+  function enableBg() {
+    if (!bgSupported()) { toast('This browser doesn\'t support notifications'); return; }
+    Notification.requestPermission().then(function (p) {
+      S.set.bgNotify = p === 'granted'; saveSettings();
+      toast(p === 'granted' ? 'Alerts are on' : 'Alerts were blocked. You can allow them in your browser settings.');
+      if (S.view === 'profile') renderProfile(); if (!$('#inboxSheet') || !$('#inboxSheet').hidden) renderInbox();
+    }).catch(function () { });
+  }
+  function bgNotify(title, body, tag, onClick) {
+    if (!S.set.bgNotify || !bgSupported() || Notification.permission !== 'granted' || !document.hidden) return;
+    try {
+      var n = new Notification(title, { body: String(body || '').slice(0, 140), tag: tag, renotify: true });
+      n.onclick = function () { try { window.focus(); } catch (e) { } n.close(); if (onClick) onClick(); };
+    } catch (e) { }
+  }
+
+  /* ---------- ratings ---------- */
+  function ratingTiles(r, compact) {
+    r = r || {};
+    return '<div class="rating-tiles' + (compact ? ' compact' : '') + '">' + ['bullet', 'blitz', 'rapid'].map(function (s) {
+      var x = r[s] || { r: 1200, n: 0 };
+      return '<div><span class="rt-l">' + ic(SPEED_IC[s]) + SPEED_NAMES[s] + '</span><b>' + x.r + (x.n < 5 ? '<i title="Provisional: fewer than 5 games">?</i>' : '') + '</b><small>' + x.n + ' game' + (x.n === 1 ? '' : 's') + '</small></div>';
+    }).join('') + '</div>';
+  }
+  function gamesHTML(list, pid) {
+    if (!list || !list.length) return '<div class="empty-note">No online games yet.</div>';
+    return '<div class="rows">' + list.map(function (g) {
+      var white = g.white.id === pid, me = white ? g.white : g.black, opp = white ? g.black : g.white;
+      var res = g.result === '1/2-1/2' ? 'd' : (g.result === '1-0') === white ? 'w' : 'l';
+      var delta = me.new !== null && me.old !== null && me.new !== undefined ? me.new - me.old : null;
+      return '<div class="row game-row"><span class="res res-' + res + '">' + (res === 'w' ? 'W' : res === 'l' ? 'L' : '½') + '</span><span class="row-t"><b>vs ' + esc(opp.name) + '</b><small>' + (g.speed ? SPEED_NAMES[g.speed] + ' · ' : 'Casual · ') + esc(tcLabelKey(g.tc || 'none')) + ' · ' + ago(g.at) + '</small></span>' +
+        (delta !== null ? '<span class="delta ' + (delta > 0 ? 'up' : delta < 0 ? 'down' : '') + '">' + (delta > 0 ? '+' : '') + delta + '</span>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  function chatOnRated(m) {
+    var P = S.play; if (!P || P.id !== m.gid) return;
+    if (m.unrated) { P.rated = { unrated: m.unrated }; }
+    else if (m.speed && signedIn()) {
+      var mine = m.white && m.white.id === ACC.id ? m.white : m.black && m.black.id === ACC.id ? m.black : null;
+      if (!mine) return;
+      var d = mine.new - mine.old;
+      P.rated = { speed: m.speed, r: mine.new, delta: d };
+      ACC.ratings = ACC.ratings || {}; var cur = ACC.ratings[m.speed] || { n: 0 };
+      ACC.ratings[m.speed] = { r: mine.new, n: (cur.n | 0) + 1 };
+      toast(SPEED_NAMES[m.speed] + ' rating ' + mine.new + ' (' + (d >= 0 ? '+' : '') + d + ')');
+      if (PROF[ACC.id]) delete PROF[ACC.id];
+    } else P.rated = { casual: true };
+    if (!$('#overModal').hidden) renderOverModal();
+  }
+  function ratedHTML(P) {
+    if (!P || P.mode !== 'online' || P.my < 0) return '';
+    var R = P.rated;
+    if (!R) return speedOfTc(P.tc) && S.net && S.net.kls ? '<div class="rated-line muted"><span class="spin"></span> Updating ratings…</div>' : '';
+    if (R.unrated) return '<div class="rated-line muted">' + esc(R.unrated) + '</div>';
+    if (R.casual) return '<div class="rated-line muted">Casual game (no clock): ratings unchanged</div>';
+    return '<div class="rated-line">' + ic(SPEED_IC[R.speed]) + ' ' + SPEED_NAMES[R.speed] + ' rating <b>' + R.r + '</b> <span class="delta ' + (R.delta > 0 ? 'up' : R.delta < 0 ? 'down' : '') + '">' + (R.delta >= 0 ? '+' : '') + R.delta + '</span></div>';
+  }
+  // the opponent's rating for this game's speed, shown under their name
+  function loadOppRating() {
+    var P = S.play, N = S.net; if (!P || P.mode !== 'online' || !N || !N.oppUid || P.my < 0) return;
+    var sp = speedOfTc(P.tc); if (!sp) return;
+    acctReq('profile', { id: N.oppUid }).then(function (m) {
+      if (!m.ok || S.play !== P) return;
+      var x = m.profile.ratings && m.profile.ratings[sp]; if (!x) return;
+      P.oppRating = { speed: sp, r: x.r, prov: x.n < 5 }; renderPlayPanel();
+    }).catch(function () { });
+  }
+  // tell the server how the game ended (it only counts results both apps agree on)
+  function reportResult(P) {
+    if (!P || P.mode !== 'online' || P.my < 0 || !S.net || !S.net.kls || !P.id || !signedIn()) return;
+    var w = P.over.winner;
+    klsSend({ t: 'result', gid: P.id, my: P.my === 1 ? 'b' : 'w', out: w === -1 ? 'draw' : w === P.my ? 'win' : 'loss', reason: P.over.reason, plies: S.main.length - 1, moves: S.main.slice(1).map(function (n) { return n.uci; }).join(' ') });
+    if (!speedOfTc(P.tc)) P.rated = { casual: true };
+  }
+
+  /* ---------- leaderboards (on the Friends page) ---------- */
+  function loadLeaders() {
+    var key = LB.speed + ':' + LB.friends; LB.key = key; LB.list = null; renderFriends();
+    acctReq('leaders', { speed: LB.speed, friends: LB.friends && signedIn() }).then(function (m) { if (LB.key !== key) return; LB.list = m.ok ? m.list : []; if (!m.ok) toast(m.err); renderFriends(); })
+      .catch(function (e) { LB.list = []; renderFriends(); toast(e.message); });
+  }
+  function leadersHTML() {
+    var html = '<div class="lb-bar"><div class="seg">' + ['bullet', 'blitz', 'rapid'].map(function (s) { return '<button class="' + (LB.speed === s ? 'on' : '') + '" data-act="lb-speed" data-v="' + s + '">' + SPEED_NAMES[s] + '</button>'; }).join('') + '</div>' +
+      (signedIn() ? '<div class="seg">' + [[false, 'Everyone'], [true, 'Friends']].map(function (o) { return '<button class="' + (LB.friends === o[0] ? 'on' : '') + '" data-act="lb-scope" data-v="' + (o[0] ? 1 : 0) + '">' + o[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
+    if (LB.list === null) return html + '<div class="card list-card"><div class="muted sm-note"><span class="spin"></span> Loading…</div></div>';
+    if (!LB.list.length) return html + '<div class="card empty-card slim"><div class="en-ic">' + ic('trophy') + '</div><b>No rated ' + SPEED_NAMES[LB.speed].toLowerCase() + ' games yet</b><p class="muted">Play a friend with a ' + (LB.speed === 'bullet' ? '1 minute' : LB.speed === 'blitz' ? '3 or 5 minute' : '10 or 30 minute') + ' clock to get on the board.</p></div>';
+    return html + '<div class="card list-card"><div class="rows lb">' + LB.list.map(function (u) {
+      var me = signedIn() && u.id === ACC.id;
+      return '<div class="row user-row' + (me ? ' me' : '') + '" data-act="openprof" data-id="' + u.id + '"><span class="lb-rank r' + u.rank + '">' + u.rank + '</span>' + userAv(u, 'sm') + '<span class="row-t"><b>' + esc(u.name) + (me ? ' <span class="tag">You</span>' : '') + '</b><small>' + u.n + ' game' + (u.n === 1 ? '' : 's') + '</small></span><span class="lb-r">' + u.r + (u.n < 5 ? '<i>?</i>' : '') + '</span></div>';
+    }).join('') + '</div></div>';
+  }
+
+  /* ---------- block & report ---------- */
+  function profileMenu(p) {
+    var items = [];
+    if (p.rel === 'friends' && !p.blocked) items.push({ label: 'Message', icon: 'chat', fn: function () { openChat(p.id); } });
+    if (p.rel === 'friends') items.push({ label: 'Remove friend', icon: 'userX', fn: function () { askConfirm({ title: 'Remove ' + p.name + '?', text: 'You can add each other again later.', ok: 'Remove', danger: true }, function () { friendOp('remove', p.id); }); } });
+    items.push({ label: 'Copy profile link', icon: 'link', fn: function () { copy(profileUrl(p.id), 'Profile link copied'); } });
+    items.push(p.blocked ? { label: 'Unblock ' + p.name, icon: 'ban', fn: function () { doBlock(p, false); } } : { label: 'Block ' + p.name, icon: 'ban', danger: true, fn: function () { askConfirm({ title: 'Block ' + p.name + '?', text: 'They can\'t message, challenge or add you, and they\'re removed from your friends. They aren\'t told.', ok: 'Block', danger: true }, function () { doBlock(p, true); }); } });
+    items.push({ label: 'Report ' + p.name, icon: 'flag', danger: true, fn: function () { openReport(p); } });
+    actionSheet(p.name, items);
+  }
+  function doBlock(p, on) {
+    acctReq('block', { id: p.id, on: on }).then(function (m) {
+      if (!m.ok) return toast(m.err);
+      toast(on ? p.name + ' is blocked' : p.name + ' is unblocked');
+      if (PROF[p.id]) { PROF[p.id].blocked = on; if (on) PROF[p.id].rel = 'none'; }
+      S.blocks = null; loadFriends(); renderView();
+    }).catch(function (e) { toast(e.message); });
+  }
+  function openReport(p, context) {
+    S.rep = { id: p.id, name: p.name, reason: null, context: context || '' };
+    renderReport();
+  }
+  function renderReport() {
+    var R = S.rep; if (!R) return;
+    var w = openSheet('repSheet', 'report', '<div class="sh-head plain"><h3>Report ' + esc(R.name) + '</h3><button class="icon-btn" data-act="rep-close" aria-label="Close">' + ic('x') + '</button></div>' +
+      '<p class="muted rep-intro">Admins will look at this. ' + esc(R.name) + ' won\'t know who reported them.</p>' +
+      '<div class="glist rep-reasons">' + REPORT_REASONS.map(function (r) { return '<button class="grow' + (R.reason === r[0] ? ' on' : '') + '" data-act="rep-reason" data-v="' + r[0] + '"><span class="gt"><b>' + r[1] + '</b></span>' + (R.reason === r[0] ? '<span class="chk">' + ic('check') + '</span>' : '') + '</button>'; }).join('') + '</div>' +
+      '<textarea class="tin rep-note" id="repNote" maxlength="500" rows="3" placeholder="What happened? (optional)"></textarea>' +
+      '<button class="btn primary big" data-act="rep-send"' + (R.reason ? '' : ' disabled') + '>Send report</button>');
+    if (R.note) $('#repNote').value = R.note;
+  }
+  function sendReport() {
+    var R = S.rep; if (!R || !R.reason) return;
+    acctReq('report', { id: R.id, reason: R.reason, note: val('repNote'), context: R.context }).then(function (m) {
+      if (!m.ok) return toast(m.err);
+      closeSheet('repSheet'); S.rep = null;
+      notice({ icon: 'shield', title: 'Thanks, your report was sent', text: m.dup ? 'You already reported this player today. Admins will see both.' : 'You can also block them from their profile.', ms: 6000 });
+    }).catch(function (e) { toast(e.message); });
+  }
+  function privacyHTML() {
+    var html = '<div class="glist">';
+    if (bgSupported()) html += '<div class="grow static"><span class="sym c-red">' + ic('bell') + '</span><span class="gt"><b>Background alerts</b><small>' + (Notification.permission === 'denied' ? 'Blocked in your browser settings' : 'Challenges, messages and your move') + '</small></span><button class="sw' + (S.set.bgNotify && Notification.permission === 'granted' ? ' on' : '') + '" data-act="bg-toggle" aria-label="Background alerts"></button></div>';
+    var n = S.blocks ? S.blocks.length : null;
+    html += '<button class="grow" data-act="blocks-toggle"><span class="sym c-gray">' + ic('ban') + '</span><span class="gt"><b>Blocked players</b><small>' + (n === null ? 'Players you\'ve blocked' : n ? n + ' blocked' : 'Nobody') + '</small></span><span class="chev">' + ic(S.showBlocks ? 'chevD' : 'chevR') + '</span></button>';
+    if (S.showBlocks) html += S.blocks === null ? '<div class="grow static"><span class="spin"></span></div>' : S.blocks.map(function (u) { return '<div class="grow static">' + userAv(u, 'sm') + '<span class="gt"><b>' + esc(u.name) + '</b></span><button class="btn sm" data-act="unblock" data-id="' + u.id + '">Unblock</button></div>'; }).join('');
+    if (isMutedNow()) html += '<div class="grow static"><span class="sym c-orange">' + ic('ban') + '</span><span class="gt"><b>You\'re muted</b><small>Chat is off for ' + mutedText() + '</small></span></div>';
+    return html + '</div>';
+  }
+  function loadBlocks() { acctReq('blocks').then(function (m) { S.blocks = m.ok ? m.list : []; if (S.view === 'profile') renderProfile(); }).catch(function () { S.blocks = []; }); }
+
+  /* ---------- admin: reports inbox, notes, mute ---------- */
+  function loadReports() { adm('reports', { all: !!S.admAllReports }).then(function (m) { if (m.ok) { ADM.reports = m.data; ADM.openReports = m.data.filter(function (r) { return r.open; }).length; chatBadges(); renderAdmin(); } }).catch(function () { }); }
+  function reportsHTML() {
+    var R = ADM.reports;
+    var html = '<div class="rv-h row-h"><span>Reports' + (ADM.openReports ? ' · ' + ADM.openReports + ' open' : '') + '</span><button class="linkbtn" data-act="adm-allrep">' + (S.admAllReports ? 'Open only' : 'Show handled') + '</button></div>';
+    if (!R) return html + '<div class="card list-card"><div class="muted sm-note"><span class="spin"></span></div></div>';
+    if (!R.length) return html + '<div class="card empty-card slim"><div class="en-ic">' + ic('shield') + '</div><b>No open reports</b></div>';
+    return html + '<div class="card list-card"><div class="rows">' + R.map(function (r) {
+      return '<div class="rep-row' + (r.open ? '' : ' done') + '"><div class="rep-top">' + userAv(r.target, 'sm') + '<span class="row-t"><b>' + esc(r.target.name) + ' <span class="tag ' + (r.reason === 'cheat' || r.reason === 'abuse' ? 'bad' : 'warn') + '">' + esc(r.reasonText) + '</span></b><small>by ' + (r.reporter ? esc(r.reporter.name) : 'deleted user') + ' · ' + ago(r.at) + (r.total > 1 ? ' · ' + r.total + ' reports total' : '') + '</small></span></div>' +
+        (r.note ? '<p class="rep-note-txt">“' + esc(r.note) + '”</p>' : '') + (r.context ? '<p class="muted rep-ctx">' + esc(r.context) + '</p>' : '') +
+        (r.open ? '<div class="adm-acts"><button class="btn sm" data-act="openprof" data-id="' + r.target.id + '">Profile</button>' + (r.target.role < 2 ? '<button class="btn sm" data-act="rep-act" data-r="' + r.id + '" data-id="' + r.target.id + '" data-do="mute">Mute 24 h</button><button class="btn sm" data-act="rep-act" data-r="' + r.id + '" data-id="' + r.target.id + '" data-do="ban">Suspend 24 h</button>' : '') +
+          '<button class="btn sm ghost" data-act="rep-act" data-r="' + r.id + '" data-do="dismiss">Dismiss</button></div>' : '<p class="muted rep-ctx">' + esc(r.handled ? r.handled.outcome + ' · ' + (r.handled.by || '') + ' · ' + ago(r.handled.at) : 'Handled') + '</p>') + '</div>';
+    }).join('') + '</div></div>';
+  }
+  function repAct(el) {
+    var rid = +el.dataset.r, id = +el.dataset.id, d = el.dataset.do;
+    var resolve = function (outcome) { return adm('resolve', { report: rid, outcome: outcome, alsoSameTarget: d !== 'dismiss' }).then(function (m) { toast(m.ok ? 'Report closed' : m.err); loadReports(); loadAdmin(); }); };
+    if (d === 'dismiss') resolve('Dismissed');
+    else if (d === 'mute') admDo('mute', { id: id, hours: 24 }, 'Muted for 24 h').then(function (m) { if (m && m.ok) resolve('Muted for 24 h'); });
+    else if (d === 'ban') admDo('ban', { id: id, hours: 24, reason: 'Reported by other players' }, 'Suspended for 24 h').then(function (m) { if (m && m.ok) resolve('Suspended for 24 h'); });
+  }
+  function adminExtraTools(u) {
+    var a = u.admin || u;
+    if (u.role >= 2 || u.id === ACC.id) return '';
+    return '<div class="adm-acts">' + (a.muted ? '<span class="tag warn">Muted ' + esc(a.muted) + '</span><button class="btn sm" data-act="adm" data-op="unmute" data-id="' + u.id + '">Unmute</button>' : '<button class="btn sm" data-act="adm-mute" data-id="' + u.id + '" data-h="1">Mute 1 h</button><button class="btn sm" data-act="adm-mute" data-id="' + u.id + '" data-h="24">Mute 24 h</button>') + '</div>' +
+      '<div class="adm-note"><textarea class="tin" id="admNote' + u.id + '" rows="2" maxlength="1000" placeholder="Private admin note (only admins see this)">' + esc(a.note || '') + '</textarea><button class="btn sm" data-act="adm-note" data-id="' + u.id + '">Save note</button></div>' +
+      (a.reports ? '<div class="muted sm-note">' + a.reports + ' report' + (a.reports === 1 ? '' : 's') + (a.openReports ? ' · ' + a.openReports + ' open' : '') + '</div>' : '');
+  }
+
+  /* ---------- pushes ---------- */
+  function chatOnNotify(m) {
+    switch (m.kind) {
+      case 'dm': onDm(m); return true;
+      case 'counts': CNT.notifs = m.notifs | 0; CNT.dms = m.dms | 0; updateBadge(); return true;
+      case 'rating': if (ACC.ratings) ACC.ratings[m.speed] = { r: m.r, n: ((ACC.ratings[m.speed] || {}).n | 0) + 1 }; if (PROF[ACC.id]) delete PROF[ACC.id]; return true;
+      case 'muted': ACC.mutedUntil = m.until || 0; if (m.until) notice({ icon: 'ban', tone: 'warn', title: 'You\'re muted for ' + mutedText(), text: 'An admin turned off your chat and messages for a while.', ms: 9000 }); else toast('You can chat again'); closeSheet('chatSheet'); if (S.play) renderPlayPanel(); return true;
+      case 'reportdone': toast('Thanks, an admin reviewed your report'); return true;
+      case 'newreport': if (isAdmin()) { ADM.openReports = (ADM.openReports | 0) + 1; chatBadges(); sfx('notify'); if (S.view === 'admin') loadReports(); } return true;
+    }
+    return false;
+  }
+  function chatAct(a, el) {
+    var id = el && el.dataset.id ? +el.dataset.id : 0;
+    switch (a) {
+      case 'chat-open': openChat(id); return true;
+      case 'chat-close': closeSheet('chatSheet'); return true;
+      case 'inbox': openInbox(); return true;
+      case 'inbox-close': closeSheet('inboxSheet'); return true;
+      case 'ib-open': closeSheet('inboxSheet'); go('profile', id); return true;
+      case 'bg-on': enableBg(); return true;
+      case 'bg-toggle': if (S.set.bgNotify) { S.set.bgNotify = false; saveSettings(); renderProfile(); } else enableBg(); return true;
+      case 'frtab': S.frTab = el.dataset.v; if (S.frTab === 'lb' && LB.list === null) loadLeaders(); else renderFriends(); return true;
+      case 'lb-speed': LB.speed = el.dataset.v; loadLeaders(); return true;
+      case 'lb-scope': LB.friends = el.dataset.v === '1'; loadLeaders(); return true;
+      case 'prof-more': { var p = PROF[id]; if (p && !p.error) profileMenu(p); return true; }
+      case 'unblock': { var u = (S.blocks || []).filter(function (x) { return x.id === id; })[0]; if (u) doBlock(u, false); return true; }
+      case 'blocks-toggle': S.showBlocks = !S.showBlocks; if (S.showBlocks && !S.blocks) { S.blocks = null; loadBlocks(); } renderProfile(); return true;
+      case 'rep-close': closeSheet('repSheet'); S.rep = null; return true;
+      case 'rep-reason': S.rep.reason = el.dataset.v; S.rep.note = val('repNote'); renderReport(); return true;
+      case 'rep-send': sendReport(); return true;
+      case 'report-opp': { var N = S.net, P = S.play; if (N && N.oppUid) { closeModal('overModal'); openReport({ id: N.oppUid, name: (P && P.names && P.names.opp) || 'player' }, 'Online game ' + (N.code || '') + (P && P.msgs && P.msgs.length ? ' · chat: ' + P.msgs.filter(function (x) { return x.from === 'opp'; }).slice(-3).map(function (x) { return x.text; }).join(' | ') : '')); } return true; }
+      case 'adm-allrep': S.admAllReports = !S.admAllReports; loadReports(); return true;
+      case 'rep-act': repAct(el); return true;
+      case 'adm-mute': admDo('mute', { id: id, hours: +el.dataset.h }, 'Muted'); return true;
+      case 'adm-note': admDo('note', { id: id, text: val('admNote' + id) }, 'Note saved'); return true;
+    }
+    return false;
+  }
 
   /* ================================================================
      ONLINE: peer-to-peer over WebRTC.
@@ -9022,7 +9539,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     if (!restored) loadGame(C.START, [], {});
     switchTab('moves');
     var r0 = currentRoute(); go(r0[0], r0[1], true);
-    if (/[?&]debug/.test(location.search)) window.__kl = { S: S, kls: KLS, acc: { enc: encMoves, dec: decMoves, pack: function () { return packState(localState()); } }, eng: function () { return Engine; }, skill: function () { return skillLoad(); }, botMove: function (id) { var b = botById(id), f = S.main[S.main.length - 1].fen, pos = new C.Position(f), n = pos.legal().length; return ensureBotEngine().then(function () { return BotEng.analyze(f, { depth: b.depth, multipv: Math.min(b.mpv, n) }).promise; }).then(function (r) { return pickBotMove(r.lines, b, pos); }); }, legal: function () { return new C.Position(view().fen).legal().map(C.uci); }, move: function (u) { var m = C.moveFromUci(new C.Position(view().fen), u); if (m) commitMove(m, true); return !!m; } };
+    if (/[?&]debug/.test(location.search)) window.__kl = { S: S, A: ACC, kls: KLS, acc: { enc: encMoves, dec: decMoves, pack: function () { return packState(localState()); } }, eng: function () { return Engine; }, skill: function () { return skillLoad(); }, botMove: function (id) { var b = botById(id), f = S.main[S.main.length - 1].fen, pos = new C.Position(f), n = pos.legal().length; return ensureBotEngine().then(function () { return BotEng.analyze(f, { depth: b.depth, multipv: Math.min(b.mpv, n) }).promise; }).then(function (r) { return pickBotMove(r.lines, b, pos); }); }, legal: function () { return new C.Position(view().fen).legal().map(C.uci); }, move: function (u) { var m = C.moveFromUci(new C.Position(view().fen), u); if (m) commitMove(m, true); return !!m; } };
     var jm = /join=([A-Za-z0-9]{6})/.exec(location.hash);
     if (jm) { S.pendingJoin = jm[1].toUpperCase(); history.replaceState(null, '', location.href.split('#')[0]); setTimeout(function () { openPlayMenu('online'); if (klsUrl()) klsJoin(S.pendingJoin); else netJoin(S.pendingJoin); }, 300); }
     var pm = /p2p=([A-Za-z0-9]{6})/.exec(location.hash);

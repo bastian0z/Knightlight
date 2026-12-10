@@ -56,7 +56,82 @@ create index if not exists kl_friends_b on kl_friends(b);
 create table if not exists kl_audit (
   id bigserial primary key, at timestamptz not null default now(),
   admin_id integer, action text not null, target_id integer, detail text
-);`;
+);
+alter table kl_users add column if not exists r_bullet smallint not null default 1200;
+alter table kl_users add column if not exists r_blitz smallint not null default 1200;
+alter table kl_users add column if not exists r_rapid smallint not null default 1200;
+alter table kl_users add column if not exists n_bullet integer not null default 0;
+alter table kl_users add column if not exists n_blitz integer not null default 0;
+alter table kl_users add column if not exists n_rapid integer not null default 0;
+alter table kl_users add column if not exists muted_until timestamptz;
+alter table kl_users add column if not exists admin_note text;
+create table if not exists kl_blocks (
+  a integer not null references kl_users(id) on delete cascade,
+  b integer not null references kl_users(id) on delete cascade,
+  created_at timestamptz not null default now(), primary key (a, b)
+);
+create index if not exists kl_blocks_b on kl_blocks(b);
+create table if not exists kl_dms (
+  id bigserial primary key, a integer not null references kl_users(id) on delete cascade,
+  b integer not null references kl_users(id) on delete cascade,
+  body text not null, at timestamptz not null default now(), seen boolean not null default false
+);
+create index if not exists kl_dms_pair on kl_dms (least(a, b), greatest(a, b), id desc);
+create index if not exists kl_dms_unseen on kl_dms (b) where not seen;
+create table if not exists kl_reports (
+  id bigserial primary key, reporter integer references kl_users(id) on delete set null,
+  target integer not null references kl_users(id) on delete cascade,
+  reason text not null, note text, context text, status smallint not null default 0,
+  at timestamptz not null default now(), handled_by integer, handled_at timestamptz, outcome text
+);
+create index if not exists kl_reports_open on kl_reports(status, id desc);
+create table if not exists kl_notifs (
+  id bigserial primary key, uid integer not null references kl_users(id) on delete cascade,
+  kind text not null, data jsonb, at timestamptz not null default now(), seen boolean not null default false
+);
+create index if not exists kl_notifs_uid on kl_notifs(uid, id desc);
+create table if not exists kl_games (
+  id bigserial primary key, white integer references kl_users(id) on delete set null,
+  black integer references kl_users(id) on delete set null, result smallint not null,
+  speed text, tc text, reason text, plies integer not null default 0, moves text,
+  w_old smallint, w_new smallint, b_old smallint, b_new smallint, at timestamptz not null default now()
+);
+create index if not exists kl_games_white on kl_games(white, id desc);
+create index if not exists kl_games_black on kl_games(black, id desc);`;
+
+/* ---------- bad-word filter (chat, messages, bios, usernames) ---------- */
+// Roots are matched at the start of a word after undoing common letter swaps (sh1t, f.u.c.k, $hit …).
+const BAD_ROOTS = ['fuck', 'fuk', 'fck', 'shit', 'bitch', 'cunt', 'dick', 'cock', 'pussy', 'whore', 'slut', 'bastard', 'asshole', 'arsehole', 'wank', 'twat', 'prick', 'retard',
+  'nigg', 'nigga', 'faggot', 'fag', 'kike', 'spic', 'chink', 'tranny', 'rape', 'rapist', 'nazi', 'kys', 'killyourself',
+  'fitta', 'kuk', 'hora', 'jävla', 'javla', 'helvete', 'knull', 'neger', 'blatte', 'bög', 'cp', 'porr', 'porn', 'hitler'];
+const BAD_EXACT = new Set(['ass', 'arse', 'tits', 'cum', 'jizz', 'hoe', 'sex', 'stfu', 'gtfo', 'kys', 'cp', 'fag', 'hora', 'spic', 'kuk']);
+const NAME_BAD = ['fuck', 'shit', 'cunt', 'bitch', 'pussy', 'whore', 'nigg', 'faggot', 'retard', 'fitta', 'hitler', 'nazi', 'porn', 'porr', 'asshole', 'knull', 'killyourself', 'rapist'];
+const ROOT_ONLY = BAD_ROOTS.filter((r) => !BAD_EXACT.has(r));
+const LEET = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '@': 'a', '$': 's', '!': 'i', '|': 'l', '€': 'e' };
+const norm = (w) => w.toLowerCase().replace(/[01345678@$!|€]/g, (c) => LEET[c]).replace(/(.)\1{2,}/g, '$1$1');
+function isBadWord(w) {
+  const n = norm(w).replace(/[^a-zåäöéü]/g, ''); if (!n) return false;
+  const d = n.replace(/(.)\1+/g, '$1');
+  if (BAD_EXACT.has(n) || BAD_EXACT.has(d)) return true;
+  return ROOT_ONLY.some((r) => n.startsWith(r) || d.startsWith(r));
+}
+export function cleanWords(text) {
+  // also catch words spelled out with dots or spaces between single letters: f u c k
+  let s = String(text || '').replace(/\b(?:[A-Za-z0-9@$][ ._*-]){2,}[A-Za-z0-9@$]\b/g, (m) => { const j = norm(m.replace(/[ ._*-]/g, '')); return isBadWord(j) || NAME_BAD.some((r) => j.includes(r)) ? m.replace(/[^ ]/g, '*') : m; });
+  return s.replace(/[\p{L}0-9@$!|€]+/gu, (w) => (w.length > 1 && isBadWord(w) ? w[0] + '*'.repeat(w.length - 1) : w));
+}
+function nameIsBad(name) {
+  const n = norm(name).replace(/[^a-zåäö]/g, '');
+  if (name.split(/[_0-9]+/).some((p) => p.length > 1 && isBadWord(p))) return true;
+  return NAME_BAD.some((r) => n.includes(r));
+}
+const SPEEDS = ['bullet', 'blitz', 'rapid'];
+export function speedOf(tc) {
+  const m = /^(\d+)\+(\d+)$/.exec(String(tc || '')); if (!m) return null;
+  const est = +m[1] * 60 + 40 * +m[2];
+  return est < 180 ? 'bullet' : est < 480 ? 'blitz' : 'rapid';
+}
+const REPORT_REASONS = { cheat: 'Cheating', abuse: 'Abuse or harassment', name: 'Bad username or bio', spam: 'Spam', afk: 'Stalling or leaving games', other: 'Something else' };
 
 export class AcctError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
 const sha = (b) => crypto.createHash('sha256').update(b).digest();
@@ -81,6 +156,9 @@ function checkNewPass(pass, name) {
 }
 const recNorm = (c) => { let s = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (s.length === 22 && s.startsWith('KL')) s = s.slice(2); return s; };
 const fmtUser = (r, extra) => ({ id: r.id, name: r.name, role: r.role | 0, ...extra });
+const ratingsOf = (u) => ({ bullet: { r: u.r_bullet, n: u.n_bullet }, blitz: { r: u.r_blitz, n: u.n_blitz }, rapid: { r: u.r_rapid, n: u.n_rapid } });
+const gameRow = (g) => ({ id: +g.id, at: +g.at, white: { id: g.white, name: g.wn || 'Deleted', old: g.w_old, new: g.w_new }, black: { id: g.black, name: g.bn || 'Deleted', old: g.b_old, new: g.b_new }, result: g.result === 1 ? '1-0' : g.result === 2 ? '0-1' : '1/2-1/2', speed: g.speed, tc: g.tc, reason: g.reason, plies: g.plies });
+const isMuted = (u) => !!(u.muted_until && new Date(u.muted_until) > new Date());
 const isBanned = (u) => !!(u.banned_until && new Date(u.banned_until) > new Date());
 function untilText(t) {
   if (!t) return '';
@@ -118,7 +196,7 @@ export function createAccounts(url) {
   async function unpack(row) {
     let data = null;
     if (row.data) { try { data = JSON.parse((await inflate(row.data)).toString()); } catch (e) { data = null; } }
-    return { user: fmtUser(row), data, ver: row.data_ver };
+    return { user: fmtUser(row, { mutedUntil: isMuted(row) ? +new Date(row.muted_until) : 0 }), data, ver: row.data_ver };
   }
   const tokenHash = (t) => sha(Buffer.from(String(t || '').slice(0, 64), 'base64url'));
   function assertNotBanned(r) {
@@ -131,6 +209,7 @@ export function createAccounts(url) {
     async signup(name, pass, ua) {
       checkName(name);
       if (RESERVED.has(name.toLowerCase())) throw new AcctError('taken', 'That username is taken');
+      if (nameIsBad(name)) throw new AcctError('name', 'Pick a different username');
       checkNewPass(pass, name);
       const hp = await hashPass(pass);
       try {
@@ -218,7 +297,9 @@ export function createAccounts(url) {
       if (!/^[0-9a-f]{12}$/.test(String(sid))) throw new AcctError('bad', 'Unknown session');
       await q(`delete from kl_sessions where user_id = $1 and substr(encode(token, 'hex'), 1, 12) = $2`, [userId, sid]);
     },
-    async setBio(userId, bio) { const b = cleanText(bio, 160); await q('update kl_users set bio = $1 where id = $2', [b || null, userId]); return b; },
+    async setBio(userId, bio) {
+      const u = await loadUser(userId); if (isMuted(u)) throw new AcctError('muted', 'You can\'t change your bio while you\'re muted ' + untilText(u.muted_until));
+      const b = cleanWords(cleanText(bio, 160)); await q('update kl_users set bio = $1 where id = $2', [b || null, userId]); return b; },
 
     /* ---------- profiles, search, friends ---------- */
     async profile(id, viewerId, viewerRole) {
@@ -233,8 +314,18 @@ export function createAccounts(url) {
         if (f.rows.length) rel = f.rows[0].status === 1 ? 'friends' : f.rows[0].a === viewerId ? 'out' : 'in';
       }
       const fc = await q('select count(*)::int n from kl_friends where status = 1 and (a = $1 or b = $1)', [u.id]);
-      const out = { id: u.id, name: u.name, role: u.role | 0, joined: +u.created_at, bio: u.bio || '', stats: { g: u.st_g, w: u.st_w, d: u.st_d, l: u.st_l, elo: u.st_elo }, friends: fc.rows[0].n, rel };
-      if (viewerRole >= 2) out.admin = { banned: banned ? untilText(u.banned_until) : null, reason: u.ban_reason, lastSeen: u.last_seen ? +u.last_seen : null, locked: !!(u.locked_until && new Date(u.locked_until) > new Date()) };
+      let blocked = false, blockedMe = false;
+      if (viewerId && viewerId !== u.id) {
+        const b = await q('select a from kl_blocks where (a = $1 and b = $2) or (a = $2 and b = $1)', [viewerId, u.id]);
+        b.rows.forEach((x) => { if (x.a === viewerId) blocked = true; else blockedMe = true; });
+      }
+      const out = { id: u.id, name: u.name, role: u.role | 0, joined: +u.created_at, bio: u.bio || '', stats: { g: u.st_g, w: u.st_w, d: u.st_d, l: u.st_l, elo: u.st_elo }, ratings: ratingsOf(u), friends: fc.rows[0].n, rel: blockedMe ? 'none' : rel, blocked, blockedMe };
+      const gr = await q(`select g.*, w.name wn, bl.name bn from kl_games g left join kl_users w on w.id = g.white left join kl_users bl on bl.id = g.black where g.white = $1 or g.black = $1 order by g.id desc limit 10`, [u.id]);
+      out.games = gr.rows.map(gameRow);
+      if (viewerRole >= 2) {
+        const rc = await q('select count(*)::int n, count(*) filter (where status = 0)::int open from kl_reports where target = $1', [u.id]);
+        out.admin = { banned: banned ? untilText(u.banned_until) : null, reason: u.ban_reason, lastSeen: u.last_seen ? +u.last_seen : null, locked: !!(u.locked_until && new Date(u.locked_until) > new Date()), muted: isMuted(u) ? untilText(u.muted_until) : null, note: u.admin_note || '', reports: rc.rows[0].n, openReports: rc.rows[0].open };
+      }
       return out;
     },
     async search(qs, viewerRole) {
@@ -269,6 +360,7 @@ export function createAccounts(url) {
       if (op === 'add') {
         const t = await q('select id, banned_until from kl_users where id = $1', [id]);
         if (!t.rows.length || isBanned(t.rows[0])) throw new AcctError('nouser', 'That player doesn\'t exist');
+        if (await this.blockedEither(me, id)) throw new AcctError('blocked', 'You can\'t add this player');
         const ex = await q('select a, status from kl_friends where (a = $1 and b = $2) or (a = $2 and b = $1)', [me, id]);
         if (ex.rows.length) {
           const e = ex.rows[0];
@@ -291,6 +383,111 @@ export function createAccounts(url) {
     },
 
     /* ---------- admin ---------- */
+    /* ---------- blocking ---------- */
+    async blockedEither(a, b) { const r = await q('select 1 from kl_blocks where (a = $1 and b = $2) or (a = $2 and b = $1)', [a, b]); return r.rows.length > 0; },
+    async block(me, id, on) {
+      id = id | 0; if (!id || id === me) throw new AcctError('bad', 'You can\'t block yourself');
+      if (on) {
+        await loadUser(id);
+        await q('insert into kl_blocks (a, b) values ($1, $2) on conflict do nothing', [me, id]);
+        await q('delete from kl_friends where (a = $1 and b = $2) or (a = $2 and b = $1)', [me, id]);
+      } else await q('delete from kl_blocks where a = $1 and b = $2', [me, id]);
+      return { blocked: !!on };
+    },
+    async blocks(me) {
+      const r = await q('select u.id, u.name, u.role from kl_blocks k join kl_users u on u.id = k.b where k.a = $1 order by u.name_key', [me]);
+      return r.rows.map((u) => fmtUser(u));
+    },
+
+    /* ---------- direct messages between friends ---------- */
+    async dmSend(me, to, body) {
+      to = to | 0;
+      const u = await loadUser(me);
+      if (isMuted(u)) throw new AcctError('muted', 'You\'re muted ' + untilText(u.muted_until) + '.');
+      const text = cleanWords(cleanText(body, 500));
+      if (!text) throw new AcctError('bad', 'Type a message first');
+      if (!(await this.areFriends(me, to)) || (await this.blockedEither(me, to))) throw new AcctError('notfriends', 'You can only message friends');
+      const r = await q('insert into kl_dms (a, b, body) values ($1, $2, $3) returning id, at', [me, to, text]);
+      // keep the last 300 messages per conversation
+      await q('delete from kl_dms where least(a, b) = least($1::int, $2::int) and greatest(a, b) = greatest($1::int, $2::int) and id < (select coalesce(min(id), 0) from (select id from kl_dms where least(a, b) = least($1::int, $2::int) and greatest(a, b) = greatest($1::int, $2::int) order by id desc limit 300) t)', [me, to]);
+      return { id: +r.rows[0].id, at: +r.rows[0].at, body: text, from: me, to };
+    },
+    async dmHistory(me, other, before) {
+      other = other | 0;
+      const r = await q(`select id, a, body, at from kl_dms where least(a, b) = least($1::int, $2::int) and greatest(a, b) = greatest($1::int, $2::int) ${before ? 'and id < $3' : ''} order by id desc limit 50`, before ? [me, other, before | 0] : [me, other]);
+      await q('update kl_dms set seen = true where a = $1 and b = $2 and not seen', [other, me]);
+      return r.rows.reverse().map((x) => ({ id: +x.id, from: x.a, body: x.body, at: +x.at }));
+    },
+    async dmUnread(me) {
+      const r = await q('select a, count(*)::int n, max(body) last from kl_dms where b = $1 and not seen group by a', [me]);
+      const out = {}; r.rows.forEach((x) => { out[x.a] = x.n; }); return out;
+    },
+
+    /* ---------- reports ---------- */
+    async report(me, id, reason, note, context) {
+      id = id | 0; if (!id || id === me) throw new AcctError('bad', 'You can\'t report yourself');
+      if (!REPORT_REASONS[reason]) throw new AcctError('bad', 'Pick a reason');
+      await loadUser(id);
+      const dup = await q(`select 1 from kl_reports where reporter = $1 and target = $2 and status = 0 and at > now() - interval '1 day'`, [me, id]);
+      if (dup.rows.length) return { ok: true, dup: true };
+      await q('insert into kl_reports (reporter, target, reason, note, context) values ($1, $2, $3, $4, $5)', [me, id, reason, cleanText(note, 500) || null, cleanText(context, 300) || null]);
+      return { ok: true };
+    },
+
+    /* ---------- stored notifications (the inbox) ---------- */
+    async notify(uid, kind, data) {
+      await q('insert into kl_notifs (uid, kind, data) values ($1, $2, $3)', [uid | 0, kind, data || {}]);
+      await q('delete from kl_notifs where uid = $1 and id < (select coalesce(min(id), 0) from (select id from kl_notifs where uid = $1 order by id desc limit 100) t)', [uid | 0]);
+    },
+    async notifs(me) {
+      const r = await q('select id, kind, data, at, seen from kl_notifs where uid = $1 order by id desc limit 60', [me]);
+      return r.rows.map((x) => ({ id: +x.id, kind: x.kind, data: x.data, at: +x.at, seen: x.seen }));
+    },
+    async notifSeen(me) { await q('update kl_notifs set seen = true where uid = $1 and not seen', [me]); },
+    async counts(me) {
+      const r = await q('select (select count(*)::int from kl_notifs where uid = $1 and not seen) notifs, (select count(*)::int from kl_dms where b = $1 and not seen) dms', [me]);
+      return r.rows[0];
+    },
+
+    /* ---------- rated games and leaderboards ---------- */
+    async recordGame(g) {
+      // g: { white, black, score (1 white won, 0.5 draw, 0 black won), tc, reason, plies, moves }
+      const speed = speedOf(g.tc);
+      const c = await pool.connect();
+      try {
+        await c.query('begin');
+        const r = await c.query('select id, r_bullet, r_blitz, r_rapid, n_bullet, n_blitz, n_rapid from kl_users where id = any($1) for update', [[g.white, g.black]]);
+        const W = r.rows.find((x) => x.id === g.white), B = r.rows.find((x) => x.id === g.black);
+        let out = { speed: null };
+        let wo = null, wn = null, bo = null, bn = null;
+        if (speed && W && B) {
+          wo = W['r_' + speed]; bo = B['r_' + speed];
+          const exp = 1 / (1 + Math.pow(10, (bo - wo) / 400));
+          const kW = W['n_' + speed] < 20 ? 40 : 20, kB = B['n_' + speed] < 20 ? 40 : 20;
+          wn = Math.max(100, Math.min(3500, Math.round(wo + kW * (g.score - exp))));
+          bn = Math.max(100, Math.min(3500, Math.round(bo + kB * ((1 - g.score) - (1 - exp)))));
+          await c.query(`update kl_users set r_${speed} = $2, n_${speed} = n_${speed} + 1 where id = $1`, [W.id, wn]);
+          await c.query(`update kl_users set r_${speed} = $2, n_${speed} = n_${speed} + 1 where id = $1`, [B.id, bn]);
+          out = { speed, white: { id: W.id, old: wo, new: wn }, black: { id: B.id, old: bo, new: bn } };
+        }
+        const ins = await c.query('insert into kl_games (white, black, result, speed, tc, reason, plies, moves, w_old, w_new, b_old, b_new) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) returning id',
+          [g.white, g.black, g.score === 1 ? 1 : g.score === 0 ? 2 : 3, speed, g.tc, String(g.reason || '').slice(0, 24), g.plies | 0, String(g.moves || '').slice(0, 6000) || null, wo, wn, bo, bn]);
+        await c.query('commit');
+        out.gameId = +ins.rows[0].id;
+        return out;
+      } catch (e) { await c.query('rollback').catch(() => { }); throw e; } finally { c.release(); }
+    },
+    async leaders(speed, me, friendsOnly) {
+      if (!SPEEDS.includes(speed)) speed = 'blitz';
+      const args = [];
+      let where = `n_${speed} > 0 and (banned_until is null or banned_until < now())`;
+      if (friendsOnly && me) { args.push(me); where += ' and (id = $1 or id in (select case when a = $1 then b else a end from kl_friends where status = 1 and (a = $1 or b = $1)))'; }
+      const r = await q(`select id, name, role, r_${speed} r, n_${speed} n from kl_users where ${where} order by r_${speed} desc, n_${speed} desc, id limit 50`, args);
+      return r.rows.map((u, i) => ({ rank: i + 1, id: u.id, name: u.name, role: u.role | 0, r: u.r, n: u.n }));
+    },
+    async ratings(id) { const u = await loadUser(id); return ratingsOf(u); },
+
+    async muteState(userId) { const u = await loadUser(userId); return isMuted(u) ? +new Date(u.muted_until) : 0; },
     async isAdmin(userId) { const u = await loadUser(userId); return (u.role | 0) >= 2; },
     async admin(adminId, m) {
       const a = await loadUser(adminId);
@@ -308,14 +505,16 @@ export function createAccounts(url) {
             (select count(*)::int from kl_users where last_seen > now() - interval '1 day') active24,
             (select count(*)::int from kl_users where banned_until > now()) banned, (select count(*)::int from kl_sessions) sessions,
             (select count(*)::int from kl_friends where status = 1) friendships, pg_database_size(current_database())::bigint dbbytes,
-            (select coalesce(sum(length(data)), 0)::bigint from kl_users) savebytes`);
+            (select coalesce(sum(length(data)), 0)::bigint from kl_users) savebytes,
+            (select count(*)::int from kl_reports where status = 0) openreports, (select count(*)::int from kl_users where muted_until > now()) muted,
+            (select count(*)::int from kl_games where at > now() - interval '1 day') games24`);
           return r.rows[0];
         }
         case 'users': {
           const raw = String(m.q || '').trim(), k = raw.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16), idm = /^#?(\d+)$/.exec(raw);
           const r = idm ? await q('select * from kl_users where id = $1', [+idm[1]])
             : await q(`select * from kl_users where name_key like $1 escape '\\' order by ${k ? 'length(name_key), name_key' : 'id desc'} limit 50`, [k.replace(/_/g, '\\_') + '%']);
-          return r.rows.map((u) => fmtUser(u, { joined: +u.created_at, lastSeen: u.last_seen ? +u.last_seen : null, banned: isBanned(u) ? untilText(u.banned_until) : null, reason: u.ban_reason || '', locked: !!(u.locked_until && new Date(u.locked_until) > new Date()), g: u.st_g, bytes: u.data ? u.data.length : 0 }));
+          return r.rows.map((u) => fmtUser(u, { joined: +u.created_at, lastSeen: u.last_seen ? +u.last_seen : null, banned: isBanned(u) ? untilText(u.banned_until) : null, reason: u.ban_reason || '', locked: !!(u.locked_until && new Date(u.locked_until) > new Date()), g: u.st_g, bytes: u.data ? u.data.length : 0, muted: isMuted(u) ? untilText(u.muted_until) : null, note: u.admin_note || '' }));
         }
         case 'ban': {
           const u = await target(), hours = +m.hours || 0, reason = cleanText(m.reason, 120) || null;
@@ -351,6 +550,35 @@ export function createAccounts(url) {
         case 'audit': {
           const r = await q('select l.at, l.action, l.detail, l.target_id, a.name admin, t.name target from kl_audit l left join kl_users a on a.id = l.admin_id left join kl_users t on t.id = l.target_id order by l.id desc limit 60');
           return r.rows.map((x) => ({ at: +x.at, action: x.action, detail: x.detail, admin: x.admin, target: x.target, targetId: x.target_id }));
+        }
+        case 'mute': {
+          const u = await target(), hours = Math.min(24 * 365, Math.max(1, Math.round(+m.hours || 24)));
+          await q('update kl_users set muted_until = now() + make_interval(hours => $2::int) where id = $1', [u.id, hours]);
+          audit(adminId, 'mute', u.id, hours + ' h'); return { ok: true, muted: u.id, until: Date.now() + hours * 3600e3 };
+        }
+        case 'unmute': { const u = await target(); await q('update kl_users set muted_until = null where id = $1', [u.id]); audit(adminId, 'unmute', u.id); return { ok: true, muted: u.id, until: 0 }; }
+        case 'note': {
+          const u = await loadUser(id), t = cleanText(m.text, 1000);
+          await q('update kl_users set admin_note = $1 where id = $2', [t || null, u.id]); audit(adminId, 'note', u.id, t ? 'updated' : 'cleared'); return { ok: true };
+        }
+        case 'reports': {
+          const all = m.all === true;
+          const r = await q(`select r.*, rp.name rname, t.name tname, t.role trole, h.name hname,
+              (select count(*)::int from kl_reports x where x.target = r.target) total
+            from kl_reports r left join kl_users rp on rp.id = r.reporter left join kl_users t on t.id = r.target left join kl_users h on h.id = r.handled_by
+            ${all ? '' : 'where r.status = 0'} order by r.status, r.id desc limit 100`);
+          return r.rows.map((x) => ({ id: +x.id, at: +x.at, reason: x.reason, reasonText: REPORT_REASONS[x.reason] || x.reason, note: x.note, context: x.context, open: x.status === 0,
+            reporter: x.reporter ? { id: x.reporter, name: x.rname } : null, target: { id: x.target, name: x.tname, role: x.trole | 0 }, total: x.total,
+            handled: x.handled_by ? { by: x.hname, at: +x.handled_at, outcome: x.outcome } : null }));
+        }
+        case 'resolve': {
+          const rid = +m.report | 0, outcome = cleanText(m.outcome, 120) || 'Reviewed';
+          const r = await q('update kl_reports set status = 1, handled_by = $2, handled_at = now(), outcome = $3 where id = $1 and status = 0 returning reporter, target', [rid, adminId, outcome]);
+          if (!r.rows.length) throw new AcctError('gone', 'That report was already handled');
+          if (m.alsoSameTarget) await q('update kl_reports set status = 1, handled_by = $2, handled_at = now(), outcome = $3 where target = $1 and status = 0', [r.rows[0].target, adminId, outcome]);
+          audit(adminId, 'resolve-report', r.rows[0].target, outcome);
+          const thank = m.tell !== false && r.rows[0].reporter ? r.rows[0].reporter : null;
+          return { ok: true, thank, dismissed: /dismiss/i.test(outcome) };
         }
         case 'log': audit(adminId, String(m.action || 'note').slice(0, 30), id || null, m.detail); return { ok: true };
       }

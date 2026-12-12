@@ -43,6 +43,11 @@ The Admin tab includes:
 - **Live games:** close any game in progress.
 - **Audit log:** a record of every admin action.
 
+## Install as an app
+
+- The server also serves `/manifest.webmanifest`, `/sw.js` and the app icons, so phones and computers can install Knightlight like an app (Profile → Settings → Install the app; on iPhone: Share → Add to Home Screen).
+- Once installed or visited, the page also opens without a connection. Bots, analysis, puzzles and lessons work offline.
+
 ## Replays
 
 - Every finished online game is saved with its moves. Its replay link looks like `/g/123` and opens for anyone, even when they're not signed in.

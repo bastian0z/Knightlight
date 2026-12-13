@@ -35,7 +35,7 @@ function loadPage() {
   console.log('Page ready: ' + (raw.length / 1048576).toFixed(1) + ' MB, gzip ' + (PAGE.gz.length / 1048576).toFixed(1) + ' MB, brotli ' + (PAGE.br.length / 1048576).toFixed(1) + ' MB');
   return PAGE;
 }
-const ROUTES = /^\/(|index\.html|play|friends|me|admin|u\/\d{1,9}|g\/\d{1,12})$/;
+const ROUTES = /^\/(|index\.html|play|friends|me|admin|u\/\d{1,9}|g\/\d{1,12}|learn|settings)$/;
 function secHeaders(req) {
   const h = {
     'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY',
@@ -165,13 +165,14 @@ const LIMITS = {
   sessions: [30, 600e3, 'user'], revoke: [30, 600e3, 'user'], bio: [20, 3600e3, 'user'],
   profile: [60, 60e3, 'ws'], search: [40, 60e3, 'ws'], friends: [30, 60e3, 'ws'], friend: [60, 3600e3, 'user'],
   invite: [15, 300e3, 'user'], invresp: [30, 300e3, 'user'], admin: [300, 600e3, 'user'],
-  dm: [30, 60e3, 'user'], dmhist: [60, 60e3, 'user'], block: [30, 3600e3, 'user'], blocks: [30, 60e3, 'user'],
+  dm: [30, 60e3, 'user'], badgeshow: [30, 600e3, 'user'], dmhist: [60, 60e3, 'user'], block: [30, 3600e3, 'user'], blocks: [30, 60e3, 'user'],
   report: [10, 3600e3, 'user'], avatar: [30, 3600e3, 'user'], rename: [6, 3600e3, 'user'], twofa: [20, 600e3, 'user'], game: [60, 60e3, 'ws'], recent: [30, 60e3, 'user'], notifs: [30, 60e3, 'user'], notifseen: [30, 60e3, 'user'], counts: [30, 60e3, 'user'], leaders: [40, 60e3, 'ws']
 };
 const ACCT = new Set(Object.keys(LIMITS));
 const AUTHLESS = new Set(['signup', 'login', 'auth', 'recover', 'profile', 'leaders', 'game']);
 // admin powers only count once two-factor sign-in is on
-const adminRole = (a) => (a.user && a.user.role >= 2 && a.user.twofa ? 2 : 0);
+// staff powers (moderators and admins) only count once two-factor sign-in is on
+const adminRole = (a) => (a.user && a.user.role >= 1 && a.user.twofa ? 2 : 0);
 
 async function onAccount(ws, m) {
   const a = ws.__a, reply = (o) => send(ws, { t: 'acct', op: m.t, rid: m.rid, ...o });
@@ -274,6 +275,7 @@ async function onAccount(ws, m) {
         const speed = ['bullet', 'blitz', 'rapid'].includes(m.speed) ? m.speed : 'blitz';
         return reply({ ok: true, speed, list: await accounts.leaders(speed, a.user ? a.user.id : 0, !!m.friends && !!a.user) });
       }
+      case 'badgeshow': return reply({ ok: true, show: await accounts.setShow(a.user.id, m.show) });
       case 'avatar': {
         const av = await accounts.setAvatar(a.user.id, m.av);
         socketsOf(a.user.id).forEach((w) => { if (w.__a.user) w.__a.user.av = av === 'i:0' ? null : av; });
@@ -306,9 +308,10 @@ async function onAccount(ws, m) {
 
 async function adminOp(ws, a, m) {
   const st = await accounts.adminState(a.user.id);
-  if (!st.admin) return { ok: false, code: 'forbidden', err: 'Admins only' };
-  if (!st.twofa) return { ok: false, code: 'need2fa', err: 'Turn on two-factor sign-in to use admin tools' };
+  if (!st.admin) return { ok: false, code: 'forbidden', err: 'Staff only' };
+  if (!st.twofa) return { ok: false, code: 'need2fa', err: 'Turn on two-factor sign-in to use staff tools' };
   const op = String(m.op || '');
+  if (st.role < 2 && ['live', 'announce', 'maint', 'closeroom'].includes(op) && op !== 'live') return { ok: false, code: 'forbidden', err: 'Only admins can do that' };
   switch (op) {
     case 'live': {
       const users = new Set(); let sockets = 0;
@@ -334,12 +337,17 @@ async function adminOp(ws, a, m) {
       return { ok: true };
     }
     default: {
-      const r = await accounts.admin(a.user.id, { ...m, op });
+      const r = await accounts.admin(a.user.id, { ...m, op, _undo: undefined });
+      if (r && r.warned) { notifyUser(r.warned, { kind: 'warning', message: r.message }); }
+      if (r && r.badged) { notifyUser(r.badged, { kind: 'badge', badge: r.badge, on: r.on }); }
+      if (r && r.datachanged) notifyUser(r.datachanged, { kind: 'datachanged' });
+      if (r && r.renamed) socketsOf(r.renamed).forEach((w) => { if (w.__a.user) { w.__a.user.name = r.name; w.__a.name = r.name; } send(w, { t: 'notify', kind: 'renamed', name: r.name, byStaff: true }); });
       if (r && r.muted) socketsOf(r.muted).forEach((w) => { if (w.__a.user) w.__a.user.mutedUntil = r.until; send(w, { t: 'notify', kind: 'muted', until: r.until }); });
       if (r && r.thank) { storeNotif(r.thank, 'report', { outcome: r.dismissed ? 'reviewed' : 'actioned' }); notifyUser(r.thank, { kind: 'reportdone' }); }
       if (r && r.kick) {
         const msgs = { ban: 'This account was suspended.', signout: 'You were signed out by an admin.', kick: 'You were disconnected by an admin.', rename: 'Your username was changed by an admin. Please sign in again.', resetpw: 'Your password was reset by an admin.', delete: 'This account was deleted.', setrole: 'Your account role changed.' };
-        if (op === 'setrole') { socketsOf(r.kick).forEach((w) => { if (w.__a.user) w.__a.user.role = m.role === 2 ? 2 : 0; send(w, { t: 'notify', kind: 'role', role: m.role === 2 ? 2 : 0 }); }); }
+        if (op === 'setrole') { socketsOf(r.kick).forEach((w) => { if (w.__a.user) w.__a.user.role = r.role; send(w, { t: 'notify', kind: 'role', role: r.role }); }); }
+        else if (op === 'undo' || op === 'resolve') kickUser(r.kick, 'This account was suspended.');
         else kickUser(r.kick, msgs[op]);
       }
       return { ok: true, data: r };

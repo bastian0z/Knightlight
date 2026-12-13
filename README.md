@@ -25,23 +25,19 @@ All files sit in one folder, with no subfolders.
 
 In Render's **Logs**, you should see `Accounts: on (database connected)`.
 
-## Admins
+## Admins and moderators
 
-- The account named **bas** becomes an admin automatically when the server starts.
-- To choose different admins, add an environment variable called `ADMINS` on Render with comma-separated usernames, for example `bas,alice`.
-- Admins can also promote other players from the Admin tab.
-- Admin names can't be registered by anyone else, even if the account is deleted.
-- **Admins must turn on two-factor sign-in** (Profile → Two-factor sign-in) before the Admin tab unlocks. It works with any authenticator app (Google Authenticator, Microsoft Authenticator, 1Password …). Admins can't turn it off while they are admins.
-- If an admin loses their phone, their recovery code still signs them in and turns two-factor off so they can set it up again.
+- The account named **bas** becomes an admin automatically when the server starts. To choose different admins, set an `ADMINS` environment variable on Render (comma-separated usernames).
+- Admins can make other players **moderators** or admins from the player's profile (Admin → More actions).
+- **Moderators** can handle reports, warn, mute (up to 3 days) and suspend (up to 3 days). Everything else is admin-only.
+- **Staff need two-factor sign-in** before the Admin/Moderate tab unlocks.
 
-The Admin tab includes:
+The staff page:
 
-- **Reports:** an inbox of player reports, with one-tap mute, suspend or dismiss. Reporters are told when their report was reviewed.
-- **Live view:** who's online, games in progress and database size.
-- **Messages:** announcements shown to everyone online, and a pause on new games for maintenance.
-- **Player tools:** search, mute chat for 1 h or 24 h, private admin notes, suspend for 24 h or 7 days, ban, unsuspend, disconnect, sign out everywhere, unlock, rename, clear bio, reset password, make admin, and delete.
-- **Live games:** close any game in progress.
-- **Audit log:** a record of every admin action.
+- **Report queue:** "Take next report" picks the most important open report, locks it to you, and shows the evidence: the reported player's history, their games with the reporter, and the private messages between the two of them (only that conversation). Reports from Verified players and staff come first. Actions: dismiss, warn, mute, suspend, ban; then the next report opens.
+- **Find a player** opens their profile with an Admin section: Overview (warn, mute, suspend, verify, note), Games (ratings, remove or give back a game's rating points), Account (devices, password, two-factor, recovery code), Profile (name, bio, avatar, badges), Progress (their settings, learning, friends) and History.
+- **Undo:** most actions can be undone from Recent actions or the player's History.
+- **Badges:** Verified (blue check next to their name everywhere, highlighted profile, reports go first, a small boost in search) and Founder. Players choose up to 5 badges or achievements to show.
 
 ## Install as an app
 

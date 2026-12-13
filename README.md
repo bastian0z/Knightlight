@@ -66,6 +66,11 @@ Players can be in up to 5 clubs, and a club holds up to 100 members. Each club h
 ## Insights
 Insights are worked out in the player's browser, not on the server. Each finished game against a bot or online opponent gets a quick engine review while the player isn't playing. The summary is saved with the player's progress, so it syncs across devices. The rating chart comes from the player's rated online games, leaving out any game an admin removed points from.
 
+## Opening fast and working offline
+After the first visit, the site opens instantly from a copy saved on the device. It checks for a newer version in the background and shows "New version available · Refresh" when there is one. Bots, puzzles, lessons, openings and analysis all work with no internet connection. Online play and accounts need the server.
+
+The page pings `/health` as soon as it opens, so the free Render server starts waking up before anyone taps Online.
+
 ## Looks and themes
 - **Colour presets:** Black (the default: pure black with a blue accent), Navy, Warm, Forest, Grape and Light. Players can also pick their own background, card, text and accent colours.
 - **Saved themes:** a theme stores the colours, board, pieces and sound pack. Up to 12 can be saved and shared with a code or a link (`/?look=KL1.…`). Opening a link offers to apply the theme.

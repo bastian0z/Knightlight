@@ -1442,9 +1442,6 @@ body.drawmode #board{cursor:crosshair;outline:2px solid rgb(var(--accent-rgb)/.6
 .db-cols button{width:30px;height:30px;border-radius:50%;background:var(--c)}
 .db-cols button.on{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--c)}
 .board-area{position:relative}
-.undo-pill{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:14;display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;background:rgb(var(--panel-rgb)/.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 20px rgba(0,0,0,.35);font-weight:600;font-size:14px;animation:npIn .25s var(--ease)}
-.undo-pill .ic{width:16px;height:16px}
-.undo-pill.bye{opacity:0;transition:opacity .25s}
 .clk.crit{background:var(--bad)!important;color:#fff!important;animation:pulse .5s infinite!important;transform:scale(1.06)}
 
 /* ================= Batch B: badges, staff tools ================= */
@@ -1815,25 +1812,6 @@ body.game-ui .game-bar{display:flex;gap:4px;justify-content:space-around;padding
 .gchat-log{flex:1;min-height:0;overflow-y:auto;max-height:none!important}
 /* faster pieces */
 .pc{transition:transform .15s var(--ease),opacity .15s}
-/* phones and tablets: no header or tab bar while on the game screen; board almost edge to edge */
-@media (max-width:980px){
-  body.game-ui .top,body.game-ui #tabbar{display:none!important}
-  body.game-ui #boardView:not([hidden]){display:flex;flex-direction:column;align-items:stretch;height:100dvh;padding:calc(6px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom));overflow:hidden;gap:0}
-  body.game-ui #boardView .side{display:none!important}
-  body.game-ui #boardView .board-col{flex:1;min-height:0;justify-content:center}
-  body.game-ui #boardView .board-stack{width:min(100%,640px,calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));gap:6px}
-  body.game-ui .board{border-radius:8px}
-}
-/* desktop: big board in the middle, a narrow column with the moves */
-@media (min-width:981px){
-  body.game-ui .top{display:none}
-  body.game-ui #tabbar{display:none}
-  body.game-ui .app{grid-template-columns:minmax(0,min(calc(100vh - 190px),860px)) 280px;justify-content:center;padding-top:20px}
-  body.game-ui .board-stack{width:100%!important}
-  body.game-ui .side{top:20px;max-height:calc(100vh - 40px)}
-}
-body.game-ui{padding-bottom:0!important}
-@media (min-width:981px){body.game-ui .app{grid-template-columns:minmax(0,min(calc(100vh - 215px),860px)) 280px;padding-bottom:10px}}
 /* coordinates outside the board (setting) */
 body.coords-out .board-wrap{padding:0 0 16px 15px}
 body.coords-out .board{overflow:visible;border-radius:4px!important}
@@ -1878,7 +1856,84 @@ body.coords-out .sq .co.f{right:auto;left:50%;bottom:-16px;transform:translateX(
 .bot-bubble.bb-top.over::before{bottom:auto;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--panel)}
 .bot-bubble.bb-bottom{border-bottom-left-radius:14px;border-top-left-radius:4px}
 .bot-bubble.bb-bottom::before{bottom:auto;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--panel)}
-@media (min-width:981px){body.game-ui .app{padding-top:58px;grid-template-columns:minmax(0,min(calc(100vh - 255px),860px)) 280px}}
+
+/* ===== Batch F: game screen sizing — portrait and landscape ===== */
+body.game-ui .top,body.game-ui #tabbar{display:none!important}
+body.game-ui{padding-bottom:0!important}
+body.game-ui #boardView:not([hidden]){display:block;height:100dvh;max-width:none;margin:0;padding:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));overflow:hidden}
+body.game-ui #boardView .side{display:none!important}
+body.game-ui #boardView .board-col{height:100%;display:block}
+body.game-ui .board{border-radius:8px}
+.game-moves{display:none}
+/* portrait: bars and board in the middle of the space, buttons docked at the bottom where thumbs are */
+@media (max-aspect-ratio:11/10){
+  body.game-ui #boardView .board-stack{height:100%;width:min(100%,calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));max-width:none;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+  body.game-ui #plTop{margin-top:auto}
+  body.game-ui #gameBar{margin-top:auto;padding-bottom:2px}
+  body.game-ui .game-note{min-height:0}
+}
+/* landscape (laptops, desktops, tablets and phones on their side): a full-height board with a column beside it */
+@media (min-aspect-ratio:11/10){
+  body.game-ui #boardView .board-stack{--side:clamp(230px,26vw,340px);--bsz:min(calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - var(--side) - 40px));height:100%;width:auto;max-width:none;margin:0 auto;display:grid;grid-template-columns:var(--bsz) var(--side);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;column-gap:16px;row-gap:6px;align-content:center;justify-content:center}
+  body.game-ui .board-area{grid-column:1;grid-row:1/7;width:var(--bsz);align-self:center}
+  body.game-ui #plTop{grid-column:2;grid-row:1}
+  body.game-ui .game-moves{display:block;grid-column:2;grid-row:3;overflow-y:auto;min-height:0;background:var(--panel);border-radius:14px;padding:8px;align-self:stretch}
+  body.game-ui #plBot{grid-column:2;grid-row:4}
+  body.game-ui #gameNote{grid-column:2;grid-row:5}
+  body.game-ui #gameBar{grid-column:2;grid-row:6}
+  body.game-ui .bot-bubble{position:static!important;grid-column:2;grid-row:2;max-width:none;margin:2px 0 4px;top:auto!important;left:auto!important;border-radius:4px 14px 14px 14px}
+  body.game-ui .bot-bubble::before{top:-7px!important;bottom:auto!important;border:7px solid transparent!important;border-top:0!important;border-bottom-color:var(--panel)!important}
+  body.game-ui .player .nm{font-size:14px}
+}
+@media (min-aspect-ratio:11/10) and (max-height:500px){
+  body.game-ui .gb span{display:none}
+  body.game-ui .gb{min-width:0}
+  body.game-ui .gb{padding:6px 2px}
+  body.game-ui .player{min-height:32px}
+  body.game-ui .player .clk{font-size:16px;min-width:62px;padding:2px 8px}
+}
+.game-moves .mv-row{grid-template-columns:30px 1fr 1fr;font-size:14px;padding:3px 6px}
+.game-moves .gm-empty{color:var(--muted);font-size:13px;text-align:center;padding:10px}
+/* ===== puzzles, lessons and openings: same full-screen layout ===== */
+body.drilling .top,body.drilling #tabbar{display:none!important}
+body.drilling{padding-bottom:0!important}
+body.drilling #boardView:not([hidden]){display:grid!important;height:100dvh;max-width:none;margin:0;padding:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));overflow:hidden;gap:10px}
+body.drilling .controls,body.drilling #plTop,body.drilling #plBot,body.drilling .evalbar,body.drilling .opening-line,body.drilling #drawbar{display:none!important}
+body.drilling .side>*:not(#coach){display:none!important}
+body.drilling .side{position:static!important;max-height:none!important;overflow-y:auto;margin:0;max-width:none;width:100%}
+body.drilling .board-col{min-height:0}
+body.drilling .board{border-radius:8px}
+@media (max-aspect-ratio:11/10){
+  body.drilling #boardView:not([hidden]){grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  body.drilling .board-col{align-self:center;justify-content:center}
+  body.drilling #boardView .board-stack{width:min(100%,calc(100dvh - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));max-width:none;margin:0 auto}
+  body.drilling .side{align-self:end;max-width:min(100%,640px)!important;margin:0 auto}
+}
+@media (min-aspect-ratio:11/10){
+  body.drilling #boardView:not([hidden]){--side:clamp(260px,30vw,380px);--bsz:min(calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - var(--side) - 40px));grid-template-columns:var(--bsz) var(--side);grid-template-rows:1fr;justify-content:center;align-items:center;column-gap:16px}
+  body.drilling #boardView .board-stack{width:var(--bsz)!important;max-width:none;margin:0}
+  body.drilling .side{max-height:calc(100dvh - 12px)!important}
+}
+@media (min-aspect-ratio:11/10) and (max-height:500px){
+  body.drilling .coach-in.drill .drill-top{margin-bottom:4px}
+  body.drilling .pz-turn{padding:8px 10px}
+  body.drilling .pz-king{width:34px;height:34px;font-size:26px}
+}
+/* ===== Batch F: feel ===== */
+@keyframes vtIn{from{opacity:0;transform:translateY(8px)}}
+.vt-in{animation:vtIn .16s var(--ease)}
+.pc{transition:transform .1s var(--ease),opacity .12s}
+.pc.drag{scale:1.14;transition:scale .08s}
+.skel{display:flex;flex-direction:column;gap:2px;padding:6px 4px}
+.skel-row{display:flex;align-items:center;gap:12px;padding:8px 10px}
+.skel i{display:block;border-radius:8px;background:linear-gradient(90deg,var(--fill2) 25%,var(--fill) 50%,var(--fill2) 75%);background-size:300% 100%;animation:skel 1.2s ease-in-out infinite}
+.skel .sk-av{width:36px;height:36px;border-radius:50%;flex:none}
+.skel span{flex:1;display:flex;flex-direction:column;gap:6px}
+.skel .sk-l1{height:12px}.skel .sk-l2{height:10px;opacity:.7}
+.skel.big .sk-av{width:64px;height:64px}
+.skel.big .sk-l1{height:18px}
+@keyframes skel{0%{background-position:100% 0}100%{background-position:0 0}}
+body.calm .skel i,body.no-anim .skel i{animation:none}
 
 .wP{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==')}
 .wB{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PC9nPjwvc3ZnPg==')}
@@ -7576,7 +7631,7 @@ if (typeof module !== 'undefined') module.exports = AN;
       var uci = pickBotMove(res ? res.lines : [], bot, pos);
       if (P.adapt) adaptRecord(last, res ? res.lines : [], uci);
       if (res && res.lines[0]) trackBotMood(res.lines[0]);
-      var wait = Math.max(0, minThink - (Date.now() - t0));
+      var wait = Math.max(0, (bot.style ? minThink : humanThink(P, pos, res ? res.lines : [], uci, minThink)) - (Date.now() - t0));
       setTimeout(function () {
         if (S.play !== P || P.over || !P.thinking || S.main[S.main.length - 1] !== last) return;
         P.thinking = false;
@@ -7719,14 +7774,9 @@ if (typeof module !== 'undefined') module.exports = AN;
     } else truncateTo(S.main.length - 2);
     sfx('move');
   }
-  function showUndoPill() {
-    var P = S.play, b = $('#board'); if (!b) return;
-    var el = $('#undoPill'); if (!el) { el = h('button', 'undo-pill'); el.id = 'undoPill'; el.setAttribute('data-act', 'misclick'); el.innerHTML = ic('undo') + ' Undo'; b.parentNode.appendChild(el); }
-    el.hidden = false; el.classList.remove('bye'); clearTimeout(P.undoT);
-    P.undoT = setTimeout(function () { el.classList.add('bye'); setTimeout(function () { el.hidden = true; }, 250); }, 4000);
-  }
+  function showUndoPill() { }
   function misclickUndo() {
-    var P = S.play, el = $('#undoPill'); if (el) el.hidden = true;
+    var P = S.play;
     if (!P || P.over || P.mode !== 'bot') return;
     if (P.botJob && BotEng.cur === P.botJob) BotEng.cancel(P.botJob);
     P.thinking = false;
@@ -8875,7 +8925,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     }
     if (FR.incoming.length) html += '<div class="rv-h">Requests</div><div class="card list-card"><div class="rows">' + FR.incoming.map(function (u) { return userRow(u, relButtons(u.id, 'in')); }).join('') + '</div></div>';
     html += '<div class="rv-h">Your friends</div>';
-    if (!FR.loaded) html += '<div class="card list-card"><div class="muted sm-note"><span class="spin"></span> Loading…</div></div>';
+    if (!FR.loaded) html += '<div class="card list-card">' + skelRows(3) + '</div>';
     else if (!FR.friends.length) html += '<div class="card empty-card slim"><div class="en-ic">' + ic('userPlus') + '</div><b>No friends yet</b><p class="muted">Search for a username above, or share your profile link.</p>' + (ACC.id ? '<button class="btn sm" data-act="copyprof" data-id="' + ACC.id + '">' + ic('link') + ' Copy my profile link</button>' : '') + '</div>';
     else html += '<div class="card list-card"><div class="rows">' + FR.friends.map(function (u) { var un = CNT.byFriend[u.id] | 0; return userRow(u, (u.st === 'playing' && u.room ? '<button class="btn sm" data-act="watch" data-room="' + esc(u.room) + '">' + ic('eye') + ' Watch</button>' : '') + relButtons(u.id, 'friends', u.st, true) + '<button class="icon-btn msg-btn" data-act="chat-open" data-id="' + u.id + '" aria-label="Message ' + esc(u.name) + '">' + ic('chat') + (un ? '<i class="tb-badge">' + (un > 9 ? '9+' : un) + '</i>' : '') + '</button>', statusDot(u.st) + ' ' + (un ? '<span class="unread">' + un + ' new message' + (un > 1 ? 's' : '') + '</span>' : statusText(u.st))); }).join('') + '</div></div>';
     html += recentHTML();
@@ -8986,7 +9036,7 @@ if (typeof module !== 'undefined') module.exports = AN;
       return;
     }
     var pr = PROF[id];
-    if (!pr) html = '<div class="card empty-card"><span class="spin"></span><p class="muted">Loading profile…</p></div>';
+    if (!pr) html = '<div class="card pad">' + skelRows(1, 'big') + '</div><div class="card pad">' + skelRows(2) + '</div>';
     else if (pr.error) html = '<div class="card empty-card"><div class="en-ic">' + ic(pr.offline ? 'alert' : 'userX') + '</div><b>' + esc(pr.error) + '</b><button class="btn sm" data-nav="home">Go home</button></div>';
     else {
       html += profileHead(pr, false);
@@ -9300,7 +9350,7 @@ if (typeof module !== 'undefined') module.exports = AN;
   function renderInbox() {
     var L = INBOX.list;
     openSheet('inboxSheet', 'inbox', '<div class="sh-head plain"><h3>Notifications</h3><button class="icon-btn" data-act="inbox-close" aria-label="Close">' + ic('x') + '</button></div>' +
-      '<div class="ib-list">' + (L === null ? '<div class="dm-empty"><span class="spin"></span></div>' : !L.length ? '<div class="dm-empty">' + ic('bell') + '<b>Nothing yet</b><small>Friend requests and challenges show up here</small></div>' : L.map(inboxItem).join('')) + '</div>' +
+      '<div class="ib-list">' + (L === null ? skelRows(4) : !L.length ? '<div class="dm-empty">' + ic('bell') + '<b>Nothing yet</b><small>Friend requests and challenges show up here</small></div>' : L.map(inboxItem).join('')) + '</div>' +
       bgPromptHTML());
   }
 
@@ -10230,7 +10280,7 @@ if (typeof module !== 'undefined') module.exports = AN;
       if (!D.hinted) D.n++; D.best = Math.max(D.best, D.n); var st = learnState(); if (D.n > (st.best || 0)) st.best = D.n;
       practiceResult(st, D.p, !D.hinted); saveLearn(st);
       sfx('good'); D.busy = true; renderDrillPanel();
-      setTimeout(function () { if (S.drill !== D) return; var nx = practiceNext(D); if (!nx) { D.done = true; D.busy = false; renderDrillPanel(); return; } startPuzzle(nx, 'practice', { n: D.n, best: D.best, used: D.used, focus: D.focus }); }, 1100);
+      setTimeout(function () { if (S.drill !== D) return; var nx = puzzlePracticeNext(D); if (!nx) { D.done = true; D.busy = false; renderDrillPanel(); return; } startPuzzle(nx, 'practice', { n: D.n, best: D.best, used: D.used, focus: D.focus }); }, 1100);
       return;
     }
     D.done = true; sfx('good');
@@ -10257,7 +10307,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     st.pt = st.pt || {}; (p.t || []).forEach(function (t) { var a = st.pt[t] || (st.pt[t] = [0, 0]); a[0]++; if (!ok) a[1]++; if (a[0] > 40) { a[0] = Math.round(a[0] / 2); a[1] = Math.round(a[1] / 2); } });
     st.pr = Math.max(600, Math.min(2300, (st.pr || Math.max(600, myLevel() - 150)) + (ok ? 30 : -50)));
   }
-  function practiceNext(D) {
+  function puzzlePracticeNext(D) {
     var w = practiceNeeds(), keys = Object.keys(w), total = keys.reduce(function (a, k) { return a + w[k]; }, 0), r = Math.random() * total, theme = null;
     for (var i = 0; i < keys.length; i++) { r -= w[keys[i]]; if (r <= 0) { theme = keys[i]; break; } }
     var rating = learnState().pr || Math.max(600, myLevel() - 150);
@@ -10265,7 +10315,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     if (p) { D.used[p.k] = 1; p.why = theme && w[theme] >= 2.5 ? theme : null; }
     return p;
   }
-  startStreak = function () { var w = practiceNeeds(), D = { n: 0, best: learnState().best || 0, used: {}, focus: practiceFocus(w) }; var p = practiceNext(D); if (p) startPuzzle(p, 'practice', D); };
+  startStreak = function () { var w = practiceNeeds(), D = { n: 0, best: learnState().best || 0, used: {}, focus: practiceFocus(w) }; var p = puzzlePracticeNext(D); if (p) startPuzzle(p, 'practice', D); };
   function puzzleHint() { var D = S.drill; if (!D || D.kind !== 'puzzle' || D.done) return; var pos = new C.Position(S.main[S.main.length - 1].fen), w = C.moveFromUci(pos, D.p.sol[S.main.length - 1]); if (w) { D.arrow = { from: w.from, to: w.to }; D.hinted = true; renderBoard(false); renderDrillPanel(); } }
   function themeName(t) { var x = THEMES.filter(function (y) { return y[0] === t; })[0]; return x ? x[1] : t === 'advantage' ? 'Winning edge' : t; }
   function puzzlePanelHTML(D) {
@@ -10329,7 +10379,7 @@ if (typeof module !== 'undefined') module.exports = AN;
   learnAct = function (a, el) {
     switch (a) {
       case 'home-puzzle': startDailyPuzzle(); return true;
-      case 'pz-next': { var D = S.drill; if (!D) return true; var nx = practiceNext(D); if (nx) startPuzzle(nx, 'practice', { n: D.n, best: D.best, used: D.used, focus: D.focus }); else toast('You\'ve solved every puzzle. Amazing!'); return true; }
+      case 'pz-next': { var D = S.drill; if (!D) return true; var nx = puzzlePracticeNext(D); if (nx) startPuzzle(nx, 'practice', { n: D.n, best: D.best, used: D.used, focus: D.focus }); else toast('You\'ve solved every puzzle. Amazing!'); return true; }
       case 'theme': startStreak(); return true;
       case 'pz-hint': puzzleHint(); return true;
       case 'pz-analyze': { var fen = S.drill.p.fen, sol = S.drill.p.sol.slice(); S.drill = null; document.body.classList.remove('drilling'); loadGame(fen, sol, { Event: 'Puzzle' }, { flip: fen.split(' ')[1] === 'b' }); return true; }
@@ -10359,10 +10409,10 @@ if (typeof module !== 'undefined') module.exports = AN;
   }
   // a quick engine look at one position (depth 10), reusing anything already analysed
   function quickAn(fen) {
-    var a = getAn(fen); if (a && (a.terminal || (a.complete && (a.depth || a.reqDepth || 0) >= 10))) return Promise.resolve(a);
+    var a = getAn(fen); if (a && (a.terminal || (a.complete && (a.depth || a.reqDepth || 0) >= 8))) return Promise.resolve(a);
     var turn = new C.Position(fen).turn;
-    return Engine.ready.then(function () { return Engine.analyze(fen, { depth: 10, multipv: 2, tag: 'insights' }).promise; })
-      .then(function (r) { if (!r || !r.lines || !r.lines.length) return getAn(fen); return { lines: r.lines, turn: turn, depth: r.depth, reqDepth: 10, complete: !r.stopped, terminal: null }; });
+    return Engine.ready.then(function () { return Engine.analyze(fen, { depth: 8, multipv: 2, tag: 'insights' }).promise; })
+      .then(function (r) { if (!r || !r.lines || !r.lines.length) return getAn(fen); return { lines: r.lines, turn: turn, depth: r.depth, reqDepth: 8, complete: !r.stopped, terminal: null }; });
   }
   function insightsIdle() { return !(S.play && !S.play.over) && !S.reviewing && !S.drill && !document.hidden && Engine && Engine.w; }
   function phaseOf(pos, ply) {
@@ -10539,7 +10589,7 @@ if (typeof module !== 'undefined') module.exports = AN;
   }
   function clubsTabHTML() {
     if (!signedIn()) return signInCard('Sign in to join clubs');
-    if (CL.mine === null) { loadClubs(); return '<div class="card list-card"><div class="muted sm-note"><span class="spin"></span> Loading…</div></div>'; }
+    if (CL.mine === null) { loadClubs(); return '<div class="card list-card">' + skelRows(3) + '</div>'; }
     var html = '<div class="rv-h row-h">Your clubs <button class="btn sm" data-act="club-new">' + ic('plus') + ' New club</button></div>';
     html += CL.mine.length ? '<div class="card list-card"><div class="glist">' + CL.mine.map(function (c) { return clubRow(c, true); }).join('') + '</div></div>'
       : '<div class="card empty-card slim"><div class="en-ic">' + ic('users') + '</div><b>No clubs yet</b><p class="muted">Start one for your friends, school or chess group, or join one below.</p></div>';
@@ -11150,24 +11200,24 @@ if (typeof module !== 'undefined') module.exports = AN;
       html += '<div class="qcards">' + queueCard('r', Q.open, 'report' + (Q.open === 1 ? '' : 's'), Q.high ? Q.high + ' from verified players or staff' : 'Chat, names, stalling and more', 'flag', 'rep-next', 'rep-all') +
         queueCard('c', Q.cases, 'fair-play case' + (Q.cases === 1 ? '' : 's'), Q.casesHigh ? Q.casesHigh + ' with a high score' : 'Possible engine use in online games', 'shield', 'case-next', 'case-all') +
         queueCard('a', Q.appeals, 'appeal' + (Q.appeals === 1 ? '' : 's'), 'Players asking for a second look', 'chat', 'appeal-next', 'appeal-all') + '</div>';
-      html += '<div class="sec-h"><h3>Your recent decisions</h3></div><div class="card list-card">' + (!ADM.audit ? '<div class="muted sm-note"><span class="spin"></span></div>' : !ADM.audit.length ? '<div class="muted sm-note">Nothing yet</div>' : auditRows(ADM.audit.filter(function (x) { return x.admin === ACC.name; }), 5) || '<div class="muted sm-note">Nothing yet</div>') + '</div>';
+      html += '<div class="sec-h"><h3>Your recent decisions</h3></div><div class="card list-card">' + (!ADM.audit ? skelRows(3) : !ADM.audit.length ? '<div class="muted sm-note">Nothing yet</div>' : auditRows(ADM.audit.filter(function (x) { return x.admin === ACC.name; }), 5) || '<div class="muted sm-note">Nothing yet</div>') + '</div>';
     } else if (ADM.tab === 'players') {
       html += '<div class="search"><span>' + ic('search') + '</span><input class="tin" id="admQ" placeholder="Find a player by name or #id" autocomplete="off" autocapitalize="off" value="' + esc(S.admQ || '') + '"></div>';
-      if (S.admQ) html += '<div class="card list-card">' + (!ADM.users ? '<div class="muted sm-note"><span class="spin"></span></div>' : !ADM.users.length ? '<div class="muted sm-note">Nobody found</div>' : '<div class="rows">' + ADM.users.map(function (u) {
+      if (S.admQ) html += '<div class="card list-card">' + (!ADM.users ? skelRows(3) : !ADM.users.length ? '<div class="muted sm-note">Nobody found</div>' : '<div class="rows">' + ADM.users.map(function (u) {
         var tags = (u.role >= 2 ? '<span class="tag admin">Admin</span>' : u.role === 1 ? '<span class="tag admin">Mod</span>' : '') + (u.banned ? '<span class="tag bad">Suspended</span>' : '') + (u.muted ? '<span class="tag warn">Muted</span>' : '') + (u.warns ? '<span class="tag">' + u.warns + ' warning' + (u.warns > 1 ? 's' : '') + '</span>' : '');
         return '<div class="row user-row" data-act="openprof" data-id="' + u.id + '">' + userAv(u, 'sm') + '<span class="row-t"><b>' + vName(u) + ' ' + tags + '</b><small>#' + u.id + ' · ' + (u.g | 0) + ' games · ' + (u.lastSeen ? 'seen ' + ago(u.lastSeen) : 'joined ' + ago(u.joined)) + '</small></span><span class="chev">' + ic('chevR') + '</span></div>';
       }).join('') + '</div>') + '</div>';
-      html += '<div class="sec-h"><h3>Suspended & banned</h3><span class="muted">' + (ADM.banned ? ADM.banned.length : '') + '</span></div><div class="card list-card">' + (!ADM.banned ? '<div class="muted sm-note"><span class="spin"></span></div>' : !ADM.banned.length ? '<div class="muted sm-note">Nobody right now</div>' : '<div class="rows">' + ADM.banned.map(function (u) {
+      html += '<div class="sec-h"><h3>Suspended & banned</h3><span class="muted">' + (ADM.banned ? ADM.banned.length : '') + '</span></div><div class="card list-card">' + (!ADM.banned ? skelRows(3) : !ADM.banned.length ? '<div class="muted sm-note">Nobody right now</div>' : '<div class="rows">' + ADM.banned.map(function (u) {
         return '<div class="row user-row" data-act="openprof" data-id="' + u.id + '">' + userAv(u, 'sm') + '<span class="row-t"><b>' + vName(u) + ' <span class="tag bad">' + (u.banned === 'permanently' ? 'Banned' : esc(u.banned)) + '</span></b><small>' + (u.reason ? esc(u.reason) : '#' + u.id) + '</small></span><button class="btn sm" data-act="adm" data-op="unban" data-id="' + u.id + '">' + (u.banned === 'permanently' ? 'Unban' : 'Lift') + '</button></div>';
       }).join('') + '</div>') + '</div>';
     } else if (ADM.tab === 'stats') html += statsHTML2();
-    else if (ADM.tab === 'log') html += '<div class="card list-card">' + (!ADM.audit ? '<div class="muted sm-note"><span class="spin"></span></div>' : !ADM.audit.length ? '<div class="muted sm-note">No actions yet</div>' : auditRows(ADM.audit, 80)) + '</div>';
+    else if (ADM.tab === 'log') html += '<div class="card list-card">' + (!ADM.audit ? skelRows(3) : !ADM.audit.length ? '<div class="muted sm-note">No actions yet</div>' : auditRows(ADM.audit, 80)) + '</div>';
     else if (ADM.tab === 'tools' && isAdmin()) {
       var L = ADM.live || {};
       html += '<div class="statgrid six">' + [[L.users, 'Signed in'], [L.playing, 'Games now'], [L.lobby, 'Open games'], [L.sockets, 'Connections'], [L.uptime !== undefined ? upText(L.uptime) : null, 'Uptime'], [L.mem !== undefined ? L.mem + ' MB' : null, 'Memory']].map(function (t) { return '<div><b>' + (t[0] === undefined || t[0] === null ? '—' : t[0]) + '</b><span>' + t[1] + '</span></div>'; }).join('') + '</div>';
       html += '<div class="sec-h"><h3>Announcement & maintenance</h3></div><div class="card pad adm-ann"><div class="prow"><input class="tin" id="annIn" maxlength="200" placeholder="Message shown to everyone online" value="' + esc(L.announce ? L.announce.text : '') + '"></div><div class="acts"><button class="btn sm primary" data-act="adm-ann">' + ic('megaphone') + ' Announce</button>' + (L.announce ? '<button class="btn sm ghost" data-act="adm-ann-clear">Clear</button>' : '') + '<button class="btn sm ' + (L.maint ? 'danger' : 'ghost') + '" data-act="adm-maint">' + ic('wrench') + (L.maint ? ' Maintenance on · turn off' : ' Pause new games') + '</button></div></div>';
       html += '<div class="sec-h"><h3>Live games</h3></div><div class="card list-card">' + (!(ADM.rooms || []).length ? '<div class="muted sm-note">No games right now</div>' : '<div class="rows">' + ADM.rooms.map(function (r) { return '<div class="row"><span class="row-t"><b>' + esc(r.host || '?') + ' vs ' + esc(r.guest || 'waiting') + '</b><small>' + esc(r.room) + (r.specs ? ' · ' + r.specs + ' watching' : '') + '</small></span><button class="btn sm ghost" data-act="adm-close" data-room="' + esc(r.room) + '">Close</button></div>'; }).join('') + '</div>') + '</div>';
-      html += '<div class="sec-h"><h3>Staff</h3></div><div class="card list-card">' + (!ADM.staff ? '<div class="muted sm-note"><span class="spin"></span></div>' : '<div class="rows">' + ADM.staff.map(function (u) { return '<div class="row user-row" data-act="openprof" data-id="' + u.id + '">' + userAv(u, 'sm') + '<span class="row-t"><b>' + vName(u) + ' <span class="tag admin">' + (u.role >= 2 ? 'Admin' : 'Mod') + '</span></b><small>' + (u.twofa ? 'Two-factor on' : 'Two-factor not set up') + (u.lastSeen ? ' · seen ' + ago(u.lastSeen) : '') + '</small></span><span class="chev">' + ic('chevR') + '</span></div>'; }).join('') + '</div>') + '</div>';
+      html += '<div class="sec-h"><h3>Staff</h3></div><div class="card list-card">' + (!ADM.staff ? skelRows(3) : '<div class="rows">' + ADM.staff.map(function (u) { return '<div class="row user-row" data-act="openprof" data-id="' + u.id + '">' + userAv(u, 'sm') + '<span class="row-t"><b>' + vName(u) + ' <span class="tag admin">' + (u.role >= 2 ? 'Admin' : 'Mod') + '</span></b><small>' + (u.twofa ? 'Two-factor on' : 'Two-factor not set up') + (u.lastSeen ? ' · seen ' + ago(u.lastSeen) : '') + '</small></span><span class="chev">' + ic('chevR') + '</span></div>'; }).join('') + '</div>') + '</div>';
     }
     var keep = document.activeElement && document.activeElement.id === 'admQ';
     el.innerHTML = html;
@@ -12145,10 +12195,13 @@ if (typeof module !== 'undefined') module.exports = AN;
     var note = $('#gameNote'), bar = $('#gameBar'), area = document.querySelector('.board-area');
     if (!note) { note = h('div', 'game-note'); note.id = 'gameNote'; stack.insertBefore(note, $('#plBot').nextSibling); }
     if (!bar) { bar = h('div', 'game-bar'); bar.id = 'gameBar'; stack.insertBefore(bar, note.nextSibling); }
+    var gm = $('#gameMoves'); if (!gm) { gm = h('div', 'game-moves'); gm.id = 'gameMoves'; stack.insertBefore(gm, $('#plBot')); }
     var bub = $('#botBubble'); if (!bub) { bub = h('button', 'bot-bubble'); bub.id = 'botBubble'; bub.hidden = true; bub.setAttribute('data-act', 'gs-bubble'); stack.appendChild(bub); }
     var rc = $('#resultCard'); if (!rc && area) { rc = h('div', 'result-card'); rc.id = 'resultCard'; rc.hidden = true; area.appendChild(rc); }
     return { note: note, bar: bar, bub: bub, rc: rc };
   }
+  // only touch the DOM when something changed (keeps buttons steady under your finger while clocks tick)
+  function setHTML(el, html) { if (!el || el.__h === html) return false; el.__h = html; el.innerHTML = html; return true; }
   function gsBtn(act, icon, label, extra, badge) { return '<button class="gb' + (extra || '') + '" data-act="' + act + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + ic(icon) + '<span>' + esc(label) + '</span>' + (badge ? '<i class="gb-dot"></i>' : '') + '</button>'; }
   function oppColor(P) { return P.my >= 0 ? P.my ^ 1 : 1; }
   // the bot (or online opponent) says something: a speech bubble by their picture, read aloud for bots
@@ -12166,6 +12219,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     var barEl = oppTop ? $('#plTop') : $('#plBot'), stackEl = E.bub.parentNode;
     if (barEl && stackEl) {
       var bh = E.bub.offsetHeight, sr = stackEl.getBoundingClientRect(), br = barEl.getBoundingClientRect();
+      E.bub.style.left = (br.left - sr.left + 2) + 'px';
       if (oppTop) { var y = br.top - sr.top - bh - 8; E.bub.classList.toggle('over', br.top - bh - 8 < 0); E.bub.style.top = (br.top - bh - 8 < 0 ? br.bottom - sr.top + 6 : y) + 'px'; E.bub.style.bottom = 'auto'; }
       else { E.bub.style.top = (br.bottom - sr.top + 8) + 'px'; E.bub.style.bottom = 'auto'; }
     }
@@ -12198,17 +12252,17 @@ if (typeof module !== 'undefined') module.exports = AN;
     $$('#coach .offer').forEach(function (o) { notes += '<div class="gn-pill">' + o.innerHTML + '</div>'; });
     var pm = P.premoves && P.premoves.length ? '<div class="gn-pill">' + ic('queue') + ' ' + (P.premoves.length > 1 ? P.premoves.length + ' premoves' : 'Premove set') + ' <button class="btn sm ghost" data-act="clearpre">Cancel</button></div>' : '';
     if (P.mode === 'bot' && !P.over && !myTurn && P.thinking) notes += '';
-    E.note.innerHTML = notes + pm;
+    setHTML(E.note, notes + pm);
     // the buttons
     var b = '', opp = P.msgs.filter(function (m) { return m.from === 'opp'; }).length, unread = online && !spec && opp > (P.chatSeen | 0);
     var moves = S.main.length - 1;
     if (spec) b = gsBtn('flip', 'flip', 'Flip') + gsBtn('gs-moves', 'list', 'Moves') + gsBtn('leavewatch', 'home', 'Leave', ' main');
     else if (P.over) b = gsBtn('reviewgame', 'search', 'Review', ' main') + gsBtn(P.rematch === 'offered' ? 'rematchyes' : 'rematch', 'retry', P.rematch === 'asked' ? 'Asked…' : 'Rematch') + gsBtn('gs-new', 'plus', 'New game') + gsBtn('home', 'home', 'Home');
     else {
-      var undoOk = P.mode === 'local' || online || (P.mode === 'bot' && (P.takebacks || (P.misclickUntil && Date.now() < P.misclickUntil)));
+      var undoOk = P.mode === 'local' || online || (P.mode === 'bot' && P.takebacks);
       if (P.mode === 'bot' && P.cfg.hints) b += gsBtn('hintplay', 'bulb', P.hints > 0 ? 'Hint (' + P.hints + ')' : 'No hints', P.hints <= 0 ? ' off' : '');
       if (online && moves < 2) b += gsBtn('abort', 'x', 'Abort');
-      else if (undoOk) b += gsBtn(P.mode === 'bot' && !P.takebacks ? 'misclick' : 'takeback', 'undo', 'Undo');
+      else if (undoOk) b += gsBtn('takeback', 'undo', 'Undo');
       if (P.mode === 'local') b += gsBtn('flip', 'flip', 'Flip');
       b += gsBtn('draw', 'equal', 'Draw');
       var armed = P.resignArm && Date.now() - P.resignArm < 3500;
@@ -12216,7 +12270,13 @@ if (typeof module !== 'undefined') module.exports = AN;
       if (online) b += gsBtn('gs-chat', 'chat', 'Chat', '', unread);
       b += gsBtn('gs-more', 'more', 'More');
     }
-    E.bar.innerHTML = b;
+    setHTML(E.bar, b);
+    var gm = $('#gameMoves');
+    if (gm) {
+      var rows = '', m = S.main;
+      for (var i = 1; i < m.length; i += 2) rows += '<div class="mv-row"><span class="mv-n">' + ((i + 1) >> 1) + '.</span><span class="mv' + (i === m.length - 1 ? ' last' : '') + '">' + esc(fig(m[i].san)) + '</span><span class="mv' + (i + 1 === m.length - 1 ? ' last' : '') + '">' + (m[i + 1] ? esc(fig(m[i + 1].san)) : '') + '</span></div>';
+      if (setHTML(gm, rows || '<div class="gm-empty">Moves appear here</div>')) gm.scrollTop = gm.scrollHeight;
+    }
     gsBubble(P, E);
     if (P.over) renderResultCard(E); else if (E.rc) E.rc.hidden = true;
   }
@@ -12259,12 +12319,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     var o = S.play.over; if (o.winner !== -1 && (S.play.mode === 'local' || o.winner === S.play.my)) winGlow();
   };
   renderOverModal = function () { renderGameBar(); };
-  // no more floating undo pill: the Undo button in the bar is enabled for a few seconds instead
-  showUndoPill = function () {
-    var P = S.play; if (!P) return;
-    P.misclickUntil = Date.now() + 4000; renderGameBar();
-    clearTimeout(P.undoT); P.undoT = setTimeout(function () { if (S.play === P) renderGameBar(); }, 4100);
-  };
+  showUndoPill = function () { };
 
   /* ---------- moves, chat and more ---------- */
   function openMovesSheet() {
@@ -12339,7 +12394,7 @@ if (typeof module !== 'undefined') module.exports = AN;
     _rgb();
     var n = $('#gameNote'), P = S.play;
     if (GS.pending && (!P || P.over || view().fen !== GS.pending.fen)) GS.pending = null;
-    if (n && GS.pending) n.insertAdjacentHTML('afterbegin', '<div class="gn-pill confirm"><span>Play <b>' + esc(fig(GS.pending.san)) + '</b>?</span><div class="acts"><button class="btn sm primary" data-act="gs-confirm">' + ic('check') + ' Confirm</button><button class="btn sm" data-act="gs-cancel">Cancel</button></div></div>');
+    if (n && GS.pending) setHTML(n, '<div class="gn-pill confirm"><span>Play <b>' + esc(fig(GS.pending.san)) + '</b>?</span><div class="acts"><button class="btn sm primary" data-act="gs-confirm">' + ic('check') + ' Confirm</button><button class="btn sm" data-act="gs-cancel">Cancel</button></div></div>' + (n.__h || '').replace(/^<div class="gn-pill confirm">[\s\S]*?<\/div><\/div>/, ''));
   };
   var _gameAct = gameAct;
   gameAct = function (a, el) {
@@ -12542,6 +12597,94 @@ if (typeof module !== 'undefined') module.exports = AN;
     return false;
   }
 
+  /* ================= how it feels: transitions, haptics, bot timing, loading placeholders, updates ================= */
+  function motionOk() { return S.set.anim !== false && !S.set.calm && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+  // a short fade and slide when switching pages
+  var _pageShown = pageShown;
+  pageShown = function (v, id) {
+    var was = S.lastPage; S.lastPage = v;
+    var r = _pageShown.apply(this, arguments);
+    if (was && was !== v && motionOk()) {
+      var el = $('#' + PAGES[v]);
+      if (el) { el.classList.remove('vt-in'); void el.offsetWidth; el.classList.add('vt-in'); setTimeout(function () { el.classList.remove('vt-in'); }, 260); }
+    }
+    return r;
+  };
+
+  // haptics: a tick on taps, a thud on captures and checks, a pattern on wins (phones that support vibration)
+  function hapticTick(ms) { buzz(ms || 6); }
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('.btn,.gb,.abtn,.tile,.quick-play,.daily-card,#tabbar button,.seg button,.lk-sw');
+    if (b && !b.disabled) hapticTick(5);
+  }, { passive: true });
+  var _moveSound = moveSound;
+  moveSound = function (mv, pos) {
+    _moveSound(mv, pos);
+    if (!mv) return;
+    try { var p = pos.clone(); p.make(mv); if (p.inCheck() && !p.legal().length) buzz([20, 40, 30]); else if (p.inCheck()) buzz(18); else if (mv.captured) buzz(12); else buzz(4); } catch (e) { }
+  };
+  var _winGlow = winGlow;
+  winGlow = function () { buzz([30, 60, 30, 60, 60]); _winGlow(); };
+
+  // bots take human-like time: quick when the move is obvious, longer when it's complicated, faster with less time
+  function humanThink(P, pos, lines, uci, floor) {
+    var ply = S.main.length - 1, n = pos.legal().length, t;
+    if (n <= 1) t = 250;
+    else if (ply < 8) t = 350 + Math.random() * 450;
+    else {
+      var gap = lines.length > 1 ? Math.abs((lines[0].mate != null ? 3000 : lines[0].cp) - (lines[1].mate != null ? 3000 : lines[1].cp)) : 300;
+      var mv = C.moveFromUci(pos, uci), last = S.main[S.main.length - 1].mv;
+      var recapture = mv && mv.captured && last && last.captured && last.to === mv.to;
+      if (recapture) t = 300 + Math.random() * 400;
+      else if (gap >= 250) t = 500 + Math.random() * 600;               // one clearly best move
+      else if (gap <= 40 && n > 12) t = 1300 + Math.random() * 2000;      // several good options: think longer
+      else t = 800 + Math.random() * 1100;
+      if (pos.inCheck()) t *= 0.8;
+    }
+    if (P.clock) {
+      var left = clockNow(pos.turn), base = (P.tc && P.tc.base) || 300;
+      t *= base <= 180 ? 0.35 : base <= 600 ? 0.6 : 0.9;
+      t = Math.min(t, left / 30);
+    }
+    return Math.max(floor || 0, Math.round(t));
+  }
+
+  // grey placeholders while lists load, instead of spinners
+  function skelRows(n, cls) {
+    var r = ''; for (var i = 0; i < (n || 3); i++) r += '<div class="skel-row"><i class="sk-av"></i><span><i class="sk-l1" style="width:' + (45 + (i * 17) % 35) + '%"></i><i class="sk-l2" style="width:' + (30 + (i * 23) % 30) + '%"></i></span></div>';
+    return '<div class="skel' + (cls ? ' ' + cls : '') + '" aria-busy="true" aria-label="Loading">' + r + '</div>';
+  }
+
+  // wake the free server as soon as the site opens, so it's ready by the time someone taps Online
+  setTimeout(function () {
+    try { var u = (typeof HOSTED !== 'undefined' && HOSTED ? location.origin : httpOf(KL_SERVER).replace(/\/$/, '')) + '/health'; fetch(u, { mode: 'no-cors', cache: 'no-store' }).catch(function () { }); } catch (e) { }
+  }, 300);
+
+  // a new version was downloaded in the background
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
+    if (!e.data || e.data.t !== 'kl-update' || UPD_SHOWN) return; UPD_SHOWN = true;
+    notice({ icon: 'download', title: 'New version available', text: 'Refresh to get the latest Knightlight.', ms: 600000, key: 'kl-update',
+      actions: [{ label: 'Refresh', primary: true, fn: function () { if (S.play && !S.play.over && S.play.mode === 'online') { toast('Finish your game first'); return; } location.reload(); } }] });
+  });
+
+  // ask the service worker too, in case it found the update before this page was listening
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) [1500, 5000, 12000].forEach(function (ms) { setTimeout(function () { try { navigator.serviceWorker.controller.postMessage({ t: 'kl-check' }); } catch (e) { } }, ms); });
+  var UPD_SHOWN = false;
+  // battery: background game reviews pause when it's low (where the browser can tell)
+  var BATT = { low: false };
+  try { if (navigator.getBattery) navigator.getBattery().then(function (b) { var up = function () { BATT.low = !b.charging && b.level < 0.2; }; up(); b.addEventListener('levelchange', up); b.addEventListener('chargingchange', up); }); } catch (e) { }
+  insightsIdle = function () { return !(S.play && !S.play.over) && !S.reviewing && !S.drill && !document.hidden && !BATT.low && S.view !== 'board'; };
+
+  // don't analyse a board nobody is looking at: wait until the board is on screen
+  var _schedule = scheduleAnalysis;
+  scheduleAnalysis = function () {
+    if (S.view !== 'board') { S.analysisWaiting = true; return; }
+    S.analysisWaiting = false; return _schedule.apply(this, arguments);
+  };
+  var _showView2 = showView;
+  showView = function (v) { var r = _showView2.apply(this, arguments); if (v === 'board' && S.analysisWaiting && !S.play && !S.drill) scheduleAnalysis(); return r; };
+
   function sendChat(text) {
     text = String(text || '').trim(); if (!text || !S.play || S.play.mode !== 'online') return;
     S.play.msgs.push({ from: 'me', text: text.slice(0, 140), at: Date.now() }); netSend({ t: 'chat', text: text.slice(0, 140) });
@@ -12650,7 +12793,10 @@ if (typeof module !== 'undefined') module.exports = AN;
     var wm = /watch=([A-Za-z0-9]{6})/.exec(location.hash);
     if (wm) { history.replaceState(null, '', location.href.split('#')[0]); setTimeout(function () { openPlayMenu('online'); klsWatch(wm[1]); }, 300); }
     var qe = /[?&]engine=(\w+)/.exec(location.search);
-    bootAnalysisEngine(qe && ENGINES[qe[1]] ? qe[1] : 'sf19'); // the best engine that runs here; it falls back on its own
+    // the analysis engine starts the first time something needs it (not on the Play page), saving battery and memory
+    var bootKey = qe && ENGINES[qe[1]] ? qe[1] : 'sf19';
+    Engine.ready = { then: function (a, b) { return bootAnalysisEngine(bootKey).then(function () { return Engine.ready; }).then(a, b); }, catch: function (b) { return this.then(null, b); } };
+    var chip0 = $('#engineChip'); if (chip0) chip0.innerHTML = '<i class="dot"></i><span>Engine starts when needed</span>';
   }
   function bootAnalysisEngine(key) {
     var chip = $('#engineChip');

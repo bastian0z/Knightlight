@@ -85,14 +85,29 @@ const MANIFEST = JSON.stringify({
   icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
 });
 // network first (so updates arrive straight away), the last good copy when offline
-const SW = `const C = 'kl-1';
+const SW = `const C = 'kl-2';
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.add('/')).catch(() => {})); });
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+// open instantly from the saved copy, then fetch the newest page in the background and say when there's a new version
+let updated = false;
+self.addEventListener('message', (e) => { if (e.data && e.data.t === 'kl-check' && updated && e.source) e.source.postMessage({ t: 'kl-update' }); });
+async function refresh(cached) {
+  try {
+    const res = await fetch('/', { cache: 'no-cache' });
+    if (!res.ok) return;
+    const et = res.headers.get('ETag'), old = cached && cached.headers.get('ETag');
+    await (await caches.open(C)).put('/', res.clone());
+    if (cached && et && old && et !== old) { updated = true; (await self.clients.matchAll({ type: 'window' })).forEach((w) => w.postMessage({ t: 'kl-update' })); }
+  } catch (e) { }
+}
 self.addEventListener('fetch', (e) => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url); if (u.origin !== location.origin) return;
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(C).then((c) => c.put('/', cp)); } return res; }).catch(() => caches.match('/')));
+    e.respondWith(caches.open(C).then((c) => c.match('/')).then((m) => {
+      if (m) { e.waitUntil(refresh(m)); return m; }
+      return fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(C).then((c) => c.put('/', cp)); } return res; });
+    }).catch(() => caches.match('/')));
   } else if (['/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/manifest.webmanifest'].includes(u.pathname)) {
     e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => { const cp = res.clone(); caches.open(C).then((c) => c.put(r, cp)); return res; })));
   }

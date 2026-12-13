@@ -11,10 +11,13 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { createHub } from './hub.js';
 import { createAccounts, AcctError, cleanWords } from './db.js';
+import { createAnticheat } from './anticheat.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 8787;
 const accounts = createAccounts(process.env.DATABASE_URL);
+const PAGE_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'index.html');
+const anticheat = accounts ? createAnticheat({ accounts, pageFile: PAGE_FILE, onCase: () => { for (const w of wss.clients) if (w.__a && adminRole(w.__a) >= 2) send(w, { t: 'notify', kind: 'newcase' }); } }) : null;
 console.log(accounts ? 'Accounts: on (database connected)' : 'Accounts: off — set DATABASE_URL to turn them on');
 
 /* ---------------- the page: compressed once, cached with ETag, locked down with CSP ---------------- */
@@ -119,6 +122,12 @@ const hub = createHub({
   onResult: async (g) => {
     if (!accounts) return {};
     const r = await accounts.recordGame(g);
+    // fair-play screen (runs in the background; staff review anything it finds)
+    try {
+      let ratings = r.speed ? { white: r.white.old, black: r.black.old } : null;
+      if (!ratings) { const rows = await accounts.ratingsFor([g.white, g.black]); const rt = (id) => { const u = rows.find((x) => x.id === id); return u ? u.r_blitz : null; }; ratings = { white: rt(g.white), black: rt(g.black) }; }
+      if (anticheat) anticheat.afterGame({ gameId: r.gameId, white: g.white, black: g.black, score: g.score, plies: g.plies, moves: g.moves, times: g.times, sig: g.sig, ratings });
+    } catch (e) { console.error('anticheat screen', e.message); }
     // let other open tabs of both players know their rating changed
     if (r.speed) [r.white, r.black].forEach((p) => notifyUser(p.id, { kind: 'rating', speed: r.speed, r: p.new, delta: p.new - p.old }));
     return r;
@@ -142,6 +151,7 @@ async function pushPresence(uid, st, only) {
 }
 function attachUser(ws, user) {
   const a = ws.__a; if (a.user && a.user.id !== user.id) detachUser(ws);
+  if (accounts) accounts.seen(user.id);
   a.user = user; a.name = user.name;
   let set = presence.get(user.id); const first = !set || !socketsOf(user.id).length;
   if (!set) presence.set(user.id, (set = new Set()));
@@ -160,16 +170,19 @@ function kickUser(uid, msg) {
 
 // per-message-type limits: [max, window ms, counted per 'ip' | 'user' | 'ws']
 const LIMITS = {
+  punishments: [30, 60e3, 'ip'], appeal: [6, 3600e3, 'ip'],
   signup: [10, 3600e3, 'ip'], login: [30, 600e3, 'ip'], auth: [60, 600e3, 'ip'], recover: [6, 3600e3, 'ip'],
   logout: [30, 600e3, 'ws'], sync: [30, 60e3, 'user'], passwd: [10, 3600e3, 'user'], delacct: [10, 3600e3, 'user'], mkrec: [5, 3600e3, 'user'],
   sessions: [30, 600e3, 'user'], revoke: [30, 600e3, 'user'], bio: [20, 3600e3, 'user'],
   profile: [60, 60e3, 'ws'], search: [40, 60e3, 'ws'], friends: [30, 60e3, 'ws'], friend: [60, 3600e3, 'user'],
   invite: [15, 300e3, 'user'], invresp: [30, 300e3, 'user'], admin: [300, 600e3, 'user'],
-  dm: [30, 60e3, 'user'], badgeshow: [30, 600e3, 'user'], dmhist: [60, 60e3, 'user'], block: [30, 3600e3, 'user'], blocks: [30, 60e3, 'user'],
+  dm: [30, 60e3, 'user'], badgeshow: [30, 600e3, 'user'], ratinghist: [30, 60e3, 'user'],
+  clubs: [40, 60e3, 'user'], club: [60, 60e3, 'user'], clubcreate: [5, 3600e3, 'user'], clubjoin: [20, 3600e3, 'user'], clubleave: [20, 3600e3, 'user'],
+  clubmanage: [60, 600e3, 'user'], clubsay: [20, 60e3, 'user'], clubinvite: [30, 3600e3, 'user'], dmhist: [60, 60e3, 'user'], block: [30, 3600e3, 'user'], blocks: [30, 60e3, 'user'],
   report: [10, 3600e3, 'user'], avatar: [30, 3600e3, 'user'], rename: [6, 3600e3, 'user'], twofa: [20, 600e3, 'user'], game: [60, 60e3, 'ws'], recent: [30, 60e3, 'user'], notifs: [30, 60e3, 'user'], notifseen: [30, 60e3, 'user'], counts: [30, 60e3, 'user'], leaders: [40, 60e3, 'ws']
 };
 const ACCT = new Set(Object.keys(LIMITS));
-const AUTHLESS = new Set(['signup', 'login', 'auth', 'recover', 'profile', 'leaders', 'game']);
+const AUTHLESS = new Set(['signup', 'login', 'auth', 'recover', 'profile', 'leaders', 'game', 'punishments', 'appeal']);
 // admin powers only count once two-factor sign-in is on
 // staff powers (moderators and admins) only count once two-factor sign-in is on
 const adminRole = (a) => (a.user && a.user.role >= 1 && a.user.twofa ? 2 : 0);
@@ -193,6 +206,15 @@ async function onAccount(ws, m) {
           twofa: r.user.twofa, av: r.user.av, prevName: r.user.prevName, nameChanged: r.user.nameChanged });
       }
       case 'logout': await accounts.logout(a.token); detachUser(ws); return reply({ ok: true });
+      // punishments and appeals: signed-in players, or suspended players with the appeal pass they got at sign-in
+      case 'punishments': case 'appeal': {
+        const uid = a.user ? a.user.id : accounts.appealUid(m.appeal);
+        if (!uid) return reply({ ok: false, code: 'auth', err: 'Sign in again to see this' });
+        if (m.t === 'punishments') return reply({ ok: true, list: await accounts.punishmentsOf(uid, false) });
+        await accounts.appeal(uid, m.pid, m.body);
+        for (const w of wss.clients) if (w.__a && adminRole(w.__a) >= 2) send(w, { t: 'notify', kind: 'newappeal' });
+        return reply({ ok: true });
+      }
       case 'sync': {
         const r = await accounts.save(a.user.id, m.ver, m.data, m.sum);
         return reply(r.conflict ? { ok: false, conflict: true, data: r.data, ver: r.ver } : { ok: true, ver: r.ver });
@@ -263,6 +285,7 @@ async function onAccount(ws, m) {
       case 'report': {
         const r = await accounts.report(a.user.id, m.id | 0, String(m.reason || ''), m.note, m.context);
         if (!r.dup) for (const w of wss.clients) if (w.__a && adminRole(w.__a) >= 2) send(w, { t: 'notify', kind: 'newreport' });
+        if (!r.dup && m.reason === 'cheat' && anticheat) anticheat.onReport(a.user.id, m.id | 0).catch(() => { });
         return reply({ ok: true, dup: !!r.dup });
       }
       case 'notifs': return reply({ ok: true, list: await accounts.notifs(a.user.id) });
@@ -276,6 +299,29 @@ async function onAccount(ws, m) {
         return reply({ ok: true, speed, list: await accounts.leaders(speed, a.user ? a.user.id : 0, !!m.friends && !!a.user) });
       }
       case 'badgeshow': return reply({ ok: true, show: await accounts.setShow(a.user.id, m.show) });
+      case 'ratinghist': return reply({ ok: true, list: await accounts.ratingHistory(a.user.id) });
+      case 'clubs': return reply({ ok: true, ...(await accounts.clubsFor(a.user.id, m.q)) });
+      case 'club': return reply({ ok: true, club: await accounts.club(a.user.id, m.id, adminRole(a)) });
+      case 'clubcreate': return reply({ ok: true, ...(await accounts.clubCreate(a.user.id, m.name, m.about, m.open)) });
+      case 'clubjoin': {
+        const inv = (a.clubInvites || []).includes(m.id | 0);
+        return reply(await accounts.clubJoin(a.user.id, m.id, inv || (await accounts.hasClubInvite(a.user.id, m.id | 0))));
+      }
+      case 'clubleave': return reply(await accounts.clubLeave(a.user.id, m.id));
+      case 'clubmanage': return reply(await accounts.clubManage(a.user.id, m.id, { op: String(m.op || ''), uid: m.uid, about: m.about, open: m.open }, adminRole(a) >= 2));
+      case 'clubinvite': {
+        const role = await accounts.clubRole(a.user.id, m.id); if (role === null) return reply({ ok: false, err: 'Join the club first' });
+        if (!(await accounts.areFriends(a.user.id, m.to | 0))) return reply({ ok: false, err: 'You can only invite friends' });
+        const c = await accounts.club(a.user.id, m.id, 0), from = { id: a.user.id, name: a.user.name, av: a.user.av || null };
+        await accounts.addClubInvite(m.to | 0, c.id);
+        notifyUser(m.to | 0, { kind: 'clubinvite', from, club: { id: c.id, name: c.name } }); storeNotif(m.to | 0, 'clubinvite', { from, club: { id: c.id, name: c.name } });
+        return reply({ ok: true });
+      }
+      case 'clubsay': {
+        const r = await accounts.clubSay(a.user.id, m.id, m.body);
+        r.members.forEach((uid) => socketsOf(uid).forEach((w) => { if (w !== ws) send(w, { t: 'notify', kind: 'clubmsg', club: m.id | 0, msg: r.msg }); }));
+        return reply({ ok: true, msg: r.msg });
+      }
       case 'avatar': {
         const av = await accounts.setAvatar(a.user.id, m.av);
         socketsOf(a.user.id).forEach((w) => { if (w.__a.user) w.__a.user.av = av === 'i:0' ? null : av; });
@@ -300,7 +346,7 @@ async function onAccount(ws, m) {
       case 'admin': return reply(await adminOp(ws, a, m));
     }
   } catch (e) {
-    if (e instanceof AcctError) { if (e.code === 'banned' || e.code === 'expired') detachUser(ws); return reply({ ok: false, code: e.code, err: e.message }); }
+    if (e instanceof AcctError) { if (e.code === 'banned' || e.code === 'expired') detachUser(ws); return reply({ ok: false, code: e.code, err: e.message, ...(e.appeal ? { appeal: e.appeal, until: e.until, reason: e.reason } : {}) }); }
     console.error('account error', m.t, e.message);
     return reply({ ok: false, err: 'Database unavailable, try again soon' });
   }
@@ -343,11 +389,12 @@ async function adminOp(ws, a, m) {
       if (r && r.datachanged) notifyUser(r.datachanged, { kind: 'datachanged' });
       if (r && r.renamed) socketsOf(r.renamed).forEach((w) => { if (w.__a.user) { w.__a.user.name = r.name; w.__a.name = r.name; } send(w, { t: 'notify', kind: 'renamed', name: r.name, byStaff: true }); });
       if (r && r.muted) socketsOf(r.muted).forEach((w) => { if (w.__a.user) w.__a.user.mutedUntil = r.until; send(w, { t: 'notify', kind: 'muted', until: r.until }); });
+      if (r && r.appealed) { notifyUser(r.appealed, { kind: 'appeal', accepted: r.accepted }); }
       if (r && r.thank) { storeNotif(r.thank, 'report', { outcome: r.dismissed ? 'reviewed' : 'actioned' }); notifyUser(r.thank, { kind: 'reportdone' }); }
       if (r && r.kick) {
         const msgs = { ban: 'This account was suspended.', signout: 'You were signed out by an admin.', kick: 'You were disconnected by an admin.', rename: 'Your username was changed by an admin. Please sign in again.', resetpw: 'Your password was reset by an admin.', delete: 'This account was deleted.', setrole: 'Your account role changed.' };
         if (op === 'setrole') { socketsOf(r.kick).forEach((w) => { if (w.__a.user) w.__a.user.role = r.role; send(w, { t: 'notify', kind: 'role', role: r.role }); }); }
-        else if (op === 'undo' || op === 'resolve') kickUser(r.kick, 'This account was suspended.');
+        else if (op === 'undo' || op === 'resolve' || op === 'caseresolve') kickUser(r.kick, 'This account was suspended.');
         else kickUser(r.kick, msgs[op]);
       }
       return { ok: true, data: r };

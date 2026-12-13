@@ -83,9 +83,12 @@ export function createHub(A) {
     const me = r[role].uid, other = r[role === 'host' ? 'guest' : 'host'].uid;
     const white = rep.my === 'w' ? me : other, black = rep.my === 'w' ? other : me;
     const myScore = rep.out === 'win' ? 1 : rep.out === 'draw' ? 0.5 : 0, score = rep.my === 'w' ? myScore : 1 - myScore;
-    const tc = r.tc || 'none'; r.rep = {};
+    const tc = r.tc || 'none', reps = r.rep || {}; r.rep = {};
+    const hostColor = role === 'host' ? rep.my : (rep.my === 'w' ? 'b' : 'w'), mt = r.mt || { host: [], guest: [] };
+    const times = hostColor === 'w' ? { white: mt.host, black: mt.guest } : { white: mt.guest, black: mt.host };
+    const sig = hostColor === 'w' ? { white: reps.host && reps.host.sig, black: reps.guest && reps.guest.sig } : { white: reps.guest && reps.guest.sig, black: reps.host && reps.host.sig };
     if (rep.plies < 2) { tellRoom(code, { t: 'rated', gid, unrated: 'Games that end before both players move aren\'t rated.' }); return; }
-    Promise.resolve(A.onResult({ white, black, score, tc, reason: rep.reason, plies: rep.plies, moves: rep.moves }))
+    Promise.resolve(A.onResult({ white, black, score, tc, reason: rep.reason, plies: rep.plies, moves: rep.moves, times, sig }))
       .then((res) => tellRoom(code, { t: 'rated', gid, ...res }))
       .catch(() => { });
   }
@@ -173,7 +176,12 @@ export function createHub(A) {
             if (r && a.role === 'host') {
               const t = m.d.tc && typeof m.d.tc === 'object' ? (+m.d.tc.base / 60) + '+' + (m.d.tc.inc | 0) : String(m.d.tc || 'none');
               r.gid = clean(m.d.id, 24); r.tc = TCS.has(t) ? t : 'none'; r.rep = {}; r.gameAt = Date.now();
+              r.mt = { host: [], guest: [] }; r.lastAt = Date.now(); // move times measured here, for fair-play checks
             }
+          }
+          if (m.d && m.d.t === 'move' && (a.role === 'host' || a.role === 'guest')) {
+            const r2 = rooms.get(a.room);
+            if (r2 && r2.mt && r2.mt[a.role].length < 400) { const now = Date.now(); r2.mt[a.role].push(now - (r2.lastAt || now)); r2.lastAt = now; }
           }
           const out = { t: 'relay', from: a.role, d: m.d };
           if (m.to !== 'spec') { const p = partnerOf(ws, a); if (p) A.send(p, out); }
@@ -188,7 +196,8 @@ export function createHub(A) {
           const out = ['win', 'loss', 'draw'].includes(m.out) ? m.out : null; if (!out) break;
           r.rep = r.rep || {};
           r.rep[a.role] = { my: m.my === 'b' ? 'b' : 'w', out, reason: clean(m.reason, 24), plies: Math.max(0, Math.min(2000, m.plies | 0)),
-            moves: typeof m.moves === 'string' ? m.moves.slice(0, 6000).replace(/[^a-h1-8qrbn ]/g, '') : '' };
+            moves: typeof m.moves === 'string' ? m.moves.slice(0, 6000).replace(/[^a-h1-8qrbn ]/g, '') : '',
+            sig: m.sig && typeof m.sig === 'object' ? { blur: Math.max(0, Math.min(999, m.sig.blur | 0)), back: Math.max(0, Math.min(999, m.sig.back | 0)), away: Math.max(0, Math.min(36e5, m.sig.away | 0)) } : null };
           settle(a.room, r, false);
           break;
         }

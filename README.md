@@ -66,6 +66,12 @@ Players can be in up to 5 clubs, and a club holds up to 100 members. Each club h
 ## Insights
 Insights are worked out in the player's browser, not on the server. Each finished game against a bot or online opponent gets a quick engine review while the player isn't playing. The summary is saved with the player's progress, so it syncs across devices. The rating chart comes from the player's rated online games, leaving out any game an admin removed points from.
 
+## Looks and themes
+- **Colour presets:** Black (the default: pure black with a blue accent), Navy, Warm, Forest, Grape and Light. Players can also pick their own background, card, text and accent colours.
+- **Saved themes:** a theme stores the colours, board, pieces and sound pack. Up to 12 can be saved and shared with a code or a link (`/?look=KL1.…`). Opening a link offers to apply the theme.
+- **Per-mode boards:** puzzles and lessons, and analysis, can each use a different board and piece set from games.
+- **Sync:** everything is part of the player's settings, so it follows their account.
+
 ## Fair play (anticheat)
 Every online game is screened when it ends. The screen uses:
 - move times measured by the server

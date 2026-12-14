@@ -9,19 +9,21 @@ All files sit in one folder, with no subfolders.
 | `hub.js` | Online play: quick match, lobby, private codes, spectating, reconnects (with seat tokens) |
 | `db.js` | Accounts, cloud saves, friends, clubs, punishments, appeals and admin tools (Postgres) |
 | `anticheat.js` | Fair-play checks: screens online games and runs Stockfish on the server for flagged ones |
-| `package.json` | Tells Render to install `ws` and `pg`, then run `npm start` |
+| `push.js` | Push notifications that reach players even when Knightlight is closed |
+| `chess.js` | The chess rules, so the server can check every move in daily games |
+| `package.json` | Tells Render to install `ws`, `pg` and `web-push`, then run `npm start` |
 | `render.yaml` | Render setup (free plan), which asks for `DATABASE_URL` |
 
 ## Update an existing deploy
 
-1. In your GitHub repo, upload all 8 files and replace the old ones.
+1. In your GitHub repo, upload all 10 files and replace the old ones.
 2. Commit. Render redeploys on its own.
 3. The database updates itself the first time the new server starts. Existing accounts keep working.
 
 ## First-time setup
 
 1. **Database:** on neon.com, create a free project. No card is needed. Click **Connect** and copy the connection string.
-2. **Code:** upload the 7 files to a GitHub repo.
+2. **Code:** upload the 10 files to a GitHub repo.
 3. **Server:** on render.com, choose **New → Blueprint**, pick the repo, and paste the Neon string when it asks for `DATABASE_URL`.
 
 In Render's **Logs**, you should see `Accounts: on (database connected)`.
@@ -49,9 +51,35 @@ The staff page:
 
 - Every finished online game is saved with its moves. Its replay link looks like `/g/123` and opens for anyone, even when they're not signed in.
 
+## Chats
+
+- The **Social** tab opens on **Chats**, next to Friends, Clubs and Leaders.
+- Players can message one friend or start a group of up to 10 friends. Chats show when a message was seen and when someone is typing.
+- Players can react to a message, reply to it, and edit or delete their own messages for 10 minutes. Others see "Message deleted", but the text stays in the database so staff can still see it in reports.
+- Players can share chess things into a chat: a challenge, a daily game, the board position, or the game on the board.
+- Players can mute a chat for 1 hour, 8 hours or until they turn it back on.
+- Each player chooses who can message them: friends (the default), friends and club mates, or anyone. Messages from strangers land in **Message requests** first.
+- Older direct messages are copied into the new chats once, the first time the new server starts.
+
+## Notifications
+
+- Knightlight asks players to turn on notifications right after they sign in. If they say "not now", it asks again after a week.
+- Notifications arrive even when Knightlight is closed. They cover challenges, friend requests, messages, your move (online and daily games), club chat and appeal answers. Tapping one opens the right place.
+- Players choose which kinds they get and can set quiet hours.
+- No notification is sent while the app is on screen; the in-app alert covers that.
+- On iPhone and iPad, notifications work once Knightlight is added to the Home Screen (iOS 16.4 or newer). The app explains this step.
+- **Nothing to set up:** the server creates its notification keys and keeps them in the database. To use your own keys instead, add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (for example `mailto:you@example.com`) in Render's Environment settings.
+
+## Time controls
+
+- **Presets:** bullet (30 s, 1 min, 1 | 1, 2 | 1), blitz (3 min, 3 | 2, 5 min, 5 | 3), rapid (10 min, 10 | 5, 15 | 10, 20 min) and classical (30 min, 30 | 20, 60 min, 90 | 30), plus no clock.
+- **Custom:** sliders set anything from 15 seconds to 3 hours, with 0 to 60 seconds added per move.
+- **Different time per side:** for bot games and two players on one device.
+- **Daily games:** friends get 1, 2, 3 or 7 days per move. The server checks every move and reminds players when less than 3 hours are left. Running out of time loses the game. A daily game where nobody moved is cancelled instead.
+
 ## Ratings
 
-- Online games with a clock are rated separately as bullet (1 min), blitz (3–5 min) or rapid (10+ min). Games with no clock are casual.
+- Online games with a preset clock are rated separately as bullet, blitz, rapid or classical. Custom times, daily games and games with no clock are casual.
 - Everyone starts at 1200. A rating shows **?** until 5 games are played.
 - A result only counts when both players' apps agree on it, or when a player reports their own loss. If only the winner reports (the other app is gone), it counts after 45 seconds.
 
@@ -110,11 +138,12 @@ Any staff member can decide an appeal. Accepting it lifts the punishment: the ba
 - **Two-factor sign-in:** optional for players, required for admins. Codes are standard 6-digit TOTP; each code works once.
 - **Recovery and devices:** one-time recovery codes take the place of email. Players can see their devices and sign out any of them.
 - **Games:** each seat in an online game has a secret token, so nobody else can take a disconnected player's place.
-- **Chat:** messages between friends, in-game chat, bios and usernames go through a bad-word filter. Blocked players can't message, challenge or add you.
+- **Chat:** messages, in-game chat, group names, bios and usernames go through a bad-word filter. Blocked players can't message, challenge or add you. Only members can read a chat, and only friends can be added to a group.
+- **Push:** notification addresses are only accepted from signed-in players, are tied to their account, and are removed when a browser reports them gone.
 - **Rate limits:** every message type has its own limit. On top of that, each connection gets 25 messages/s (bursts of 80), each IP gets 16 connections, chat is capped at 5 messages per 10 s, and pages are capped at 300 requests per minute.
 
 ## Storage
 
-- New tables (messages, notifications, reports, blocks, rated games) are created automatically on start. Each conversation keeps its last 300 messages, and each player's inbox its last 100 items.
+- New tables (chats, messages, notifications, push addresses, daily games, reports, blocks, rated games) are created automatically on start. Each chat keeps its last 1,000 messages, and each player's inbox its last 100 items. Each player keeps at most 8 devices for notifications.
 - Moves are stored at 1 byte each, and each player's save is one compressed record. Unchanged saves are skipped.
 - The page is sent compressed: about 7 MB instead of 10 MB. Repeat visits reuse the browser's copy.

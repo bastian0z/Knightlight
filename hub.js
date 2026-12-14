@@ -10,9 +10,10 @@
 // (their opponent's app is gone). Reports that disagree make the game unrated.
 
 import crypto from 'node:crypto';
+import { validTc } from './db.js';
 
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const TCS = new Set(['none', '1+0', '3+2', '5+0', '10+0', '30+0']);
+const okTc = (t) => validTc(t) || null; // presets are rated, custom times are casual (see db.js)
 const MAX_MSG = 8192;
 const ROOM_TTL = 15 * 60e3; // forget a room 15 min after both players have gone
 
@@ -113,7 +114,7 @@ export function createHub(A) {
           if (blocked(ws)) break;
           leaveRoom(ws, a); a.q = null;
           const code = newCode(); rooms.set(code, { created: Date.now() });
-          a.pub = m.pub ? { tc: TCS.has(m.tc) ? m.tc : 'none', color: ['w', 'b', 'r'].includes(m.color) ? m.color : 'r' } : null;
+          a.pub = m.pub ? { tc: okTc(m.tc) || 'none', color: ['w', 'b', 'r'].includes(m.color) ? m.color : 'r' } : null;
           const seat = take(ws, a, code, 'host');
           A.send(ws, { t: 'hosted', room: code, pub: !!a.pub, seat });
           if (a.pub) pushLobby();
@@ -146,7 +147,7 @@ export function createHub(A) {
         }
         case 'quick': {
           if (blocked(ws)) break;
-          const tc = TCS.has(m.tc) ? m.tc : '5+0';
+          const tc = okTc(m.tc) && m.tc !== 'none' ? okTc(m.tc) : '5+0';
           leaveRoom(ws, a);
           const other = live(ws).find((w) => { const o = A.att(w); return o.q === tc && !o.room && !(a.user && o.user && o.user.id === a.user.id); });
           if (other) {
@@ -175,7 +176,7 @@ export function createHub(A) {
             const r = rooms.get(a.room);
             if (r && a.role === 'host') {
               const t = m.d.tc && typeof m.d.tc === 'object' ? (+m.d.tc.base / 60) + '+' + (m.d.tc.inc | 0) : String(m.d.tc || 'none');
-              r.gid = clean(m.d.id, 24); r.tc = TCS.has(t) ? t : 'none'; r.rep = {}; r.gameAt = Date.now();
+              r.gid = clean(m.d.id, 24); r.tc = okTc(t) || 'none'; r.rep = {}; r.gameAt = Date.now();
               r.mt = { host: [], guest: [] }; r.lastAt = Date.now(); // move times measured here, for fair-play checks
             }
           }
@@ -184,7 +185,10 @@ export function createHub(A) {
             if (r2 && r2.mt && r2.mt[a.role].length < 400) { const now = Date.now(); r2.mt[a.role].push(now - (r2.lastAt || now)); r2.lastAt = now; }
           }
           const out = { t: 'relay', from: a.role, d: m.d };
-          if (m.to !== 'spec') { const p = partnerOf(ws, a); if (p) A.send(p, out); }
+          if (m.to !== 'spec') {
+            const p = partnerOf(ws, a); if (p) A.send(p, out);
+            if (p && m.d && m.d.t === 'move' && A.onMove && a.user) { const pa = A.att(p); if (pa && pa.user && pa.vis === false) A.onMove(pa.user.id, a.user, a.room); }
+          }
           specs(a.room, ws).forEach((s) => A.send(s, out));
           break;
         }

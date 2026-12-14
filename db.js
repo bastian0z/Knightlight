@@ -2,6 +2,7 @@
 // Storage stays small: password hashes / tokens are raw bytes, each save is one compressed blob,
 // and games inside it are packed by the app at ~1 byte per move.
 import pg from 'pg';
+import CC from './chess.js';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { promisify } from 'node:util';
@@ -63,6 +64,8 @@ alter table kl_users add column if not exists r_rapid smallint not null default 
 alter table kl_users add column if not exists n_bullet integer not null default 0;
 alter table kl_users add column if not exists n_blitz integer not null default 0;
 alter table kl_users add column if not exists n_rapid integer not null default 0;
+alter table kl_users add column if not exists r_classical smallint not null default 1200;
+alter table kl_users add column if not exists n_classical integer not null default 0;
 alter table kl_users add column if not exists muted_until timestamptz;
 alter table kl_users add column if not exists admin_note text;
 create table if not exists kl_blocks (
@@ -150,7 +153,44 @@ create index if not exists kl_cases_open on kl_cases(status, score desc, id);
 create table if not exists kl_checks (
   id bigserial primary key, uid integer, game_id bigint, at timestamptz not null default now(), score smallint, flagged boolean not null default false, why text
 );
-create table if not exists kl_activity (day date not null default current_date, uid integer not null references kl_users(id) on delete cascade, primary key (day, uid));`;
+create table if not exists kl_activity (day date not null default current_date, uid integer not null references kl_users(id) on delete cascade, primary key (day, uid));
+create table if not exists kl_meta (k text primary key, v text);
+create table if not exists kl_convs (
+  id bigserial primary key, kind text not null default 'dm', name text, owner integer references kl_users(id) on delete set null,
+  dm_key text unique, created_at timestamptz not null default now(), last_at timestamptz not null default now()
+);
+create table if not exists kl_conv_members (
+  conv bigint not null references kl_convs(id) on delete cascade, uid integer not null references kl_users(id) on delete cascade,
+  role smallint not null default 0, last_read bigint not null default 0, muted_until timestamptz, request boolean not null default false,
+  hidden boolean not null default false, joined_at timestamptz not null default now(), primary key (conv, uid)
+);
+create index if not exists kl_conv_members_uid on kl_conv_members(uid);
+create table if not exists kl_msgs (
+  id bigserial primary key, conv bigint not null references kl_convs(id) on delete cascade, uid integer references kl_users(id) on delete set null,
+  body text, card jsonb, reply_to bigint, reactions jsonb, edited_at timestamptz, deleted boolean not null default false, sys boolean not null default false,
+  at timestamptz not null default now()
+);
+create index if not exists kl_msgs_conv on kl_msgs(conv, id desc);
+alter table kl_users add column if not exists msg_privacy text not null default 'friends';
+alter table kl_users add column if not exists push_prefs jsonb;
+create table if not exists kl_push (
+  id bigserial primary key, uid integer not null references kl_users(id) on delete cascade, endpoint text not null unique,
+  p256dh text not null, auth text not null, created_at timestamptz not null default now()
+);
+create index if not exists kl_push_uid on kl_push(uid);
+create table if not exists kl_daily (
+  id bigserial primary key, white integer references kl_users(id) on delete cascade, black integer references kl_users(id) on delete cascade,
+  inviter integer, days smallint not null default 3, status smallint not null default 0, moves text not null default '',
+  result text, reason text, draw_by integer, deadline timestamptz, reminded boolean not null default false,
+  created_at timestamptz not null default now(), moved_at timestamptz, game_id bigint
+);
+create index if not exists kl_daily_w on kl_daily(white, status);
+create index if not exists kl_daily_b on kl_daily(black, status);
+create index if not exists kl_daily_due on kl_daily(deadline) where status = 1;`;
+const DAILY_DAYS = [1, 2, 3, 7];
+const REACTS = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
+const EDIT_WINDOW = 10 * 60e3; // players can edit or delete their own message for 10 minutes
+const GROUP_MAX = 10;
 const PUN_NAMES = { warn: 'Warning', mute: 'Mute', suspend: 'Suspension', ban: 'Permanent ban', void: 'Rating points removed' };
 const APPEAL_SECRET = process.env.APPEAL_SECRET || crypto.randomBytes(32).toString('hex');
 function appealToken(uid) { const exp = Date.now() + 6 * 3600e3, body = uid + '.' + exp; return body + '.' + crypto.createHmac('sha256', APPEAL_SECRET).update(body).digest('base64url').slice(0, 32); }
@@ -170,7 +210,7 @@ const CLUB_MAX = 100, CLUBS_PER_PLAYER = 5, CLUB_NAME_RE = /^[A-Za-z0-9 _'-]{3,2
 /* ---------- badges and status ---------- */
 // status 1 = "higher status": check mark next to their name, highlighted profile, their reports go first, small search boost
 const BADGES = { verified: { name: 'Verified', status: 1 }, founder: { name: 'Founder', status: 0 } };
-const SPEED_NAMES_S = { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapid' };
+const SPEED_NAMES_S = { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapid', classical: 'Classical' };
 // what moderators may do; everything else is admin-only
 const MOD_OPS = new Set(['stats', 'users', 'staff', 'warn', 'mute', 'unmute', 'ban', 'unban', 'banned', 'note', 'reports', 'queue', 'next', 'open', 'release', 'resolve', 'player', 'audit', 'undo', 'kick',
   'casenext', 'caseopen', 'caserelease', 'caseresolve', 'cases', 'appealnext', 'appealopen', 'appealrelease', 'appealresolve', 'appeals', 'stats2']);
@@ -232,11 +272,19 @@ function nameIsBad(name) {
   if (name.split(/[_0-9]+/).some((p) => p.length > 1 && isBadWord(p))) return true;
   return NAME_BAD.some((r) => n.includes(r));
 }
-const SPEEDS = ['bullet', 'blitz', 'rapid'];
+const SPEEDS = ['bullet', 'blitz', 'rapid', 'classical'];
+// ready-made time controls (minutes+seconds per move) are rated; custom ones are casual
+export const PRESET_TCS = new Set(['0.5+0', '1+0', '1+1', '2+1', '3+0', '3+2', '5+0', '5+3', '10+0', '10+5', '15+10', '20+0', '30+0', '30+20', '60+0', '90+30']);
+export function validTc(t) {
+  t = String(t || ''); if (t === 'none') return 'none';
+  const m = /^(\d{1,3}(?:\.\d{1,2})?)\+(\d{1,2})$/.exec(t); if (!m) return null;
+  const base = +m[1], inc = +m[2]; if (base < 0.25 || base > 180 || inc > 60) return null;
+  return String(Math.round(base * 100) / 100) + '+' + inc;
+}
 export function speedOf(tc) {
-  const m = /^(\d+)\+(\d+)$/.exec(String(tc || '')); if (!m) return null;
-  const est = +m[1] * 60 + 40 * +m[2];
-  return est < 180 ? 'bullet' : est < 480 ? 'blitz' : 'rapid';
+  if (!PRESET_TCS.has(String(tc || ''))) return null;
+  const m = /^([\d.]+)\+(\d+)$/.exec(String(tc)), est = +m[1] * 60 + 40 * +m[2];
+  return est < 180 ? 'bullet' : est < 480 ? 'blitz' : est < 1500 ? 'rapid' : 'classical';
 }
 const REPORT_REASONS = { cheat: 'Cheating', abuse: 'Abuse or harassment', name: 'Bad username or bio', spam: 'Spam', afk: 'Stalling or leaving games', other: 'Something else' };
 
@@ -263,7 +311,7 @@ function checkNewPass(pass, name) {
 }
 const recNorm = (c) => { let s = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (s.length === 22 && s.startsWith('KL')) s = s.slice(2); return s; };
 const fmtUser = (r, extra) => ({ id: r.id, name: r.name, role: r.role | 0, av: r.avatar || null, v: (r.badges || '').split(',').includes('verified') ? 1 : 0, ...extra });
-const ratingsOf = (u) => ({ bullet: { r: u.r_bullet, n: u.n_bullet }, blitz: { r: u.r_blitz, n: u.n_blitz }, rapid: { r: u.r_rapid, n: u.n_rapid } });
+const ratingsOf = (u) => ({ bullet: { r: u.r_bullet, n: u.n_bullet }, blitz: { r: u.r_blitz, n: u.n_blitz }, rapid: { r: u.r_rapid, n: u.n_rapid }, classical: { r: u.r_classical || 1200, n: u.n_classical | 0 } });
 const gameRow = (g) => ({ id: +g.id, at: +g.at, white: { id: g.white, name: g.wn || 'Deleted', old: g.w_old, new: g.w_new }, black: { id: g.black, name: g.bn || 'Deleted', old: g.b_old, new: g.b_new }, result: g.result === 1 ? '1-0' : g.result === 2 ? '0-1' : '1/2-1/2', speed: g.speed, tc: g.tc, reason: g.reason, plies: g.plies });
 // Postgres 'infinity' (a permanent ban) arrives as the number Infinity, which new Date() can't read
 const future = (t) => t === Infinity || (!!t && t !== -Infinity && +new Date(t) > Date.now());
@@ -290,8 +338,16 @@ export function createAccounts(url) {
   const pool = new pg.Pool({ connectionString: url, max: 4, idleTimeoutMillis: 10000, connectionTimeoutMillis: 20000 });
   pool.on('error', () => { });
   let ready = null;
+  async function migrateDms() {
+    const done = await pool.query(`select 1 from kl_meta where k = 'dms_migrated'`); if (done.rows.length) return;
+    await pool.query(`insert into kl_convs (kind, dm_key, created_at, last_at) select 'dm', least(a, b) || '-' || greatest(a, b), min(at), max(at) from kl_dms group by least(a, b), greatest(a, b) on conflict (dm_key) do nothing`);
+    await pool.query(`insert into kl_conv_members (conv, uid) select c.id, x.u from kl_convs c cross join lateral (values (split_part(c.dm_key, '-', 1)::int), (split_part(c.dm_key, '-', 2)::int)) x(u) where c.kind = 'dm' and exists (select 1 from kl_users where id = x.u) on conflict do nothing`);
+    await pool.query(`insert into kl_msgs (conv, uid, body, at) select c.id, d.a, d.body, d.at from kl_dms d join kl_convs c on c.dm_key = least(d.a, d.b) || '-' || greatest(d.a, d.b) order by d.id`);
+    await pool.query(`update kl_conv_members m set last_read = coalesce((select max(id) from kl_msgs where conv = m.conv), 0)`);
+    await pool.query(`insert into kl_meta (k, v) values ('dms_migrated', '1') on conflict do nothing`);
+  }
   const q = async (sql, args) => {
-    if (!ready) ready = pool.query(SCHEMA).then(() => pool.query('update kl_users set role = 2 where name_key = any($1) and role < 2', [ADMINS])).catch((e) => { ready = null; throw e; });
+    if (!ready) ready = pool.query(SCHEMA).then(() => pool.query('update kl_users set role = 2 where name_key = any($1) and role < 2', [ADMINS])).then(() => migrateDms()).catch((e) => { ready = null; throw e; });
     await ready;
     return pool.query(sql, args);
   };
@@ -531,27 +587,285 @@ export function createAccounts(url) {
     },
 
     /* ---------- direct messages between friends ---------- */
-    async dmSend(me, to, body) {
-      to = to | 0;
-      const u = await loadUser(me);
+    async dmUnread(me) { // unread direct messages per friend
+      const r = await q(`select o.uid, count(*)::int n from kl_conv_members m join kl_convs c on c.id = m.conv and c.kind = 'dm' join kl_conv_members o on o.conv = m.conv and o.uid <> m.uid
+        join kl_msgs x on x.conv = m.conv and x.id > m.last_read and x.uid = o.uid where m.uid = $1 group by o.uid`, [me]);
+      const out = {}; r.rows.forEach((x) => { out[x.uid] = x.n; }); return out;
+    },
+
+    /* ================= chats: direct messages and small groups ================= */
+    async meta(k, v) { if (v === undefined) { const r = await q('select v from kl_meta where k = $1', [k]); return r.rows.length ? r.rows[0].v : null; } await q('insert into kl_meta (k, v) values ($1, $2) on conflict (k) do update set v = $2', [k, v]); },
+    async shareClub(a, b) { const r = await q('select 1 from kl_club_members x join kl_club_members y on y.club = x.club where x.uid = $1 and y.uid = $2 limit 1', [a, b]); return r.rows.length > 0; },
+    // can `me` start a chat with `to`? returns 'ok', 'request' (lands in their requests) or throws
+    async canMessage(me, to) {
+      if (me === to) throw new AcctError('bad', 'That\'s you');
+      const u = await loadUser(to);
+      if (await this.blockedEither(me, to)) throw new AcctError('blocked', 'You can\'t message this player');
+      if (await this.areFriends(me, to)) return 'ok';
+      const pv = u.msg_privacy || 'friends';
+      if (pv === 'clubs' && (await this.shareClub(me, to))) return 'ok';
+      if (pv === 'anyone') return 'request';
+      throw new AcctError('privacy', u.name + ' only takes messages from ' + (pv === 'clubs' ? 'friends and club mates' : 'friends'));
+    },
+    async member(me, conv) { const r = await q('select m.*, c.kind, c.name cname, c.owner from kl_conv_members m join kl_convs c on c.id = m.conv where m.conv = $1 and m.uid = $2', [conv | 0, me]); if (!r.rows.length) throw new AcctError('gone', 'You\'re not in this chat'); return r.rows[0]; },
+    async convMembers(conv) { const r = await q('select uid, muted_until, request, hidden from kl_conv_members where conv = $1', [conv | 0]); return r.rows; },
+    async dmOpen(me, to) {
+      to = to | 0; const key = Math.min(me, to) + '-' + Math.max(me, to);
+      const ex = await q('select id from kl_convs where dm_key = $1', [key]);
+      if (ex.rows.length) { const id = +ex.rows[0].id; await q('insert into kl_conv_members (conv, uid) values ($1, $2), ($1, $3) on conflict do nothing', [id, me, to]); await q('update kl_conv_members set hidden = false where conv = $1 and uid = $2', [id, me]); return { id }; }
+      const how = await this.canMessage(me, to);
+      const r = await q('insert into kl_convs (kind, dm_key) values ($1, $2) returning id', ['dm', key]), id = +r.rows[0].id;
+      await q('insert into kl_conv_members (conv, uid, request) values ($1, $2, false), ($1, $3, $4)', [id, me, to, how === 'request']);
+      return { id };
+    },
+    msgRow(x, names) {
+      return { id: +x.id, conv: +x.conv, from: x.uid ? { id: x.uid, name: x.name || 'Deleted', av: x.avatar || null, v: isVerified(x) ? 1 : 0 } : null,
+        body: x.deleted ? null : x.body, card: x.deleted ? null : x.card || null, deleted: !!x.deleted, sys: !!x.sys, edited: !!x.edited_at, at: +x.at,
+        reactions: x.reactions || null, reply: x.reply_to ? { id: +x.reply_to, name: x.rname || '', body: x.rdel ? null : (x.rbody || (x.rcard ? '[' + (x.rcard.type || 'card') + ']' : '')).slice(0, 120) } : null };
+    },
+    async convs(me) {
+      const r = await q(`select c.id, c.kind, c.name, c.last_at, m.last_read, m.muted_until, m.request,
+          (select count(*)::int from kl_msgs x where x.conv = c.id and x.id > m.last_read and x.uid is distinct from $1 and not x.sys) unread,
+          (select row_to_json(t) from (select x.id, x.body, x.card, x.deleted, x.sys, x.uid, u.name, x.at from kl_msgs x left join kl_users u on u.id = x.uid where x.conv = c.id order by x.id desc limit 1) t) last,
+          (select json_agg(json_build_object('id', u.id, 'name', u.name, 'av', u.avatar, 'badges', u.badges, 'role', u.role, 'last_read', o.last_read) order by o.joined_at) from kl_conv_members o join kl_users u on u.id = o.uid where o.conv = c.id and o.uid <> $1) others
+        from kl_conv_members m join kl_convs c on c.id = m.conv where m.uid = $1 and not m.hidden order by c.last_at desc limit 80`, [me]);
+      return r.rows.filter((x) => x.kind === 'group' || x.last).map((x) => ({
+        id: +x.id, kind: x.kind, name: x.kind === 'group' ? x.name : (x.others && x.others[0] ? x.others[0].name : 'Deleted player'),
+        others: (x.others || []).map((o) => ({ id: o.id, name: o.name, av: o.av || null, v: isVerified(o) ? 1 : 0, read: +o.last_read || 0 })),
+        unread: x.unread, muted: x.muted_until ? (x.muted_until === Infinity ? 0 : +x.muted_until) : null, request: x.request, at: +x.last_at,
+        last: x.last ? { id: +x.last.id, from: x.last.uid, name: x.last.name, body: x.last.deleted ? null : x.last.body, card: x.last.deleted ? null : x.last.card, deleted: x.last.deleted, sys: x.last.sys } : null
+      }));
+    },
+    async history(me, conv, before) {
+      const M = await this.member(me, conv);
+      const r = await q(`select x.*, u.name, u.avatar, u.badges, u.role, r.body rbody, r.card rcard, r.deleted rdel, ru.name rname from kl_msgs x left join kl_users u on u.id = x.uid
+          left join kl_msgs r on r.id = x.reply_to left join kl_users ru on ru.id = r.uid where x.conv = $1 ${before ? 'and x.id < $2' : ''} order by x.id desc limit 60`, before ? [conv | 0, before | 0] : [conv | 0]);
+      const mem = await q(`select u.id, u.name, u.avatar, u.badges, u.role, m.role mrole, m.last_read from kl_conv_members m join kl_users u on u.id = m.uid where m.conv = $1 order by m.joined_at`, [conv | 0]);
+      return { id: conv | 0, kind: M.kind, name: M.cname, owner: M.owner, request: M.request, muted: M.muted_until ? (M.muted_until === Infinity ? 0 : +M.muted_until) : null,
+        members: mem.rows.map((u) => ({ id: u.id, name: u.name, av: u.avatar || null, v: isVerified(u) ? 1 : 0, read: +u.last_read || 0, owner: u.id === M.owner })),
+        msgs: r.rows.reverse().map((x) => this.msgRow(x)), more: r.rows.length === 60 };
+    },
+    cleanCard(c) {
+      if (!c || typeof c !== 'object') return null;
+      const t = String(c.type || '');
+      if (t === 'position') { const fen = String(c.fen || '').slice(0, 100); if (!/^[1-8pnbrqkPNBRQK/]+ [wb] [KQkq-]+ [a-h1-8-]+ \d+ \d+$/.test(fen)) return null; return { type: t, fen, title: cleanText(c.title, 60) || null }; }
+      if (t === 'game') { const moves = String(c.moves || '').replace(/[^a-h1-8qrbn ]/g, '').slice(0, 3000); return { type: t, id: c.id | 0 || null, moves, white: cleanText(c.white, 24), black: cleanText(c.black, 24), result: ['1-0', '0-1', '1/2-1/2', '*'].includes(c.result) ? c.result : '*', start: String(c.start || '').slice(0, 100) || null }; }
+      if (t === 'challenge') { const tc = validTc(c.tc) || 'none'; return { type: t, tc, color: ['w', 'b', 'r'].includes(c.color) ? c.color : 'r', rated: !!c.rated && speedOf(tc) !== null, cid: String(c.cid || '').slice(0, 40) || null, daily: c.daily ? Math.max(1, Math.min(14, c.daily | 0)) : 0 }; }
+      return null;
+    },
+    async send(me, conv, body, card, replyTo) {
+      const M = await this.member(me, conv), u = await loadUser(me);
       if (isMuted(u)) throw new AcctError('muted', 'You\'re muted ' + untilText(u.muted_until) + '.');
-      const text = cleanWords(cleanText(body, 500));
-      if (!text) throw new AcctError('bad', 'Type a message first');
-      if (!(await this.areFriends(me, to)) || (await this.blockedEither(me, to))) throw new AcctError('notfriends', 'You can only message friends');
-      const r = await q('insert into kl_dms (a, b, body) values ($1, $2, $3) returning id, at', [me, to, text]);
-      // keep the last 300 messages per conversation
-      await q('delete from kl_dms where least(a, b) = least($1::int, $2::int) and greatest(a, b) = greatest($1::int, $2::int) and id < (select coalesce(min(id), 0) from (select id from kl_dms where least(a, b) = least($1::int, $2::int) and greatest(a, b) = greatest($1::int, $2::int) order by id desc limit 300) t)', [me, to]);
-      return { id: +r.rows[0].id, at: +r.rows[0].at, body: text, from: me, to };
+      const others = (await this.convMembers(conv)).filter((x) => x.uid !== me);
+      if (M.kind === 'dm' && others[0]) { if (await this.blockedEither(me, others[0].uid)) throw new AcctError('blocked', 'You can\'t message this player'); }
+      const text = cleanWords(cleanText(body, 1000)), cd = this.cleanCard(card);
+      if (!text && !cd) throw new AcctError('bad', 'Type a message first');
+      let rep = null; if (replyTo) { const rr = await q('select id from kl_msgs where id = $1 and conv = $2', [replyTo | 0, conv | 0]); if (rr.rows.length) rep = replyTo | 0; }
+      const r = await q('insert into kl_msgs (conv, uid, body, card, reply_to) values ($1, $2, $3, $4, $5) returning id', [conv | 0, me, text || null, cd ? JSON.stringify(cd) : null, rep]);
+      const id = +r.rows[0].id;
+      await q('update kl_convs set last_at = now() where id = $1', [conv | 0]);
+      // replying to a message request accepts it; a new message brings the chat back for anyone who hid it
+      await q('update kl_conv_members set request = false, last_read = greatest(last_read, $3) where conv = $1 and uid = $2', [conv | 0, me, id]);
+      await q('update kl_conv_members set hidden = false where conv = $1', [conv | 0]);
+      await q('delete from kl_msgs where conv = $1 and id < (select coalesce(min(id), 0) from (select id from kl_msgs where conv = $1 order by id desc limit 1000) t)', [conv | 0]);
+      const row = (await q(`select x.*, u.name, u.avatar, u.badges, u.role, r.body rbody, r.card rcard, r.deleted rdel, ru.name rname from kl_msgs x left join kl_users u on u.id = x.uid left join kl_msgs r on r.id = x.reply_to left join kl_users ru on ru.id = r.uid where x.id = $1`, [id])).rows[0];
+      return { msg: this.msgRow(row), kind: M.kind, name: M.cname, members: (await this.convMembers(conv)) };
     },
-    async dmHistory(me, other, before) {
-      other = other | 0;
-      const r = await q(`select id, a, body, at from kl_dms where least(a, b) = least($1::int, $2::int) and greatest(a, b) = greatest($1::int, $2::int) ${before ? 'and id < $3' : ''} order by id desc limit 50`, before ? [me, other, before | 0] : [me, other]);
-      await q('update kl_dms set seen = true where a = $1 and b = $2 and not seen', [other, me]);
-      return r.rows.reverse().map((x) => ({ id: +x.id, from: x.a, body: x.body, at: +x.at }));
+    async ownMsg(me, id) {
+      const r = await q('select * from kl_msgs where id = $1', [id | 0]); const x = r.rows[0];
+      if (!x || x.uid !== me || x.sys) throw new AcctError('gone', 'You can only change your own messages');
+      if (x.deleted) throw new AcctError('gone', 'That message was deleted');
+      if (Date.now() - +x.at > EDIT_WINDOW) throw new AcctError('late', 'Messages can only be changed for 10 minutes');
+      await this.member(me, x.conv); return x;
     },
-    async dmUnread(me) {
-      const r = await q('select a, count(*)::int n, max(body) last from kl_dms where b = $1 and not seen group by a', [me]);
-      const out = {}; r.rows.forEach((x) => { out[x.a] = x.n; }); return out;
+    async editMsg(me, id, body) {
+      const x = await this.ownMsg(me, id), text = cleanWords(cleanText(body, 1000));
+      if (!text) throw new AcctError('bad', 'Type something');
+      await q('update kl_msgs set body = $2, edited_at = now() where id = $1', [x.id, text]);
+      return { conv: +x.conv, id: +x.id, body: text, members: await this.convMembers(x.conv) };
+    },
+    async deleteMsg(me, id) {
+      const x = await this.ownMsg(me, id);
+      await q('update kl_msgs set deleted = true where id = $1', [x.id]); // the text is kept for moderation only
+      return { conv: +x.conv, id: +x.id, members: await this.convMembers(x.conv) };
+    },
+    async react(me, id, emoji) {
+      if (!REACTS.includes(emoji)) throw new AcctError('bad', 'Unknown reaction');
+      const r = await q('select * from kl_msgs where id = $1', [id | 0]); const x = r.rows[0];
+      if (!x || x.deleted || x.sys) throw new AcctError('gone', 'That message is gone');
+      await this.member(me, x.conv);
+      const R = x.reactions || {}, list = R[emoji] || [];
+      R[emoji] = list.includes(me) ? list.filter((u) => u !== me) : list.concat([me]).slice(0, 50);
+      if (!R[emoji].length) delete R[emoji];
+      await q('update kl_msgs set reactions = $2 where id = $1', [x.id, Object.keys(R).length ? JSON.stringify(R) : null]);
+      return { conv: +x.conv, id: +x.id, reactions: Object.keys(R).length ? R : null, members: await this.convMembers(x.conv) };
+    },
+    async readUpTo(me, conv, upto) {
+      await this.member(me, conv);
+      const r = await q('update kl_conv_members set last_read = greatest(last_read, least($3::bigint, (select coalesce(max(id), 0) from kl_msgs where conv = $1))) where conv = $1 and uid = $2 returning last_read', [conv | 0, me, upto | 0]);
+      return { conv: conv | 0, upto: +r.rows[0].last_read, members: await this.convMembers(conv) };
+    },
+    async sysMsg(conv, text) { const r = await q('insert into kl_msgs (conv, body, sys) values ($1, $2, true) returning id', [conv, text]); await q('update kl_convs set last_at = now() where id = $1', [conv]); return +r.rows[0].id; },
+    async groupNew(me, name, uids) {
+      const nm = cleanWords(cleanText(name, 30)); if (!nm) throw new AcctError('bad', 'Give the group a name');
+      const ids = [...new Set((uids || []).map((x) => x | 0).filter((x) => x && x !== me))];
+      if (ids.length < 2) throw new AcctError('bad', 'Pick at least two friends (one friend? just message them)');
+      if (ids.length + 1 > GROUP_MAX) throw new AcctError('bad', 'Groups can have up to ' + GROUP_MAX + ' people');
+      for (const id of ids) if (!(await this.areFriends(me, id)) || (await this.blockedEither(me, id))) throw new AcctError('bad', 'You can only add friends');
+      const r = await q('insert into kl_convs (kind, name, owner) values ($1, $2, $3) returning id', ['group', nm, me]), id = +r.rows[0].id;
+      await q('insert into kl_conv_members (conv, uid, role) select $1, x, case when x = $2 then 2 else 0 end from unnest($3::int[]) x', [id, me, [me].concat(ids)]);
+      const u = await loadUser(me); await this.sysMsg(id, u.name + ' created the group');
+      return { id, members: await this.convMembers(id) };
+    },
+    async groupEdit(me, conv, m) {
+      const M = await this.member(me, conv); if (M.kind !== 'group') throw new AcctError('bad', 'Not a group');
+      const u = await loadUser(me), before = await this.convMembers(conv);
+      if (m.op === 'rename') { const nm = cleanWords(cleanText(m.name, 30)); if (!nm) throw new AcctError('bad', 'Give the group a name'); await q('update kl_convs set name = $2 where id = $1', [conv | 0, nm]); await this.sysMsg(conv | 0, u.name + ' renamed the group to "' + nm + '"'); }
+      else if (m.op === 'add') {
+        const id = m.uid | 0; if (!(await this.areFriends(me, id)) || (await this.blockedEither(me, id))) throw new AcctError('bad', 'You can only add friends');
+        if (before.length >= GROUP_MAX) throw new AcctError('full', 'Groups can have up to ' + GROUP_MAX + ' people');
+        const t = await loadUser(id); await q('insert into kl_conv_members (conv, uid, last_read) values ($1, $2, (select coalesce(max(id), 0) from kl_msgs where conv = $1)) on conflict do nothing', [conv | 0, id]); await this.sysMsg(conv | 0, u.name + ' added ' + t.name);
+      } else if (m.op === 'kick') {
+        if (M.owner !== me) throw new AcctError('forbidden', 'Only the group owner can remove people');
+        const t = await loadUser(m.uid | 0); await q('delete from kl_conv_members where conv = $1 and uid = $2', [conv | 0, t.id]); await this.sysMsg(conv | 0, u.name + ' removed ' + t.name);
+      } else if (m.op === 'leave') {
+        await q('delete from kl_conv_members where conv = $1 and uid = $2', [conv | 0, me]); await this.sysMsg(conv | 0, u.name + ' left');
+        if (M.owner === me) { const nx = await q('select uid from kl_conv_members where conv = $1 order by joined_at limit 1', [conv | 0]); if (nx.rows.length) await q('update kl_convs set owner = $2 where id = $1', [conv | 0, nx.rows[0].uid]); else await q('delete from kl_convs where id = $1', [conv | 0]); }
+      } else throw new AcctError('bad', 'Unknown action');
+      return { conv: conv | 0, members: before.concat(await this.convMembers(conv)).filter((x, i, a) => a.findIndex((y) => y.uid === x.uid) === i) };
+    },
+    async muteConv(me, conv, hours) {
+      await this.member(me, conv); hours = +hours;
+      const until = hours < 0 ? null : hours === 0 ? 'infinity' : new Date(Date.now() + Math.min(8760, hours) * 3600e3);
+      await q('update kl_conv_members set muted_until = $3 where conv = $1 and uid = $2', [conv | 0, me, until]);
+      return { ok: true };
+    },
+    async requestAnswer(me, conv, accept) {
+      await this.member(me, conv);
+      await q('update kl_conv_members set request = false, hidden = $3 where conv = $1 and uid = $2', [conv | 0, me, !accept]);
+      return { ok: true };
+    },
+    async hideConv(me, conv) { await this.member(me, conv); await q('update kl_conv_members set hidden = true where conv = $1 and uid = $2', [conv | 0, me]); return { ok: true }; },
+    async setPrivacy(me, v) { if (!['friends', 'clubs', 'anyone'].includes(v)) throw new AcctError('bad', 'Unknown setting'); await q('update kl_users set msg_privacy = $2 where id = $1', [me, v]); return { ok: true, privacy: v }; },
+    async privacyOf(me) { const r = await q('select msg_privacy, push_prefs from kl_users where id = $1', [me]); return { privacy: r.rows[0].msg_privacy || 'friends', push: r.rows[0].push_prefs || null }; },
+
+    /* ---------- daily games (days per move, the server checks every move) ---------- */
+    // status: 0 invite, 1 playing, 2 finished, 3 declined/cancelled
+    dailyRow(x, me) {
+      const pos = new CC.Position(); const mv = x.moves ? x.moves.split(' ') : [];
+      let last = null; for (const u of mv) { const m = CC.moveFromUci(pos, u); if (!m) break; pos.make(m); last = u; }
+      const myColor = x.white === me ? 'w' : 'b', turn = pos.turn ? 'b' : 'w';
+      return { id: +x.id, days: x.days, status: ['invite', 'playing', 'done', 'cancelled'][x.status], moves: x.moves, fen: pos.fen(), last,
+        white: { id: x.white, name: x.wname || 'Deleted', av: x.wav || null }, black: { id: x.black, name: x.bname || 'Deleted', av: x.bav || null },
+        my: myColor, turn, myTurn: x.status === 1 && turn === myColor, deadline: x.deadline ? +x.deadline : null, result: x.result, reason: x.reason,
+        drawOffer: x.draw_by ? (x.draw_by === me ? 'me' : 'them') : null, invitedByMe: x.inviter === me, at: +(x.moved_at || x.created_at), gameId: x.game_id ? +x.game_id : null };
+    },
+    async dailyLoad(id) {
+      const r = await q(`select d.*, w.name wname, w.avatar wav, b.name bname, b.avatar bav from kl_daily d left join kl_users w on w.id = d.white left join kl_users b on b.id = d.black where d.id = $1`, [id | 0]);
+      if (!r.rows.length) throw new AcctError('gone', 'That game is gone'); return r.rows[0];
+    },
+    async dailyNew(me, to, days, color) {
+      to = to | 0; days = DAILY_DAYS.includes(days | 0) ? days | 0 : 3;
+      if (!(await this.areFriends(me, to)) || (await this.blockedEither(me, to))) throw new AcctError('bad', 'You can only start daily games with friends');
+      const open = await q('select count(*)::int n from kl_daily where (white = $1 or black = $1) and status < 2', [me]);
+      if (open.rows[0].n >= 30) throw new AcctError('full', 'You have 30 daily games going. Finish some first');
+      const iAmWhite = color === 'w' ? true : color === 'b' ? false : Math.random() < 0.5;
+      const r = await q('insert into kl_daily (white, black, inviter, days) values ($1, $2, $3, $4) returning id', [iAmWhite ? me : to, iAmWhite ? to : me, me, days]);
+      return this.dailyRow(await this.dailyLoad(r.rows[0].id), me);
+    },
+    async dailyAnswer(me, id, accept) {
+      const x = await this.dailyLoad(id);
+      if (x.status !== 0 || (x.white !== me && x.black !== me)) throw new AcctError('gone', 'That invite is no longer open');
+      if (accept && x.inviter === me) throw new AcctError('bad', 'Waiting for your friend to accept');
+      if (accept) await q('update kl_daily set status = 1, deadline = now() + make_interval(days => days), moved_at = now() where id = $1', [x.id]);
+      else await q('update kl_daily set status = 3 where id = $1', [x.id]);
+      return { game: this.dailyRow(await this.dailyLoad(id), me), other: x.white === me ? x.black : x.white };
+    },
+    async dailyList(me) {
+      const r = await q(`select d.*, w.name wname, w.avatar wav, b.name bname, b.avatar bav from kl_daily d left join kl_users w on w.id = d.white left join kl_users b on b.id = d.black
+        where (d.white = $1 or d.black = $1) and (d.status < 2 or (d.status = 2 and d.moved_at > now() - interval '7 days')) order by d.status, d.deadline nulls last, d.id desc limit 60`, [me]);
+      return r.rows.map((x) => this.dailyRow(x, me));
+    },
+    async dailyGet(me, id) { const x = await this.dailyLoad(id); if (x.white !== me && x.black !== me) throw new AcctError('gone', 'That game is private'); return this.dailyRow(x, me); },
+    async dailyFinish(x, result, reason) {
+      const score = result === '1-0' ? 1 : result === '0-1' ? 0 : 0.5, plies = x.moves ? x.moves.split(' ').length : 0;
+      const u = await q('update kl_daily set status = 2, result = $2, reason = $3, draw_by = null, moved_at = now() where id = $1 and status = 1 returning id', [x.id, result, reason]);
+      if (!u.rows.length) return null;
+      let gid = null;
+      if (x.white && x.black && plies >= 2) { const g = await this.recordGame({ white: x.white, black: x.black, score, tc: 'daily' + x.days, reason, plies, moves: x.moves }); gid = g.gameId; await q('update kl_daily set game_id = $2 where id = $1', [x.id, gid]); }
+      return gid;
+    },
+    async dailyMove(me, id, uci) {
+      const x = await this.dailyLoad(id);
+      if (x.status !== 1 || (x.white !== me && x.black !== me)) throw new AcctError('gone', 'This game is over');
+      const pos = new CC.Position(), mv = x.moves ? x.moves.split(' ') : [], seen = {};
+      const key = () => pos.fen().split(' ').slice(0, 4).join(' ');
+      seen[key()] = 1;
+      for (const u of mv) { pos.make(CC.moveFromUci(pos, u)); seen[key()] = (seen[key()] || 0) + 1; }
+      if ((pos.turn ? x.black : x.white) !== me) throw new AcctError('turn', 'It\'s not your turn');
+      const m = CC.moveFromUci(pos, String(uci || '').slice(0, 5));
+      if (!m) throw new AcctError('illegal', 'That move isn\'t legal');
+      pos.make(m); const k = key(); seen[k] = (seen[k] || 0) + 1;
+      const moves = mv.concat([CC.uci(m)]).join(' ');
+      await q('update kl_daily set moves = $2, moved_at = now(), deadline = now() + make_interval(days => days), reminded = false, draw_by = case when draw_by = $3 then draw_by else null end where id = $1', [x.id, moves, me]);
+      x.moves = moves;
+      let end = null;
+      if (pos.isCheckmate()) end = [pos.turn ? '1-0' : '0-1', 'checkmate'];
+      else if (pos.isStalemate()) end = ['1/2-1/2', 'stalemate'];
+      else if (pos.insufficient()) end = ['1/2-1/2', 'insufficient material'];
+      else if (seen[k] >= 3) end = ['1/2-1/2', 'repetition'];
+      else if (pos.half >= 100) end = ['1/2-1/2', '50-move rule'];
+      if (end) await this.dailyFinish(x, end[0], end[1]);
+      return { game: this.dailyRow(await this.dailyLoad(id), me), other: x.white === me ? x.black : x.white, over: !!end };
+    },
+    async dailyAct(me, id, act) {
+      const x = await this.dailyLoad(id);
+      if (x.white !== me && x.black !== me) throw new AcctError('gone', 'That game is private');
+      const other = x.white === me ? x.black : x.white;
+      if (act === 'cancel') { if (x.status !== 0) throw new AcctError('bad', 'Already started'); await q('update kl_daily set status = 3 where id = $1', [x.id]); }
+      else {
+        if (x.status !== 1) throw new AcctError('gone', 'This game is over');
+        if (act === 'resign') await this.dailyFinish(x, x.white === me ? '0-1' : '1-0', 'resignation');
+        else if (act === 'draw') {
+          if (x.draw_by && x.draw_by !== me) await this.dailyFinish(x, '1/2-1/2', 'agreement');
+          else await q('update kl_daily set draw_by = $2 where id = $1', [x.id, me]);
+        } else if (act === 'nodraw') { if (x.draw_by && x.draw_by !== me) await q('update kl_daily set draw_by = null where id = $1', [x.id]); }
+        else throw new AcctError('bad', 'Unknown action');
+      }
+      return { game: this.dailyRow(await this.dailyLoad(id), me), other };
+    },
+    // run every few minutes: out of time → loss; less than 3 hours left → one reminder
+    async dailySweep() {
+      const out = { ended: [], remind: [] };
+      const due = await q(`select * from kl_daily where status = 1 and deadline < now() limit 50`);
+      for (const x of due.rows) {
+        const plies = x.moves ? x.moves.split(' ').length : 0, whiteToMove = plies % 2 === 0;
+        // a game abandoned before both sides moved is simply cancelled
+        if (plies < 2) { await q('update kl_daily set status = 3, reason = $2 where id = $1', [x.id, 'abandoned']); out.ended.push({ id: +x.id, white: x.white, black: x.black, result: null }); continue; }
+        await this.dailyFinish(x, whiteToMove ? '0-1' : '1-0', 'time');
+        out.ended.push({ id: +x.id, white: x.white, black: x.black, result: whiteToMove ? '0-1' : '1-0' });
+      }
+      const soon = await q(`update kl_daily set reminded = true where status = 1 and not reminded and deadline < now() + interval '3 hours' and deadline > now() returning id, white, black, moves`);
+      soon.rows.forEach((x) => { const plies = x.moves ? x.moves.split(' ').length : 0; out.remind.push({ id: +x.id, uid: plies % 2 === 0 ? x.white : x.black, other: plies % 2 === 0 ? x.black : x.white }); });
+      return out;
+    },
+
+    /* ---------- push subscriptions and preferences ---------- */
+    async pushSub(me, sub) {
+      const ep = String(sub && sub.endpoint || ''), k = (sub && sub.keys) || {};
+      if (!/^https:\/\//.test(ep) || ep.length > 800 || !k.p256dh || !k.auth) throw new AcctError('bad', 'That notification setup didn\'t work');
+      await q('insert into kl_push (uid, endpoint, p256dh, auth) values ($1, $2, $3, $4) on conflict (endpoint) do update set uid = $1, p256dh = $3, auth = $4', [me, ep, String(k.p256dh).slice(0, 200), String(k.auth).slice(0, 100)]);
+      await q('delete from kl_push where uid = $1 and id not in (select id from kl_push where uid = $1 order by id desc limit 8)', [me]);
+      return { ok: true };
+    },
+    async pushUnsub(endpoint) { await q('delete from kl_push where endpoint = $1', [String(endpoint || '')]); return { ok: true }; },
+    async pushTargets(uid) { const r = await q('select p.endpoint, p.p256dh, p.auth, u.push_prefs from kl_push p join kl_users u on u.id = p.uid where p.uid = $1', [uid]); return r.rows; },
+    async setPushPrefs(me, p) {
+      const keys = ['challenge', 'friend', 'msg', 'move', 'club', 'appeal', 'daily'], out = {};
+      keys.forEach((k) => { out[k] = !(p && p[k] === false); });
+      const qh = p && p.quiet; out.quiet = qh && qh.on ? { on: true, from: /^\d\d:\d\d$/.test(qh.from) ? qh.from : '22:00', to: /^\d\d:\d\d$/.test(qh.to) ? qh.to : '08:00', tz: Math.max(-840, Math.min(840, qh.tz | 0)) } : { on: false };
+      await q('update kl_users set push_prefs = $2 where id = $1', [me, JSON.stringify(out)]);
+      return { ok: true, prefs: out };
     },
 
     /* ---------- reports ---------- */
@@ -577,7 +891,10 @@ export function createAccounts(url) {
     },
     async notifSeen(me) { await q('update kl_notifs set seen = true where uid = $1 and not seen', [me]); },
     async counts(me) {
-      const r = await q(`select (select count(*)::int from kl_notifs where uid = $1 and not seen and kind <> 'clubinv') notifs, (select count(*)::int from kl_dms where b = $1 and not seen) dms`, [me]);
+      const r = await q(`select (select count(*)::int from kl_notifs where uid = $1 and not seen and kind <> 'clubinv') notifs,
+        (select count(*)::int from kl_conv_members m where m.uid = $1 and not m.request and not m.hidden and (m.muted_until is null or m.muted_until < now())
+          and exists (select 1 from kl_msgs x where x.conv = m.conv and x.id > m.last_read and x.uid is distinct from $1 and not x.sys)) dms,
+        (select count(*)::int from kl_conv_members m where m.uid = $1 and m.request and not m.hidden) requests`, [me]);
       return r.rows[0];
     },
 
@@ -588,7 +905,7 @@ export function createAccounts(url) {
       const c = await pool.connect();
       try {
         await c.query('begin');
-        const r = await c.query('select id, r_bullet, r_blitz, r_rapid, n_bullet, n_blitz, n_rapid from kl_users where id = any($1) for update', [[g.white, g.black]]);
+        const r = await c.query('select id, r_bullet, r_blitz, r_rapid, r_classical, n_bullet, n_blitz, n_rapid, n_classical from kl_users where id = any($1) for update', [[g.white, g.black]]);
         const W = r.rows.find((x) => x.id === g.white), B = r.rows.find((x) => x.id === g.black);
         let out = { speed: null };
         let wo = null, wn = null, bo = null, bn = null;
@@ -709,9 +1026,9 @@ export function createAccounts(url) {
       const r = await q(`select c.*, (select count(*)::int from kl_club_members x where x.club = c.id) members from kl_clubs c where c.id = $1`, [id | 0]);
       if (!r.rows.length) throw new AcctError('gone', 'That club doesn\'t exist anymore');
       const c = r.rows[0];
-      const mem = await q(`select m.role, m.joined_at, u.id, u.name, u.avatar, u.badges, u.role urole, u.r_bullet, u.r_blitz, u.r_rapid, u.n_bullet, u.n_blitz, u.n_rapid from kl_club_members m join kl_users u on u.id = m.uid where m.club = $1 order by m.role desc, u.name_key`, [c.id]);
+      const mem = await q(`select m.role, m.joined_at, u.id, u.name, u.avatar, u.badges, u.role urole, u.r_bullet, u.r_blitz, u.r_rapid, u.r_classical, u.n_bullet, u.n_blitz, u.n_rapid, u.n_classical from kl_club_members m join kl_users u on u.id = m.uid where m.club = $1 order by m.role desc, u.name_key`, [c.id]);
       const myRole = (mem.rows.find((x) => x.id === me) || {}).role;
-      const members = mem.rows.map((x) => ({ id: x.id, name: x.name, av: x.avatar || null, v: isVerified(x) ? 1 : 0, role: x.role, ratings: { bullet: { r: x.r_bullet, n: x.n_bullet }, blitz: { r: x.r_blitz, n: x.n_blitz }, rapid: { r: x.r_rapid, n: x.n_rapid } } }));
+      const members = mem.rows.map((x) => ({ id: x.id, name: x.name, av: x.avatar || null, v: isVerified(x) ? 1 : 0, role: x.role, ratings: ratingsOf(x) }));
       const msgs = myRole !== undefined || viewerRole >= 2 ? (await q(`select m.id, m.body, m.at, u.id uid, u.name, u.avatar, u.badges from kl_club_msgs m left join kl_users u on u.id = m.uid where m.club = $1 order by m.id desc limit 60`, [c.id])).rows.reverse().map((x) => ({ id: +x.id, body: x.body, at: +x.at, from: { id: x.uid, name: x.name || 'Deleted', av: x.avatar || null, v: isVerified(x) ? 1 : 0 } })) : [];
       return { id: c.id, name: c.name, about: c.about || '', open: c.open, created: +c.created_at, members, myRole: myRole === undefined ? null : myRole, msgs };
     },
@@ -1004,7 +1321,7 @@ export function createAccounts(url) {
             q(`select to_char(d, 'YYYY-MM-DD') as day, (select count(*)::int from kl_users where created_at::date = d) n from generate_series(current_date - ($1::int - 1), current_date, '1 day') d order by d`, [days]),
             q(`select to_char(d, 'YYYY-MM-DD') as day, count(a.uid)::int as active, count(a.uid) filter (where u.created_at::date < d)::int as ret from generate_series(current_date - ($1::int - 1), current_date, '1 day') d
                 left join kl_activity a on a.day = d left join kl_users u on u.id = a.uid group by d order by d`, [days]),
-            q(`select to_char(d, 'YYYY-MM-DD') as day, count(g.id) filter (where g.speed = 'bullet')::int bullet, count(g.id) filter (where g.speed = 'blitz')::int blitz, count(g.id) filter (where g.speed = 'rapid')::int rapid, count(g.id) filter (where g.speed is null)::int casual
+            q(`select to_char(d, 'YYYY-MM-DD') as day, count(g.id) filter (where g.speed = 'bullet')::int bullet, count(g.id) filter (where g.speed = 'blitz')::int blitz, count(g.id) filter (where g.speed = 'rapid')::int rapid, count(g.id) filter (where g.speed = 'classical')::int classical, count(g.id) filter (where g.speed is null)::int casual
                 from generate_series(current_date - ($1::int - 1), current_date, '1 day') d left join kl_games g on g.at::date = d group by d order by d`, [days]),
             q(`select extract(hour from at)::int h, count(*)::int n from kl_games where at > now() - make_interval(days => $1::int) group by h order by h`, [days]),
             q(`select coalesce(round(avg(plies))::int, 0) plies, count(*)::int n, count(*) filter (where speed is not null)::int rated from kl_games where at > now() - make_interval(days => $1::int)`, [days]),
@@ -1118,7 +1435,7 @@ export function createAccounts(url) {
           await q('update kl_users set badge_show = $1 where id = $2', [show.join(',') || null, u.id]); log('badge-showcase', u.id, show.join(', '), { op: 'setshow', id: u.id, show: (u.badge_show || '').split(',').filter(Boolean) }); return { ok: true };
         }
         case 'rating': {
-          const u = await target(true), sp = SPEEDS.includes(m.speed) ? m.speed : null; if (!sp) throw new AcctError('bad', 'Pick bullet, blitz or rapid');
+          const u = await target(true), sp = SPEEDS.includes(m.speed) ? m.speed : null; if (!sp) throw new AcctError('bad', 'Pick bullet, blitz, rapid or classical');
           const r = Math.max(100, Math.min(3500, Math.round(+m.r || 1200))), old = u['r_' + sp];
           await q(`update kl_users set r_${sp} = $2 where id = $1`, [u.id, r]); log('set-rating', u.id, SPEED_NAMES_S[sp] + ' ' + old + ' → ' + r, { op: 'rating', id: u.id, speed: sp, r: old }); return { ok: true };
         }
@@ -1222,7 +1539,7 @@ export function createAccounts(url) {
         q(`select id, reason, outcome, at, status from kl_reports where target = $1 and id <> $2 order by id desc limit 10`, [R.target, rid]),
         R.reporter ? q(`select g.*, w.name wn, bl.name bn from kl_games g left join kl_users w on w.id = g.white left join kl_users bl on bl.id = g.black where (g.white = $1 and g.black = $2) or (g.white = $2 and g.black = $1) order by g.id desc limit 5`, [R.reporter, R.target]) : { rows: [] },
         // only the conversation between the reporter and the reported player
-        R.reporter ? q(`select id, a, body, at from kl_dms where least(a, b) = least($1::int, $2::int) and greatest(a, b) = greatest($1::int, $2::int) order by id desc limit 40`, [R.reporter, R.target]) : { rows: [] }
+        R.reporter ? q(`select m.id, m.uid a, case when m.deleted then '(deleted) ' || m.body else m.body end body, m.at from kl_msgs m join kl_convs c on c.id = m.conv where c.dm_key = least($1::int, $2::int) || '-' || greatest($1::int, $2::int) and not m.sys and m.body is not null order by m.id desc limit 40`, [R.reporter, R.target]) : { rows: [] }
       ]);
       out.past = past.rows.map((x) => ({ id: +x.id, reason: REPORT_REASONS[x.reason] || x.reason, outcome: x.outcome, at: +x.at, open: x.status === 0 }));
       // blind review: no names, ids or pictures, and names inside messages are replaced
@@ -1237,7 +1554,7 @@ export function createAccounts(url) {
     },
     // everything needed to judge an anticheat case, without saying who it is
     async caseEvidence(cid, viewer) {
-      const r = await q(`select c.*, u.name, u.created_at ujoined, u.st_g, u.warn_count, u.r_bullet, u.r_blitz, u.r_rapid, u.n_bullet, u.n_blitz, u.n_rapid, cl.name cname from kl_cases c join kl_users u on u.id = c.uid left join kl_users cl on cl.id = c.claimed_by where c.id = $1`, [cid]);
+      const r = await q(`select c.*, u.name, u.created_at ujoined, u.st_g, u.warn_count, u.r_bullet, u.r_blitz, u.r_rapid, u.r_classical, u.n_bullet, u.n_blitz, u.n_rapid, u.n_classical, cl.name cname from kl_cases c join kl_users u on u.id = c.uid left join kl_users cl on cl.id = c.claimed_by where c.id = $1`, [cid]);
       if (!r.rows.length) throw new AcctError('gone', 'Case not found');
       const C = r.rows[0];
       const [g, other, pun, chk] = await Promise.all([
@@ -1306,7 +1623,7 @@ export function createAccounts(url) {
       return { ok: true };
     },
     // anticheat bookkeeping
-    async ratingsFor(ids) { const r = await q('select id, r_bullet, r_blitz, r_rapid, n_bullet, n_blitz, n_rapid, created_at, role from kl_users where id = any($1)', [ids]); return r.rows; },
+    async ratingsFor(ids) { const r = await q('select id, r_bullet, r_blitz, r_rapid, r_classical, n_bullet, n_blitz, n_rapid, n_classical, created_at, role from kl_users where id = any($1)', [ids]); return r.rows; },
     async recentChecks(uid) { const r = await q(`select score from kl_checks where uid = $1 and at > now() - interval '30 days' order by id desc limit 8`, [uid]); return r.rows.map((x) => x.score | 0); },
     async logCheck(uid, gameId, score, flagged, why) { await q('insert into kl_checks (uid, game_id, score, flagged, why) values ($1,$2,$3,$4,$5)', [uid, gameId || null, score | 0, !!flagged, why ? String(why).slice(0, 200) : null]); },
     async openCase(uid, gameId, score, source, signals, deep) {

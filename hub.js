@@ -10,7 +10,7 @@
 // (their opponent's app is gone). Reports that disagree make the game unrated.
 
 import crypto from 'node:crypto';
-import { validTc } from './db.js';
+import { validTc, PRESET_TCS } from './db.js';
 
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const okTc = (t) => validTc(t) || null; // presets are rated, custom times are casual (see db.js)
@@ -100,7 +100,7 @@ export function createHub(A) {
     open(ws) {
       const a = { sid: rnd(10), name: 'Guest', room: null, role: null, q: null, pub: null, sub: false, chat: [] };
       A.save(ws, a);
-      A.send(ws, { t: 'welcome', sid: a.sid, online: live().length, accounts: !!A.needAuth });
+      A.send(ws, { t: 'welcome', sid: a.sid, online: live().length, accounts: !!A.needAuth, multiClock: true });
     },
     message(ws, raw) {
       if (typeof raw !== 'string' || raw.length > MAX_MSG) return;
@@ -147,18 +147,31 @@ export function createHub(A) {
         }
         case 'quick': {
           if (blocked(ws)) break;
-          const tc = okTc(m.tc) && m.tc !== 'none' ? okTc(m.tc) : '5+0';
+          // One queue entry per connection. Match only a clock both players selected.
+          const requested = m.clocks === undefined ? [m.tc] : m.clocks;
+          if (!Array.isArray(requested) || !requested.length || requested.length > 6 ||
+              requested.some(t => typeof t !== 'string' || !okTc(t)) ||
+              (requested.length > 1 && requested.some(t => !PRESET_TCS.has(t)))) {
+            A.send(ws, { t: 'error', code: 'clock', msg: 'Select one clock or up to six presets.' });
+            break;
+          }
+          const choices = [...new Set(requested.map(okTc))];
           leaveRoom(ws, a);
-          const other = live(ws).find((w) => { const o = A.att(w); return o.q === tc && !o.room && !(a.user && o.user && o.user.id === a.user.id); });
+          const other = live(ws).filter(w => {
+            const o = A.att(w);
+            return o.q && !o.room && !(a.user && o.user && o.user.id === a.user.id) &&
+              o.q.some(t => choices.includes(t));
+          }).sort((u,v) => A.att(u).queuedAt - A.att(v).queuedAt)[0];
           if (other) {
-            const oa = A.att(other), room = newCode(); rooms.set(room, { created: Date.now() });
+            const oa = A.att(other), tc = oa.q.find(t => choices.includes(t));
+            const room = newCode(); rooms.set(room, { created: Date.now() });
             oa.q = null; a.q = null;
             const s1 = take(other, oa, room, 'host'), s2 = take(ws, a, room, 'guest');
             A.send(other, { t: 'matched', room, role: 'host', peer: a.name, tc, seat: s1, uid: a.user ? a.user.id : null });
             A.send(ws, { t: 'matched', room, role: 'guest', peer: oa.name, tc, seat: s2, uid: oa.user ? oa.user.id : null });
           } else {
-            a.q = tc; A.save(ws, a);
-            A.send(ws, { t: 'queued', tc, waiting: live().filter((w) => A.att(w).q === tc).length });
+            a.q = choices; a.queuedAt = Date.now(); A.save(ws, a);
+            A.send(ws, { t: 'queued', tc: choices[0], clocks: choices, waiting: 1 });
           }
           break;
         }
